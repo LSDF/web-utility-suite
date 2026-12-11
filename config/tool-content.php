@@ -324,6 +324,58 @@ return [
         ],
     ],
 
+    'uae-vat-calculator' => [
+        'steps' => [
+            'Enter the amount in AED.',
+            'Choose "Add VAT" if the amount is before VAT, or "Remove VAT" if it already includes VAT.',
+            'Read the net amount, the 5% VAT and the total.',
+            'Add more line items to total a whole invoice, then copy the summary.',
+        ],
+        'uses' => [
+            'Checking the VAT on a supplier invoice or a quotation.',
+            'Working out a VAT-inclusive selling price for a menu, product or service.',
+            'Finding the price before VAT on a receipt for expense claims.',
+            'Preparing figures before filing a VAT return with the Federal Tax Authority.',
+        ],
+        'tips' => [
+            'To remove VAT, divide by 1.05, not by 0.95. Multiplying by 0.95 gives the wrong answer.',
+            'Businesses must register for VAT once taxable supplies pass AED 375,000 a year; voluntary registration starts at AED 187,500.',
+            'Prices shown to customers in the UAE must include VAT.',
+        ],
+        'faq' => [
+            ['Is the calculation done on a server?', 'No. Everything runs in your browser and nothing you type is sent anywhere.'],
+            ['Does it round like an invoice?', 'Amounts are rounded to 2 decimal places (fils), the way they appear on a tax invoice.'],
+            ['Is this the official FTA calculator?', 'No. It is a free estimate tool. Check important figures with your accountant or the Federal Tax Authority.'],
+        ],
+    ],
+
+    'uae-gratuity-calculator' => [
+        'steps' => [
+            'Enter your joining date and your last working day.',
+            'Enter your last basic monthly salary in AED (not your total package).',
+            'See your total service, daily wage and gratuity, with each step of the maths.',
+            'Compare the result with the final settlement your employer gives you.',
+        ],
+        'uses' => [
+            'Checking your final settlement before you sign it.',
+            'Planning a resignation or a job change.',
+            'HR teams estimating end-of-service liability for staff.',
+            'Understanding how much gratuity grows after your fifth year.',
+        ],
+        'tips' => [
+            'Daily wage is your basic monthly salary divided by 30.',
+            'Days of unpaid leave are not counted as service.',
+            'Gratuity should be paid within 14 days of the end of your contract.',
+            'This formula is for the private sector under the federal Labour Law. DIFC, ADGM and government employees follow different rules.',
+        ],
+        'faq' => [
+            ['Do I get anything if I worked less than a year?', 'No. Gratuity starts after one full year of continuous service.'],
+            ['Is part of a year counted?', 'Yes. After your first full year, extra months and days are paid in proportion.'],
+            ['Is there a maximum?', 'Yes. Total gratuity cannot be more than two years of wage.'],
+            ['Is this the official MOHRE calculator?', 'No. It is a free estimate based on the published formula. Check with MOHRE or a legal adviser for disputes.'],
+        ],
+    ],
+
     'password-generator' => [
         'steps' => [
             'Choose Password or Passphrase.',

@@ -255,6 +255,39 @@ return [
         ],
     
         /* ----------------------------------------------------------------- */
+        /* 5b. UAE tools (client side)                                       */
+        /* ----------------------------------------------------------------- */
+        'uae-vat-calculator' => [
+            'slug' => 'uae-vat-calculator',
+            'category' => 'UAE Tools',
+            'nav' => 'UAE VAT Calculator',
+            'title' => 'UAE VAT Calculator 2026 - Add or Remove 5% VAT in AED | Shehanly',
+            'h1' => 'UAE VAT calculator (5%)',
+            'description' => 'Add 5% UAE VAT to a price or remove it from a VAT-inclusive amount in seconds. Shows net, VAT and gross in AED, handles multiple line items and runs entirely in your browser.',
+            'keywords' => 'uae vat calculator, vat calculator uae, 5% vat calculator, remove vat uae, vat inclusive calculator aed, dubai vat calculator',
+            'intro' => 'Type an amount, choose whether it already includes VAT, and see the net amount, the 5% VAT and the total instantly. Add several line items to check a whole invoice or quotation.',
+            'faq' => [
+                ['What is the VAT rate in the UAE?', 'The standard VAT rate in the UAE is 5%. Some supplies, such as certain exports, international transport and some education and healthcare, are zero-rated or exempt.'],
+                ['How do I remove VAT from a price that includes it?', 'Divide the VAT-inclusive amount by 1.05 to get the net price. The VAT is the difference, or the inclusive amount multiplied by 5 and divided by 105.'],
+            ],
+        ],
+
+        'uae-gratuity-calculator' => [
+            'slug' => 'uae-gratuity-calculator',
+            'category' => 'UAE Tools',
+            'nav' => 'UAE Gratuity Calculator',
+            'title' => 'UAE Gratuity Calculator 2026 - End of Service Benefits | Shehanly',
+            'h1' => 'UAE gratuity calculator (end of service)',
+            'description' => 'Estimate your UAE end-of-service gratuity under Federal Decree-Law No. 33 of 2021: 21 days of basic salary per year for the first 5 years, 30 days after that, capped at 2 years of wage. Free and private.',
+            'keywords' => 'uae gratuity calculator, gratuity calculator uae, end of service calculator uae, dubai gratuity calculator, mohre gratuity calculator, final settlement calculator uae',
+            'intro' => 'Enter your joining date, last working day and basic monthly salary to estimate your end-of-service gratuity under the current UAE Labour Law for private-sector employees. Every step of the maths is shown so you can check it against your final settlement.',
+            'faq' => [
+                ['Is gratuity calculated on basic or total salary?', 'On your last basic salary only. Housing, transport and other allowances are not included.'],
+                ['Do I get gratuity if I resign?', 'Yes. Under Federal Decree-Law No. 33 of 2021 the gratuity is the same whether you resign or your employer ends the contract, as long as you completed at least one year of continuous service.'],
+            ],
+        ],
+
+        /* ----------------------------------------------------------------- */
         /* 6. AI tools (PHP proxy)                                           */
         /* ----------------------------------------------------------------- */
         'text-summarizer' => [

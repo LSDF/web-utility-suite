@@ -32,7 +32,9 @@ const TOOLS = {
   'word-counter':       () => import('./tools/word-counter.js'),
   'password-generator': () => import('./tools/password-generator.js'),
   'text-summarizer':    () => import('./tools/text-summarizer.js'),
-  'code-explainer':     () => import('./tools/code-explainer.js')
+  'code-explainer':     () => import('./tools/code-explainer.js'),
+  'uae-vat-calculator': () => import('./tools/uae-vat-calculator.js'),
+  'uae-gratuity-calculator': () => import('./tools/uae-gratuity-calculator.js')
 };
 
 const ROUTES = window.__ROUTES__ || {};
