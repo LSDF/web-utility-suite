@@ -9,6 +9,10 @@ DirectoryIndex index.php
     RewriteEngine On
     RewriteBase /
 
+    # One canonical host: send www.shehanly.com to https://shehanly.com
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !https
     RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
