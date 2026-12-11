@@ -249,7 +249,7 @@ foreach ($routes as $key => $item) {
 <div>
 <span class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 dark:border-brand-800 dark:bg-brand-900/40 dark:text-brand-300">
 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z"></path></svg>
-15 free tools, no sign-up required
+17 free tools, no sign-up required
 </span>
 <h2 class="mt-4 text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">What do you need to do?</h2>
 <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Search the tools or pick a category below. Everything is free and works instantly.</p>
@@ -310,7 +310,7 @@ foreach ($routes as $key => $item) {
 </svg>
 </span>
 <h2 class="mt-3 text-base font-semibold text-slate-900 dark:text-white">Privacy by design</h2>
-<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Nine of the fifteen tools run entirely in your browser. The rest proxy through this domain so a provider key never reaches client-side code.</p>
+<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Eleven of the seventeen tools run entirely in your browser. The rest proxy through this domain so a provider key never reaches client-side code.</p>
 </div>
 <div class="card transition hover:-translate-y-0.5 hover:shadow-md">
 <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-100 text-brand-600 dark:bg-brand-900/50 dark:text-brand-400">
