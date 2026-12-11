@@ -40,5 +40,5 @@ return [
     // Only these origins may call the API (leave empty to allow same-origin only).
     'ALLOWED_ORIGINS'    => [],
     // Absolute canonical origin, used for OG tags and the sitemap.
-    'SITE_URL'           => 'https://example.com',
+    'SITE_URL'           => 'https://shehanly.com',
 ];

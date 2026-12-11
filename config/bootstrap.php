@@ -44,6 +44,15 @@ function wus_config(): array
  */
 function env(string $key, $fallback = null)
 {
+    // Never let the sample placeholder domain leak into canonicals/sitemap.
+    if ($key === 'SITE_URL') {
+        $v = getenv('SITE_URL') ?: (wus_config()['SITE_URL'] ?? '');
+        if ($v === '' || stripos((string) $v, 'example.com') !== false) {
+            $host = $_SERVER['HTTP_HOST'] ?? '';
+            return $host !== '' && $host !== 'localhost' ? 'https://' . $host : 'https://shehanly.com';
+        }
+        return $v;
+    }
     $value = getenv($key);
     if ($value !== false && $value !== '') {
         return $value;
