@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-require __DIR__ . '/config/bootstrap.php';
+require_once __DIR__ . '/config/bootstrap.php';
 
 $routes = require __DIR__ . '/config/routes.php';
 
@@ -52,30 +52,33 @@ $description = $is404
 
 $ogImage = $siteUrl . '/assets/img/og/' . ($route['slug'] === '' ? 'home' : $route['slug']) . '.png';
 
-function e(?string $value): string
-{
-    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+if (!function_exists('e')) {
+    function e(?string $value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
 }
 
 /* --------------------------------------------------------- sidebar groups */
 
-$groups = [];
-foreach ($routes as $key => $item) {
-    if (empty($item['category'])) {
+$allRoutes = wus_all_routes();
+$groups = wus_nav_groups($allRoutes);
+$latestPosts = wus_posts($allRoutes, 6);
+
+/* Tool cards: only interactive tools (static pages and guides excluded). */
+$toolOnlyGroups = [];
+foreach ($routes as $item) {
+    if (empty($item['category']) || ($item['type'] ?? 'tool') === 'page' || $item['category'] === 'Guides') {
         continue;
     }
-    $groups[$item['category']][] = $item;
+    $toolOnlyGroups[$item['category']][] = $item;
 }
 
 /* Tool cards on the homepage should not include Company pages like About
    or Contact - those are reached from the sidebar and footer instead. */
-$toolGroups = [];
-foreach ($groups as $category => $items) {
-    if ($category === 'Company') {
-        continue;
-    }
-    $toolGroups[$category] = $items;
-}
+$toolGroups = $toolOnlyGroups;
+require __DIR__ . '/partials/ad.php';
+$showAds = !$is404 && ($route['category'] ?? '') !== 'Company';
 
 /* ------------------------------------------------------------- structured */
 
@@ -143,15 +146,6 @@ foreach ($routes as $key => $item) {
 <!DOCTYPE html>
 <html lang="en" class="h-full scroll-smooth dark">
 <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-9GZ7KX95GX"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-9GZ7KX95GX');
-</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1220">
@@ -181,7 +175,6 @@ foreach ($routes as $key => $item) {
 <meta name="twitter:description" content="<?= e($description) ?>">
 <meta name="twitter:image" content="<?= e($ogImage) ?>">
 
-<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/xml" href="/sitemap.xml">
 
 <script type="application/ld+json"><?= json_encode($appSchema, JSON_UNESCAPED_SLASHES) ?></script>
@@ -190,31 +183,7 @@ foreach ($routes as $key => $item) {
 <script type="application/ld+json"><?= json_encode($faqSchema, JSON_UNESCAPED_SLASHES) ?></script>
 <?php endif; ?>
 
-<!-- A normal, friendly UI typeface instead of the old monospace terminal look -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<!-- Tailwind. Swap for the compiled file in production, see DEPLOYMENT.md -->
-<script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
-<script>
-  tailwind.config = {
-    darkMode: 'class',
-    theme: {
-      extend: {
-        colors: {
-          brand: { 50:'#eef4ff',100:'#dbe7ff',200:'#b8d0ff',300:'#8bb0ff',400:'#5c8cf5',
-                    500:'#3b6fe0',600:'#2c56c9',700:'#2545a3',800:'#1f3a86',900:'#1a2f6b' }
-        },
-        fontFamily: {
-          sans: ['Inter','ui-sans-serif','system-ui','-apple-system','Segoe UI','Roboto','Helvetica Neue','Arial','sans-serif'],
-          mono: ['ui-monospace','SFMono-Regular','Menlo','Consolas','monospace']
-        }
-      }
-    }
-  };
-</script>
-<link rel="stylesheet" href="/assets/css/styles.css">
+<?php include __DIR__ . '/partials/head-common.php'; ?>
 </head>
 
 <body class="h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200">
@@ -237,6 +206,8 @@ foreach ($routes as $key => $item) {
 <h1 data-seo="h1" class="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl"><?= e($is404 ? 'Page not found' : $route['h1']) ?></h1>
 <p data-seo="intro" class="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 dark:text-slate-400"><?= e($is404 ? 'The URL you followed does not match any tool in this suite. Pick one from the sidebar to continue.' : $route['intro']) ?></p>
 </header>
+
+<?php if ($showAds) { wus_ad('top'); } ?>
 
 <?php if ($isHome && !$is404): ?>
 <!-- Hero: quick visual intro with an illustration -->
@@ -342,6 +313,7 @@ This tool needs JavaScript. The description above is served without it so the pa
 </p>
 </noscript>
 </section>
+<?php if ($showAds) { wus_ad('after_tool'); } ?>
 <?php endif; ?>
 
 <?php if ($isHome && !$is404): ?>
@@ -356,6 +328,43 @@ This tool needs JavaScript. The description above is served without it so the pa
 <?php endforeach; ?>
 <?php endforeach; ?>
 </section>
+
+<?php if ($latestPosts): ?>
+<section class="mt-12">
+<div class="flex items-baseline justify-between gap-4">
+<h2 class="text-xl font-semibold text-slate-900 dark:text-white">Latest guides</h2>
+<a href="/blog" class="text-sm font-medium text-brand-600 hover:underline dark:text-brand-400">All guides &rarr;</a>
+</div>
+<div class="mt-4 grid gap-4 sm:grid-cols-2">
+<?php foreach ($latestPosts as $post): ?>
+<a href="/<?= e($post['slug']) ?>" class="card block transition hover:-translate-y-0.5 hover:shadow-md">
+<p class="text-xs text-slate-500 dark:text-slate-400"><?= e(date('j M Y', strtotime((string) $post['published']))) ?></p>
+<h3 class="mt-1 font-semibold text-slate-900 dark:text-white"><?= e($post['h1']) ?></h3>
+<p class="mt-1 line-clamp-2 text-sm text-slate-600 dark:text-slate-400"><?= e($post['description']) ?></p>
+</a>
+<?php endforeach; ?>
+</div>
+</section>
+<?php endif; ?>
+<?php endif; ?>
+
+<?php if (!$isHome && !$isStaticPage && !$is404): ?>
+<?php
+  $related = [];
+  foreach ($allRoutes as $r) {
+      if (!empty($r['published']) && strpos((string) $r['slug'], (string) $route['slug']) === 0) { $related[] = $r; }
+  }
+?>
+<?php if ($related): ?>
+<section class="mt-10">
+<h2 class="text-xl font-semibold text-slate-900 dark:text-white">Guide for this tool</h2>
+<ul class="mt-3 space-y-2">
+<?php foreach ($related as $r): ?>
+<li><a href="/<?= e($r['slug']) ?>" class="font-medium text-brand-600 hover:underline dark:text-brand-400"><?= e($r['h1']) ?></a></li>
+<?php endforeach; ?>
+</ul>
+</section>
+<?php endif; ?>
 <?php endif; ?>
 
 <!-- FAQ: rendered server side for the FAQPage rich result -->
@@ -370,6 +379,8 @@ This tool needs JavaScript. The description above is served without it so the pa
 <?php endforeach; ?>
 </dl>
 </section>
+
+<?php if ($showAds) { wus_ad('bottom'); } ?>
 
 </main>
 

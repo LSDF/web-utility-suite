@@ -255,3 +255,51 @@ function is_valid_hostname(string $host): bool
     }
     return (bool) preg_match('/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i', $host);
 }
+
+/* -------------------------------------------------------------------------
+ * Route registry helpers (tools + static pages + blog posts)
+ * ---------------------------------------------------------------------- */
+
+/** routes.php merged with every config/pages*.php file (blog posts, guides). */
+function wus_all_routes(): array
+{
+    static $all = null;
+    if ($all !== null) {
+        return $all;
+    }
+    $all = require WUS_ROOT . '/config/routes.php';
+    foreach (glob(WUS_ROOT . '/config/pages*.php') ?: [] as $pageFile) {
+        $loaded = require $pageFile;
+        if (is_array($loaded)) {
+            $all = array_replace($all, $loaded);
+        }
+    }
+    return $all;
+}
+
+/** Sidebar / footer groups. Dated blog posts are left out to keep nav short. */
+function wus_nav_groups(array $routes): array
+{
+    $groups = [];
+    foreach ($routes as $item) {
+        if (empty($item['category']) || !empty($item['published'])) {
+            continue;
+        }
+        $groups[$item['category']][] = $item;
+    }
+    // Company pages always last
+    if (isset($groups['Company'])) {
+        $company = $groups['Company'];
+        unset($groups['Company']);
+        $groups['Company'] = $company;
+    }
+    return $groups;
+}
+
+/** Blog posts newest first. */
+function wus_posts(array $routes, int $limit = 0): array
+{
+    $posts = array_values(array_filter($routes, static fn ($r) => !empty($r['published'])));
+    usort($posts, static fn ($a, $b) => strcmp((string) $b['published'], (string) $a['published']));
+    return $limit > 0 ? array_slice($posts, 0, $limit) : $posts;
+}

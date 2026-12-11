@@ -27,11 +27,12 @@ DirectoryIndex index.php
     RewriteRule ^ index.php [L]
 </IfModule>
 
-<FilesMatch "^(\.env|secrets\.php|composer\.(json|lock)|\.gitignore|\.htaccess)$">
+<FilesMatch "^(\.env|secrets\.php|composer\.(json|lock)|\.gitignore|\.htaccess|Procfile|requirements\.txt|runtime\.txt|mise\.toml|package(-lock)?\.json|tailwind\.config\.js)$|\.(py|md)$">
     Require all denied
 </FilesMatch>
 
 RedirectMatch 404 /\.git
+RedirectMatch 404 ^/(tools|frontend|node_modules|storage)/
 
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"

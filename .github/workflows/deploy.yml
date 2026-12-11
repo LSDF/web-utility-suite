@@ -43,12 +43,11 @@ jobs:
         with:
           node-version: '22'
 
-      # Optional: replace the Tailwind CDN with a compiled stylesheet.
-      # Uncomment once you add tailwind.config.js and package.json.
-      # - name: Build Tailwind
-      #   run: |
-      #     npm ci
-      #     npx tailwindcss -i ./assets/css/tailwind.src.css -o ./assets/css/tailwind.min.css --minify
+      # Compiled Tailwind (replaces the slow in-browser CDN build).
+      - name: Build Tailwind
+        run: |
+          npm ci
+          npm run build:css
 
       - name: Deploy over FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
@@ -65,4 +64,16 @@ jobs:
             config/secrets.php
             README.md
             DEPLOYMENT.md
+            EDUCATION-GUIDES.md
             .github/**
+            main.py
+            Procfile
+            requirements.txt
+            runtime.txt
+            mise.toml
+            tools/**
+            frontend/**
+            package.json
+            package-lock.json
+            tailwind.config.js
+            assets/css/tailwind.src.css

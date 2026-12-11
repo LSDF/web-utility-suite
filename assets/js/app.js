@@ -227,7 +227,11 @@ function isInternalLink(anchor) {
   return rel.indexOf('external') === -1;
 }
 
+/* Internal links now do a normal full page load. Each tool page is already
+   server rendered, and a real page view lets AdSense serve fresh ads and
+   GA4 count the visit. Set window.WUS_SPA = true to bring back pushState. */
 document.addEventListener('click', (event) => {
+  if (!window.WUS_SPA) return;
   if (event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const anchor = event.target.closest ? event.target.closest('a') : null;

@@ -293,3 +293,9 @@ html.dark .spinner { color: var(--brand-400); }
   #sidebar, header, footer, .no-print { display: none !important; }
   .card { border: none; box-shadow: none; padding: 0; }
 }
+
+/* ---------------------------------------------------------------- ads
+   Labelled, clearly separated from tool controls (AdSense policy). */
+.ad-slot { margin: 1.75rem 0; padding: .75rem 0; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); min-height: 120px; }
+.ad-label { margin: 0 0 .4rem; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); text-align: center; }
+.ad-slot ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }

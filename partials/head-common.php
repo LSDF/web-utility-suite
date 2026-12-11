@@ -1,0 +1,41 @@
+<?php
+/**
+ * partials/head-common.php
+ * ---------------------------------------------------------------------------
+ * Everything that must be in <head> on EVERY page (tools, blog, legal pages):
+ *   - Google Analytics 4
+ *   - Google AdSense loader + site verification meta
+ *   - fonts and the compiled stylesheet
+ *
+ * IDs can be overridden from config/secrets.php or env vars:
+ *   ADSENSE_CLIENT  ca-pub-xxxxxxxxxxxxxxxx   (must match ads.txt)
+ *   GA_ID           G-XXXXXXXXXX
+ *
+ * Consent (GDPR / UK / Switzerland): turn on Google's certified CMP in
+ * AdSense > Privacy & messaging > European regulations. It is served by the
+ * same adsbygoogle.js tag below, so no extra code is needed here.
+ */
+
+$adsClient = (string) env('ADSENSE_CLIENT', 'ca-pub-8874510977651498');
+$gaId      = (string) env('GA_ID', 'G-9GZ7KX95GX');
+$cssVer    = @filemtime(WUS_ROOT . '/assets/css/app.css') ?: 1;
+?>
+<meta name="google-adsense-account" content="<?= e($adsClient) ?>">
+<?php if ($adsClient !== ''): ?>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<?= e($adsClient) ?>" crossorigin="anonymous"></script>
+<?php endif; ?>
+<?php if ($gaId !== ''): ?>
+<script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($gaId) ?>"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '<?= e($gaId) ?>');
+</script>
+<?php endif; ?>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/app.css?v=<?= (int) $cssVer ?>">
+<link rel="stylesheet" href="/assets/css/styles.css?v=<?= (int) (@filemtime(WUS_ROOT . '/assets/css/styles.css') ?: 1) ?>">

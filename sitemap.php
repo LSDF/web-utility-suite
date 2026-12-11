@@ -5,17 +5,13 @@
  */
 
 declare(strict_types=1);
-require __DIR__ . '/config/bootstrap.php';
+require_once __DIR__ . '/config/bootstrap.php';
 
-$routes = require __DIR__ . '/config/routes.php';
-foreach (glob(__DIR__ . '/config/pages*.php') ?: [] as $pageFile) {
-    $loaded = require $pageFile;
-    if (is_array($loaded)) {
-        $routes = array_replace($routes, $loaded);
-    }
-}
+$routes = wus_all_routes();
 $siteUrl = rtrim((string) env('SITE_URL', 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost')), '/');
 $today = gmdate('Y-m-d');
+
+function e_xml(string $v): string { return htmlspecialchars($v, ENT_XML1); }
 
 header('Content-Type: application/xml; charset=utf-8');
 header('Cache-Control: public, max-age=3600');
@@ -26,7 +22,7 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 <?php foreach ($routes as $route): ?>
   <url>
     <loc><?= htmlspecialchars($siteUrl . ($route['slug'] === '' ? '/' : '/' . $route['slug']), ENT_XML1) ?></loc>
-    <lastmod><?= $today ?></lastmod>
+    <lastmod><?= e_xml((string) ($route['updated'] ?? $route['published'] ?? $today)) ?></lastmod>
     <changefreq><?= $route['slug'] === '' ? 'daily' : 'weekly' ?></changefreq>
     <priority><?= $route['slug'] === '' ? '1.0' : '0.8' ?></priority>
   </url>
