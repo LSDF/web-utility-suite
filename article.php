@@ -78,6 +78,8 @@ if ($isArticle) {
     $schema['publisher'] = ['@type' => 'Organization', 'name' => $siteName, 'url' => $siteUrl . '/'];
     $schema['mainEntityOfPage'] = $canonical;
     $schema['dateModified'] = $route['updated'] ?? $route['published'];
+    $schema['image'] = $siteUrl . '/assets/img/og/' . $route['slug'] . '.png';
+    $schema['author']['url'] = $siteUrl . '/about';
 }
 $breadcrumb = [
     '@context' => 'https://schema.org',
@@ -90,7 +92,7 @@ $breadcrumb = [
 ];
 ?>
 <!DOCTYPE html>
-<html lang="en" class="h-full scroll-smooth dark">
+<html lang="en" class="h-full scroll-smooth">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -106,6 +108,14 @@ $breadcrumb = [
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?= e($route['title']) ?>">
 <meta name="twitter:description" content="<?= e($route['description']) ?>">
+<meta property="og:image" content="<?= e($siteUrl . '/assets/img/og/' . $route['slug'] . '.png') ?>">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="<?= e($siteUrl . '/assets/img/og/' . $route['slug'] . '.png') ?>">
+<?php if ($isArticle): ?>
+<meta property="article:published_time" content="<?= e((string) $route['published']) ?>">
+<meta property="article:author" content="Shehan Dinushan">
+<?php endif; ?>
 <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_SLASHES) ?></script>
 <script type="application/ld+json"><?= json_encode($breadcrumb, JSON_UNESCAPED_SLASHES) ?></script>
 <meta name="theme-color" content="#0b1220">
@@ -193,7 +203,6 @@ $breadcrumb = [
 <script>
 (function () {
   var d = document, html = d.documentElement;
-  try { html.classList.toggle('dark', localStorage.getItem('wus-theme') !== 'light'); } catch (e) {}
   var bar = d.getElementById('sidebar'), back = d.querySelector('[data-sidebar-backdrop]');
   function open() { bar.classList.remove('-translate-x-full'); back.classList.remove('hidden'); }
   function close() { bar.classList.add('-translate-x-full'); back.classList.add('hidden'); }

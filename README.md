@@ -41,6 +41,15 @@ GitHub Actions over FTPS.
 | `partials/ad.php` | Labelled ad units, `wus_ad('top')` etc. |
 | `api/*.php` | Server proxies (keys live only in `config/secrets.php`) |
 
+## SEO content
+
+- `config/tool-content.php`: how-to steps, uses, tips and extra FAQs for each tool page.
+- Share images: `assets/img/og/<slug>.png`. Regenerate after adding pages:
+
+  ```bash
+  php -r 'define("WUS_ROOT",getcwd()); require "config/bootstrap.php"; echo json_encode(array_values(array_map(fn($r)=>["slug"=>$r["slug"],"h1"=>$r["h1"],"category"=>$r["category"]??null,"published"=>$r["published"]??null], wus_all_routes())));' | python3 scripts/make_og.py assets/img/og
+  ```
+
 ## CSS
 
 Tailwind is compiled, not loaded from the CDN:

@@ -72,6 +72,7 @@ jobs:
             runtime.txt
             mise.toml
             tools/**
+            scripts/**
             frontend/**
             package.json
             package-lock.json

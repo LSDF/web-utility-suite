@@ -20,6 +20,8 @@ $adsClient = (string) env('ADSENSE_CLIENT', 'ca-pub-8874510977651498');
 $gaId      = (string) env('GA_ID', 'G-9GZ7KX95GX');
 $cssVer    = @filemtime(WUS_ROOT . '/assets/css/app.css') ?: 1;
 ?>
+<script>(function(){try{var s=localStorage.getItem('wus-theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();</script>
+<meta name="color-scheme" content="light dark">
 <meta name="google-adsense-account" content="<?= e($adsClient) ?>">
 <?php if ($adsClient !== ''): ?>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<?= e($adsClient) ?>" crossorigin="anonymous"></script>

@@ -50,7 +50,7 @@ $description = $is404
     ? 'That tool does not exist. Browse the full catalogue of free developer, security and business utilities instead.'
     : $route['description'];
 
-$ogImage = $siteUrl . '/assets/img/og/' . ($route['slug'] === '' ? 'home' : $route['slug']) . '.png';
+$ogImage = $siteUrl . '/assets/img/og/' . ($route['slug'] === '' || $is404 ? 'home' : $route['slug']) . '.png';
 
 if (!function_exists('e')) {
     function e(?string $value): string
@@ -115,6 +115,16 @@ $appSchema = [
     'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
 ];
 
+/* Long-form tool content (how to, uses, tips, extra FAQ) */
+$toolContent = [];
+if (!$is404 && !$isHome) {
+    $allContent = require __DIR__ . '/config/tool-content.php';
+    $toolContent = $allContent[$route['slug']] ?? [];
+    if (!empty($toolContent['faq'])) {
+        $route['faq'] = array_merge($route['faq'] ?? [], $toolContent['faq']);
+    }
+}
+
 $faqSchema = null;
 if (!empty($route['faq'])) {
     $faqSchema = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => []];
@@ -129,6 +139,7 @@ if (!empty($route['faq'])) {
 
 /* ---------------------------------------------- metadata handed to the SPA */
 
+$routes[$routeKey]['faq'] = $route['faq'] ?? [];
 $clientRoutes = [];
 foreach ($routes as $key => $item) {
     $clientRoutes[$item['slug']] = [
@@ -144,7 +155,7 @@ foreach ($routes as $key => $item) {
 }
 ?>
 <!DOCTYPE html>
-<html lang="en" class="h-full scroll-smooth dark">
+<html lang="en" class="h-full scroll-smooth">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -167,6 +178,7 @@ foreach ($routes as $key => $item) {
 <meta property="og:image" content="<?= e($ogImage) ?>">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="<?= e($is404 ? $siteName : $route['h1']) ?>">
 <meta property="og:locale" content="en_US">
 
 <!-- Twitter / X -->
@@ -177,8 +189,28 @@ foreach ($routes as $key => $item) {
 
 <link rel="alternate" type="application/xml" href="/sitemap.xml">
 
+<?php if (!$isHome): ?>
 <script type="application/ld+json"><?= json_encode($appSchema, JSON_UNESCAPED_SLASHES) ?></script>
+<?php endif; ?>
+<?php if (!$isHome): ?>
 <script type="application/ld+json"><?= json_encode($breadcrumb, JSON_UNESCAPED_SLASHES) ?></script>
+<?php endif; ?>
+<?php if ($isHome && !$is404): ?>
+<script type="application/ld+json"><?= json_encode([
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        ['@type' => 'Organization', '@id' => $siteUrl . '/#org', 'name' => $siteName, 'url' => $siteUrl . '/',
+         'logo' => $siteUrl . '/assets/img/og/home.png', 'email' => 'shehandinushan7@gmail.com',
+         'founder' => ['@type' => 'Person', 'name' => 'Shehan Dinushan']],
+        ['@type' => 'WebSite', '@id' => $siteUrl . '/#website', 'name' => $siteName, 'url' => $siteUrl . '/',
+         'publisher' => ['@id' => $siteUrl . '/#org'], 'inLanguage' => 'en'],
+        ['@type' => 'ItemList', 'name' => 'Free online tools', 'itemListElement' => array_values(array_map(
+            static fn ($t, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => $siteUrl . '/' . $t['slug'], 'name' => $t['nav']],
+            array_merge(...array_values($toolGroups)), array_keys(array_merge(...array_values($toolGroups)))
+        ))],
+    ],
+], JSON_UNESCAPED_SLASHES) ?></script>
+<?php endif; ?>
 <?php if ($faqSchema): ?>
 <script type="application/ld+json"><?= json_encode($faqSchema, JSON_UNESCAPED_SLASHES) ?></script>
 <?php endif; ?>
@@ -207,7 +239,6 @@ foreach ($routes as $key => $item) {
 <p data-seo="intro" class="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 dark:text-slate-400"><?= e($is404 ? 'The URL you followed does not match any tool in this suite. Pick one from the sidebar to continue.' : $route['intro']) ?></p>
 </header>
 
-<?php if ($showAds) { wus_ad('top'); } ?>
 
 <?php if ($isHome && !$is404): ?>
 <!-- Hero: quick visual intro with an illustration -->
@@ -220,32 +251,44 @@ foreach ($routes as $key => $item) {
 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z"></path></svg>
 15 free tools, no sign-up required
 </span>
-<h2 class="mt-4 text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">All your everyday tools, in one place</h2>
-<p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Convert files, encode data, generate codes and inspect tokens - fifteen free utilities that load instantly, keep your data private and never ask you to sign up.</p>
+<h2 class="mt-4 text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">What do you need to do?</h2>
+<p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Search the tools or pick a category below. Everything is free and works instantly.</p>
+<form class="mt-5" role="search" onsubmit="return false">
+<label for="home-search" class="sr-only">Search tools</label>
+<div class="relative">
+<svg class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5" stroke-linecap="round"></path></svg>
+<input id="home-search" type="search" autocomplete="off" placeholder="Try &ldquo;pdf&rdquo;, &ldquo;qr code&rdquo;, &ldquo;password&rdquo;..." class="w-full rounded-xl border-slate-300 bg-white py-3 pl-11 pr-4 text-base shadow-sm focus:border-brand-500 focus:ring-brand-500 dark:border-slate-700 dark:bg-slate-900">
 </div>
-<img src="/assets/img/home/hero.svg" alt="Illustration of the Web Utility Suite tool categories" class="mx-auto w-full max-w-sm drop-shadow-lg" loading="eager" width="480" height="360">
+</form>
+</div>
+<img src="/assets/img/home/hero.svg" alt="Illustration of Shehanly tool categories" class="mx-auto hidden w-full max-w-sm drop-shadow-lg sm:block" loading="eager" width="480" height="360">
 </div>
 </section>
 
-<!-- Quick stats strip -->
-<section class="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
-<div class="rounded-xl border border-slate-200 bg-white p-4 text-center dark:border-slate-800 dark:bg-slate-900">
-<p class="text-2xl font-bold text-brand-600 dark:text-brand-400">15</p>
-<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Free tools</p>
+
+<!-- Tool finder: search + category chips + cards -->
+<section id="tools" class="mb-10" aria-label="All tools">
+<div class="flex flex-wrap gap-2" role="toolbar" aria-label="Filter by category">
+<button type="button" class="chip chip-active" data-chip="">All</button>
+<?php foreach (array_keys($toolGroups) as $category): ?>
+<button type="button" class="chip" data-chip="<?= e($category) ?>"><?= e($category) ?></button>
+<?php endforeach; ?>
 </div>
-<div class="rounded-xl border border-slate-200 bg-white p-4 text-center dark:border-slate-800 dark:bg-slate-900">
-<p class="text-2xl font-bold text-brand-600 dark:text-brand-400">0</p>
-<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Sign-ups needed</p>
+<div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+<?php foreach ($toolGroups as $category => $items): ?>
+<?php foreach ($items as $item): ?>
+<a href="/<?= e($item['slug']) ?>" data-tool-card data-cat="<?= e($category) ?>" data-text="<?= e(strtolower($item['nav'] . ' ' . $category . ' ' . ($item['keywords'] ?? '') . ' ' . $item['description'])) ?>" class="card group block transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lg dark:hover:border-brand-700">
+<p class="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400"><?= e($category) ?></p>
+<h2 class="mt-1 text-lg font-semibold text-slate-900 group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-400"><?= e($item['nav']) ?> <span aria-hidden="true" class="inline-block transition group-hover:translate-x-0.5">&rarr;</span></h2>
+<p class="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-slate-400"><?= e($item['description']) ?></p>
+</a>
+<?php endforeach; ?>
+<?php endforeach; ?>
 </div>
-<div class="rounded-xl border border-slate-200 bg-white p-4 text-center dark:border-slate-800 dark:bg-slate-900">
-<p class="text-2xl font-bold text-brand-600 dark:text-brand-400">9</p>
-<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Run in your browser</p>
-</div>
-<div class="rounded-xl border border-slate-200 bg-white p-4 text-center dark:border-slate-800 dark:bg-slate-900">
-<p class="text-2xl font-bold text-brand-600 dark:text-brand-400">100%</p>
-<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Free, always</p>
-</div>
+<p id="no-results" class="mt-6 hidden text-sm text-slate-600 dark:text-slate-400">No tool matches that search. <a href="/contact" class="font-medium text-brand-600 hover:underline">Suggest one</a> and it may be built next.</p>
 </section>
+
+<?php if ($showAds) { wus_ad('top'); } ?>
 
 <!-- Quick trust signals, each with a small original inline icon -->
 <section class="mb-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -304,7 +347,7 @@ foreach ($routes as $key => $item) {
 </section>
 <?php endif; ?>
 
-<?php if (!$isStaticPage): ?>
+<?php if (!$isStaticPage && !$isHome): ?>
 <!-- The interactive tool is mounted here by the matching JS module -->
 <section id="tool-root" data-slug="<?= e($route['slug']) ?>" class="card">
 <noscript>
@@ -317,17 +360,6 @@ This tool needs JavaScript. The description above is served without it so the pa
 <?php endif; ?>
 
 <?php if ($isHome && !$is404): ?>
-<section class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-<?php foreach ($toolGroups as $category => $items): ?>
-<?php foreach ($items as $item): ?>
-<a href="/<?= e($item['slug']) ?>" data-spa class="card block transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lg dark:hover:border-brand-700">
-<p class="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400"><?= e($category) ?></p>
-<h2 class="mt-1 text-lg font-semibold text-slate-900 dark:text-white"><?= e($item['nav']) ?></h2>
-<p class="mt-2 line-clamp-3 text-sm text-slate-600 dark:text-slate-400"><?= e($item['description']) ?></p>
-</a>
-<?php endforeach; ?>
-<?php endforeach; ?>
-</section>
 
 <?php if ($latestPosts): ?>
 <section class="mt-12">
@@ -348,7 +380,61 @@ This tool needs JavaScript. The description above is served without it so the pa
 <?php endif; ?>
 <?php endif; ?>
 
+<?php if ($toolContent): ?>
+<div class="mt-10 grid gap-8 lg:grid-cols-5">
+<section class="lg:col-span-3">
+<h2 class="text-xl font-semibold text-slate-900 dark:text-white">How to use the <?= e($route['nav']) ?></h2>
+<ol class="steps mt-4 space-y-3">
+<?php foreach ($toolContent['steps'] as $n => $step): ?>
+<li class="flex gap-3"><span class="step-num"><?= $n + 1 ?></span><span class="text-sm leading-relaxed text-slate-700 dark:text-slate-300"><?= e($step) ?></span></li>
+<?php endforeach; ?>
+</ol>
+</section>
+<section class="lg:col-span-2">
+<h2 class="text-xl font-semibold text-slate-900 dark:text-white">Tips</h2>
+<ul class="mt-4 space-y-3">
+<?php foreach ($toolContent['tips'] as $tip): ?>
+<li class="tip text-sm leading-relaxed text-slate-700 dark:text-slate-300"><?= e($tip) ?></li>
+<?php endforeach; ?>
+</ul>
+</section>
+</div>
+<?php if ($showAds) { wus_ad('in_article'); } ?>
+<section class="mt-10">
+<h2 class="text-xl font-semibold text-slate-900 dark:text-white">What people use it for</h2>
+<ul class="mt-4 grid gap-3 sm:grid-cols-2">
+<?php foreach ($toolContent['uses'] as $use): ?>
+<li class="card flex gap-2 text-sm text-slate-700 dark:text-slate-300"><span aria-hidden="true" class="text-brand-600 dark:text-brand-400">&#10003;</span><span><?= e($use) ?></span></li>
+<?php endforeach; ?>
+</ul>
+</section>
+<?php endif; ?>
+
 <?php if (!$isHome && !$isStaticPage && !$is404): ?>
+<?php
+  // Related tools: same category first, then a few popular ones
+  $relatedTools = [];
+  foreach ($routes as $r) {
+      if (($r['type'] ?? 'tool') === 'page' || empty($r['category']) || $r['category'] === 'Guides' || $r['slug'] === $route['slug']) { continue; }
+      if ($r['category'] === $route['category']) { $relatedTools[] = $r; }
+  }
+  foreach (['qr-generator', 'pdf-to-word', 'password-generator', 'json-formatter', 'word-counter'] as $pop) {
+      if (count($relatedTools) >= 4) { break; }
+      if (isset($routes[$pop]) && $pop !== $route['slug'] && !in_array($routes[$pop], $relatedTools, true)) { $relatedTools[] = $routes[$pop]; }
+  }
+  $relatedTools = array_slice($relatedTools, 0, 4);
+?>
+<section class="mt-10">
+<h2 class="text-xl font-semibold text-slate-900 dark:text-white">Related tools</h2>
+<div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+<?php foreach ($relatedTools as $rt): ?>
+<a href="/<?= e($rt['slug']) ?>" class="card block transition hover:-translate-y-0.5 hover:shadow-md">
+<p class="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400"><?= e($rt['category']) ?></p>
+<h3 class="mt-1 font-semibold text-slate-900 dark:text-white"><?= e($rt['nav']) ?></h3>
+</a>
+<?php endforeach; ?>
+</div>
+</section>
 <?php
   $related = [];
   foreach ($allRoutes as $r) {
@@ -398,5 +484,40 @@ This tool needs JavaScript. The description above is served without it so the pa
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
 <script type="module" src="/assets/js/app.js"></script>
+<?php if ($isHome && !$is404): ?>
+<script>
+(function () {
+  var input = document.getElementById('home-search');
+  var cards = [].slice.call(document.querySelectorAll('[data-tool-card]'));
+  var chips = [].slice.call(document.querySelectorAll('[data-chip]'));
+  var empty = document.getElementById('no-results');
+  var cat = '';
+  function apply() {
+    var q = (input.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var shown = 0;
+    cards.forEach(function (c) {
+      var t = c.getAttribute('data-text');
+      var ok = (!cat || c.getAttribute('data-cat') === cat) && q.every(function (w) { return t.indexOf(w) !== -1; });
+      c.classList.toggle('hidden', !ok); if (ok) shown++;
+    });
+    empty.classList.toggle('hidden', shown > 0);
+  }
+  input.addEventListener('input', function () {
+    if (input.value && cat) { cat = ''; chips.forEach(function (b) { b.classList.toggle('chip-active', b.getAttribute('data-chip') === ''); }); }
+    apply();
+  });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { var first = cards.filter(function (c) { return !c.classList.contains('hidden'); })[0]; if (first) location.href = first.href; }
+  });
+  chips.forEach(function (b) {
+    b.addEventListener('click', function () {
+      cat = b.getAttribute('data-chip');
+      chips.forEach(function (x) { x.classList.toggle('chip-active', x === b); });
+      apply();
+    });
+  });
+})();
+</script>
+<?php endif; ?>
 </body>
 </html>

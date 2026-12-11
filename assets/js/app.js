@@ -193,7 +193,9 @@ async function render(slug, opts) {
   const options = opts || {};
   const route = ROUTES[slug] || ROUTES[''];
   currentSlug = route.slug;
-  updateSeo(route);
+  // The server already rendered title, FAQ and JSON-LD for the first page;
+  // rewriting them here duplicated structured data. Only update on pushState.
+  if (!options.initial) updateSeo(route);
   setActiveNav(route.slug);
   await mountTool(route.slug);
   if (options.scroll !== false) {
@@ -296,8 +298,8 @@ function initChrome() {
       });
     });
   }
-  const stored = localStorage.getItem('wus-theme');
-  document.documentElement.classList.toggle('dark', stored !== 'light');
+  // Theme is set before first paint by partials/head-common.php
+  // (saved choice, otherwise the device's light/dark setting).
   const themeBtn = qs('[data-theme-toggle]');
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
@@ -310,7 +312,7 @@ function initChrome() {
 function boot() {
   initChrome();
   history.replaceState({ slug: currentSlug }, '', location.pathname + location.search);
-  render(currentSlug, { scroll: false, focus: false });
+  render(currentSlug, { scroll: false, focus: false, initial: true });
 }
 
 if (document.readyState === 'loading') {
