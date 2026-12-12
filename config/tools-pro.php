@@ -182,4 +182,15 @@ return [
             ['Why does the first conversion take longer?', 'The video engine (about 10 MB compressed) is downloaded once, then reused.'],
         ]),
 
+    'whatsapp-deleted-messages' => $t('whatsapp-deleted-messages', 'Privacy & Communication', 'WhatsApp Deleted Messages',
+        'WhatsApp Deleted Messages Checker - Find Deleted Messages in a Chat',
+        'WhatsApp deleted messages checker',
+        'See every deleted message in a WhatsApp chat: who deleted it and when. Compare with an older chat export to read what deleted messages said. Private: nothing is uploaded.',
+        'whatsapp deleted messages, see deleted whatsapp messages, read deleted messages whatsapp, whatsapp chat export viewer, this message was deleted, recover deleted whatsapp messages',
+        'Export a WhatsApp chat and drop it here to list every "This message was deleted", with who deleted it, when, and the messages around it. Add an older export of the same chat and the tool shows the original text of any message it still contains.',
+        [
+            ['Can a website recover deleted WhatsApp messages from my phone?', 'No. No website can read your phone. Sites that claim to are fake. This tool works with chat exports you make yourself, and can only show original text that an older export still contains.'],
+            ['How can I see deleted messages in the future?', 'On Android 11 and later, turn on Notification history (Settings > Notifications > Advanced settings > Notification history). Deleted messages you were notified about then stay readable there.'],
+        ]),
+
 ];

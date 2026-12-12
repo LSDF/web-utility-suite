@@ -33,7 +33,7 @@ export function isMacJunk(path) { return MAC_JUNK.test(path); }
 function stripRoot(name) { return name.replace(/^\.\//, '').replace(/^\/+/, ''); }
 
 /** Open any archive and return [{ path, file }] with every file extracted. */
-async function readArchive(file, password, onEncrypted) {
+export async function readArchive(file, password, onEncrypted) {
   const { Archive } = await loadLib();
   const archive = await Archive.open(file);
   let encrypted = null;
