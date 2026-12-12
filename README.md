@@ -110,3 +110,13 @@ and Create ZIP, all in `assets/js/tools/shared/archive-tool.js`. Reading uses li
 (`assets/vendor/libarchive/`, WebAssembly, MIT); ZIPs are written by the ZIP writer in
 `shared/docx-writer.js` (libarchive.js 2.0.2 writes empty ZIP/7Z files, so it is used for reading only).
 There is no ZIP to RAR: creating RAR needs WinRAR's proprietary compressor.
+
+## User satisfaction features (Dec 2026)
+
+- **Feedback** on every tool page ("Did this tool do what you needed?"): votes, reasons and comments
+  go to `api/feedback.php` -> `storage/feedback.jsonl` (no IP), plus a GA4 `tool_feedback` event.
+  Set `FEEDBACK_KEY` in `config/secrets.php`, then read the summary at
+  `https://shehanly.com/api/feedback.php?key=YOUR_KEY` (tools with the most problems first).
+- **Favourites** (star button on tool pages, list on the homepage) and recently used tools: localStorage only.
+- **Drop a file anywhere** on a file tool's page, or **paste** a screenshot with Ctrl+V.
+- **Back-to-top** button, **self-hosted Inter** font (no Google Fonts request).

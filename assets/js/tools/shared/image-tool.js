@@ -118,7 +118,7 @@ export function mountImageTool(root, opts) {
   const fileIn = h('input', { type: 'file', accept: 'image/*', multiple: true, class: 'sr-only', id: 'img-files' });
   const zone = h('label', { class: 'dropzone block cursor-pointer', for: 'img-files' },
     h('p', { class: 'text-base font-semibold text-slate-900 dark:text-white', text: 'Drop images here or click to choose' }),
-    h('p', { class: 'hint mt-1', text: 'JPG, PNG, WebP, GIF and more. Processed on your device, never uploaded.' }),
+    h('p', { class: 'hint mt-1', text: 'JPG, PNG, WebP, GIF and more. You can also paste a screenshot with Ctrl+V. Processed on your device, never uploaded.' }),
     fileIn);
   ['dragenter', 'dragover'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add('is-dragging'); }));
   ['dragleave', 'drop'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.remove('is-dragging'); }));

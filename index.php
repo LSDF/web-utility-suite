@@ -311,6 +311,11 @@ function wus_faq(array $faq): void
   </div>
 </section>
 
+<section class="section hidden" data-favs aria-label="Your favourite tools">
+  <h2 class="section-kicker">&#9733; Your favourites</h2>
+  <div class="mt-2 flex flex-wrap gap-2" data-favs-list></div>
+</section>
+
 <section class="section hidden" data-recent aria-label="Recently used tools">
   <h2 class="section-kicker">Recently used</h2>
   <div class="mt-2 flex flex-wrap gap-2" data-recent-list></div>
@@ -493,7 +498,31 @@ function wus_faq(array $faq): void
   <button type="button" class="btn btn-ghost btn-sm" data-share-copy><?= wus_icon('link', 'h-4 w-4') ?> Copy link</button>
   <a class="btn btn-ghost btn-sm" rel="nofollow noopener" target="_blank" href="https://wa.me/?text=<?= rawurlencode($route['nav'] . ' - free on Shehanly: ' . $canonical) ?>">WhatsApp</a>
   <button type="button" class="btn btn-ghost btn-sm" data-share-native><?= wus_icon('share', 'h-4 w-4') ?> Share</button>
+  <button type="button" class="btn btn-ghost btn-sm" data-fav-toggle="<?= e($route['slug']) ?>" aria-pressed="false"><span data-fav-icon aria-hidden="true">&#9734;</span> <span data-fav-label>Add to favourites</span></button>
 </div>
+
+<!-- "Did this tool work?" -> api/feedback.php + a GA4 event. Answers help decide what to fix next. -->
+<section class="feedback no-print" data-feedback="<?= e($route['slug']) ?>" aria-labelledby="fb-title">
+  <div data-fb-step="ask" class="flex flex-wrap items-center gap-3">
+    <h2 id="fb-title" class="text-sm font-semibold text-slate-900 dark:text-white">Did this tool do what you needed?</h2>
+    <div class="flex gap-2">
+      <button type="button" class="btn btn-ghost btn-sm" data-fb-vote="up">&#128077; Yes</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-fb-vote="down">&#128078; Not really</button>
+    </div>
+  </div>
+  <form data-fb-step="why" class="hidden" novalidate>
+    <p class="text-sm font-semibold text-slate-900 dark:text-white">Sorry about that. What went wrong?</p>
+    <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="What went wrong">
+      <?php foreach (['It showed an error', 'The result was wrong', 'Too slow', 'Hard to use', 'Missing a feature', 'Something else'] as $why): ?>
+      <button type="button" class="chip" data-fb-reason="<?= e($why) ?>" aria-pressed="false"><?= e($why) ?></button>
+      <?php endforeach; ?>
+    </div>
+    <label class="label mt-3" for="fb-comment">Tell us more (optional, no personal details please)</label>
+    <textarea id="fb-comment" class="field" rows="3" maxlength="600" placeholder="What were you trying to do? What happened?" style="min-height:5rem"></textarea>
+    <div class="mt-2 flex gap-2"><button type="submit" class="btn btn-primary btn-sm">Send feedback</button><button type="button" class="btn btn-ghost btn-sm" data-fb-cancel>Cancel</button></div>
+  </form>
+  <p data-fb-step="thanks" class="hidden text-sm text-slate-600 dark:text-slate-400"></p>
+</section>
 
 <?php if ($showAds) { wus_ad('after_tool'); } ?>
 
@@ -565,6 +594,8 @@ function wus_faq(array $faq): void
 
 <?php endif; ?>
 </main>
+
+<button type="button" class="to-top no-print" data-to-top aria-label="Back to top" hidden><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
 <?php include __DIR__ . '/partials/footer.php'; ?>
 

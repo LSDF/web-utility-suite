@@ -202,6 +202,7 @@ $breadcrumb = [
 <?php include __DIR__ . '/partials/rail.php'; ?>
 </div>
 </main>
+<button type="button" class="to-top no-print" data-to-top aria-label="Back to top" hidden><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <?php include __DIR__ . '/partials/footer.php'; ?>
 <?php include __DIR__ . '/partials/scripts.php'; ?>
 </body>
