@@ -102,3 +102,11 @@ when convenient.
   (for example a free Groq key: `AI_API_BASE=https://api.groq.com/openai/v1`) to get full AI answers.
 - `app.js` versions every tool import with its own `?v=`, and JavaScript is cached for one day,
   so a deploy reaches returning visitors quickly.
+
+## File converters (Dec 2026)
+
+`/file-converters` hub: RAR to ZIP, 7Z to ZIP, Archive to ZIP (TAR, TAR.GZ, ISO, CAB...), Unzip online
+and Create ZIP, all in `assets/js/tools/shared/archive-tool.js`. Reading uses libarchive.js
+(`assets/vendor/libarchive/`, WebAssembly, MIT); ZIPs are written by the ZIP writer in
+`shared/docx-writer.js` (libarchive.js 2.0.2 writes empty ZIP/7Z files, so it is used for reading only).
+There is no ZIP to RAR: creating RAR needs WinRAR's proprietary compressor.

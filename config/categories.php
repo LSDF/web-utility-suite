@@ -30,6 +30,25 @@ return [
         ],
     ],
 
+    'File Converters' => [
+        'slug' => 'file-converters',
+        'icon' => 'archive',
+        'nav' => 'File Converters',
+        'extra' => ['pdf-to-word', 'word-to-pdf', 'image-converter'], // also listed on this hub
+        'title' => 'Free File Converters - RAR to ZIP, 7Z, Unzip & Create ZIP | Shehanly',
+        'h1' => 'Free online file converters',
+        'description' => 'Convert RAR and 7Z to ZIP, open ZIP and RAR files without software, create ZIP files, and convert PDF, Word and images. All free, all in your browser, nothing uploaded.',
+        'intro' => 'Convert archives and documents without installing WinRAR, 7-Zip or Office. Every converter here runs inside your browser, so your files never leave your device.',
+        'body' => [
+            'ZIP is the one archive format that every computer and phone opens on its own, so most converters here turn RAR, 7Z, TAR and other archives into ZIP. The same section also links the PDF, Word and image converters.',
+            'Looking for ZIP to RAR? No website can do it properly: creating RAR files needs WinRAR\'s own proprietary compressor, which only WinRAR is licensed to use. Keep ZIP for sharing, or use WinRAR on your own computer if you really need RAR.',
+        ],
+        'faq' => [
+            ['Are the file converters free?', 'Yes. No sign-up, no watermark and no limit on the number of files.'],
+            ['Are my files uploaded?', 'No. Every converter in this section runs in your browser, so your files stay on your device.'],
+        ],
+    ],
+
     'Image Tools' => [
         'slug' => 'image-tools',
         'icon' => 'image',

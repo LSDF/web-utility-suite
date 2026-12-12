@@ -49,7 +49,12 @@ const TOOLS = {
   'timestamp-converter': () => import('./tools/timestamp-converter.js' + V),
   'color-converter':    () => import('./tools/color-converter.js' + V),
   'case-converter':     () => import('./tools/case-converter.js' + V),
-  'lorem-ipsum-generator': () => import('./tools/lorem-ipsum-generator.js' + V)
+  'lorem-ipsum-generator': () => import('./tools/lorem-ipsum-generator.js' + V),
+  'rar-to-zip':         () => import('./tools/rar-to-zip.js' + V),
+  '7z-to-zip':          () => import('./tools/7z-to-zip.js' + V),
+  'archive-converter':  () => import('./tools/archive-converter.js' + V),
+  'zip-extractor':      () => import('./tools/zip-extractor.js' + V),
+  'create-zip':         () => import('./tools/create-zip.js' + V)
 };
 
 const ROUTES = window.__ROUTES__ || {};
