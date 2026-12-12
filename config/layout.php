@@ -59,7 +59,7 @@ function wus_tool_groups(array $routes): array
 }
 
 /** Tools that use a server proxy; everything else runs in the browser. */
-const WUS_SERVER_TOOLS = ['pdf-to-word', 'word-to-pdf', 'temp-mail', 'ip-dns-lookup', 'text-summarizer', 'code-explainer'];
+const WUS_SERVER_TOOLS = ['temp-mail', 'ip-dns-lookup', 'text-summarizer', 'code-explainer'];
 
 /** Counts used in the homepage copy: {n}, {client}, {server}. */
 function wus_tool_counts(array $routes): array

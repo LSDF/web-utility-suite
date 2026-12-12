@@ -137,7 +137,7 @@ return [
             ['link' => ['href' => '/blog', 'text' => 'Back to the blog index']],
         ],
         'faq' => [
-            ['Does Shehanly store what I paste?', 'The browser-only tools never upload the payload. The six proxy tools send it for the length of the request and are built not to write a history table. Treat any proxy paste as seen by the upstream for that moment.'],
+            ['Does Shehanly store what I paste?', 'The browser-only tools never upload the payload. The four proxy tools send it for the length of the request and are built not to write a history table. Treat any proxy paste as seen by the upstream for that moment.'],
             ['How do I prove a tool stayed in the tab?', 'Open DevTools, Network, then paste. You should see static assets only. If you see a POST to /api/, that job left the tab on purpose.'],
             ['What should I strip first?', 'API keys, tokens, real emails, customer IDs, passwords and anything you would not put on a shared slide. Replace them with obvious placeholders.'],
             ['Is a disposable email safe for everything?', 'No. Use it for throwaway confirmations. Never use it for banks, government, or work SSO.'],

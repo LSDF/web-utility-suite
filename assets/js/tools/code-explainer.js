@@ -1,9 +1,12 @@
 /**
  * assets/js/tools/code-explainer.js
  */
-import { aiTool } from './shared/ai.js';
+import { aiTool } from './shared/ai-tool.js';
+import { explainCode } from './shared/local-ai.js';
 
 export const mount = aiTool({
+  local: explainCode,
+  localNote: 'Built-in code analysis, done in your browser. Nothing was sent anywhere.',
   task: 'explain-code',
   noun: 'code',
   inputLabel: 'Code snippet',

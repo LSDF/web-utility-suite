@@ -16,35 +16,36 @@ return [
 
     'pdf-to-word' => [
         'steps' => [
-            'Click the upload area or drag a PDF onto it (up to 20 MB).',
-            'Wait a few seconds while the file is converted on the server.',
-            'Click Download to save the editable .docx file.',
+            'Click the drop area or drag a PDF onto it.',
+            'Keep "Editable text" for a document you want to change, or choose "Exact look" to keep every page exactly as it appears.',
+            'Click Convert to Word. Most documents take a few seconds, and the .docx downloads by itself.',
             'Open it in Microsoft Word, Google Docs or LibreOffice and edit as normal.',
         ],
         'uses' => [
             'Editing a contract, CV or form you only have as a PDF.',
-            'Reusing text and tables from a report without retyping them.',
+            'Reusing text from a report without retyping it.',
             'Fixing a typo in a document whose original Word file is lost.',
             'Turning a PDF handout into a template you can update every term.',
         ],
         'tips' => [
-            'Text-based PDFs convert best. A scanned PDF is a picture of text, so run OCR first if you need to edit the words.',
-            'Remove names, prices or IDs you do not need before converting anything confidential.',
-            'Check page breaks and tables after converting: complex layouts can shift slightly.',
+            'Text-based PDFs convert best. Scanned pages are pictures of text, so they come through as pictures; run OCR first if you need to edit those words.',
+            'Because nothing is uploaded, it is safe for confidential files such as payslips, contracts and ID documents.',
+            'Check tables after converting: their text arrives, but complex layouts may need tidying in Word.',
         ],
         'faq' => [
-            ['Is this PDF to Word converter really free?', 'Yes. There is no sign-up, no watermark and no daily limit tied to an account.'],
-            ['Will the formatting stay the same?', 'Headings, paragraphs, images and most tables are kept. Very complex layouts with overlapping elements may need small adjustments in Word.'],
-            ['Can I convert a scanned PDF?', 'You will get a Word file, but scanned pages are images, so the text will not be editable unless the PDF already contains recognised text.'],
-            ['Does it work on iPhone and Android?', 'Yes. Upload from your phone\'s Files app and the .docx downloads like any other file.'],
+            ['Is this PDF to Word converter really free?', 'Yes. There is no sign-up, no watermark and no daily limit.'],
+            ['Will the formatting stay the same?', 'Headings, paragraphs, bold, italic, bullet points, font sizes and fonts are kept. Pictures inside the PDF and complex tables are not; choose "Exact look" if the appearance matters more than editing.'],
+            ['Can I convert a scanned PDF?', 'Yes, but scanned pages are images, so they are placed in Word as pictures rather than editable text.'],
+            ['Does it work on iPhone and Android?', 'Yes. Choose the PDF from your phone\'s Files app and the .docx downloads like any other file.'],
+            ['What about password-protected PDFs?', 'Type the password when asked. It is used only in your browser to open the file.'],
         ],
     ],
 
     'word-to-pdf' => [
         'steps' => [
-            'Click the upload area or drop a .doc, .docx, .odt or .rtf file.',
-            'The document is converted to PDF on the server in a few seconds.',
-            'Click Download to save the PDF.',
+            'Click the drop area or drop a .docx file onto it.',
+            'Choose A4 or US Letter.',
+            'Click Convert to PDF and the PDF downloads by itself. For searchable text, choose "Selectable text" and pick "Save as PDF" in the print window.',
         ],
         'uses' => [
             'Sending a CV or cover letter that looks identical on every device.',
@@ -53,18 +54,16 @@ return [
             'Printing a document exactly as designed.',
         ],
         'tips' => [
-            'Fonts that are not installed on the converter may be substituted. Common fonts like Calibri, Arial and Times New Roman are safe.',
-            'Use Word heading styles before converting: many PDF readers turn them into a clickable outline.',
-            'Check the last page for stray blank pages caused by extra paragraph marks.',
+            'Use Word\'s heading styles: they become real headings in the PDF layout.',
+            'Arabic, Hindi, Chinese and every other language are supported, and right-to-left documents keep their direction.',
+            'An old .doc file? Open it and save it as .docx first.',
         ],
         'faq' => [
-            ['Do you add a watermark to the PDF?', 'No. The PDF contains only your document.'],
-            ['Can I convert Google Docs?', 'Download the Google Doc as .docx first (File > Download > Microsoft Word), then convert it here.'],
-            ['Is there a page limit?', 'There is no page limit, only a 20 MB file size limit.'],
-            ['Are hyperlinks kept?', 'Yes, links in the Word document stay clickable in the PDF.'],
+            ['Is my document uploaded?', 'No. It is converted in your browser and never leaves your device.'],
+            ['Can I copy text from the PDF?', 'Choose "Selectable text": your browser\'s own Save as PDF keeps real, searchable text. The standard download draws each page as a high-resolution image, which looks the same everywhere.'],
+            ['Are headers, footers and page numbers kept?', 'Not in this version. Body text, headings, lists, tables and pictures are.'],
         ],
     ],
-
     'temp-mail' => [
         'steps' => [
             'Press Generate new address to create a 10 minute inbox.',

@@ -47,7 +47,8 @@ GitHub Actions over FTPS.
 | `config/pages*.php` | Blog posts. **Add each new post in a new file** — overwriting an existing file deletes the posts in it (8 posts were lost this way and restored in `pages-restored.php`) |
 | `partials/head-common.php` | GA4 + AdSense + CSS for every page |
 | `partials/ad.php` | Labelled ad units, `wus_ad('top')` etc. |
-| `api/*.php` | Server proxies (keys live only in `config/secrets.php`) |
+| `api/*.php` | Server proxies (keys live only in `config/secrets.php`). `convert.php` is no longer used: both converters run in the browser |
+| `assets/vendor/` | pdf.js, mammoth, jsPDF, html2canvas, DOMPurify for the in-browser converters (see NOTICE.txt) |
 
 ## SEO content
 
@@ -87,3 +88,17 @@ when convenient.
   and blog posts. In-content units: after the tool, mid-content, bottom.
 - Tool counts on the homepage are computed (`{n}`, `{client}`, `{server}` tokens in
   the home route), so adding a tool never leaves a stale number.
+
+## Converters and AI tools without API keys (Dec 2026)
+
+- **PDF to Word** (`assets/js/tools/pdf-to-word.js`) reads the PDF with pdf.js and writes a real
+  .docx with `shared/docx-writer.js`: paragraphs, headings, bold/italic, fonts, bullets; scanned
+  pages become pictures; an "Exact look" mode puts every page in as a picture. No upload.
+- **Word to PDF** (`assets/js/tools/word-to-pdf.js`) turns the .docx into HTML with mammoth and
+  renders A4/Letter pages into a PDF (all languages, RTL too). "Selectable text" uses the browser's
+  own Save as PDF.
+- **Text Summarizer / Code Explainer** call `/api/ai.php` first. With no `AI_API_KEY` (or if the
+  provider fails) they fall back to `shared/local-ai.js`, which runs in the browser. Add a key
+  (for example a free Groq key: `AI_API_BASE=https://api.groq.com/openai/v1`) to get full AI answers.
+- `app.js` versions every tool import with its own `?v=`, and JavaScript is cached for one day,
+  so a deploy reaches returning visitors quickly.

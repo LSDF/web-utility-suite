@@ -132,7 +132,7 @@ return [
             ['link' => ['href' => '/blog', 'text' => 'Back to the blog index']],
         ],
         'faq' => [
-            ['How do I prove a Shehanly tool stayed in the tab?', 'Open DevTools, Network, filter Fetch/XHR, paste a dummy string, run the action. The browser-only tools should add no request. The six proxy tools should POST only to shehanly.com.'],
+            ['How do I prove a Shehanly tool stayed in the tab?', 'Open DevTools, Network, filter Fetch/XHR, paste a dummy string, run the action. The browser-only tools should add no request. The four proxy tools should POST only to shehanly.com.'],
             ['What if I see a POST to another domain?', 'Close the tab. Do not paste the real payload. Type a hostname you already trust, or do the job on a machine that never needed a website.'],
             ['Does HTTPS mean my paste stayed local?', 'No. HTTPS only encrypts the trip. The destination can still be a logger. The Network host column is the proof.'],
             ['Can a browser extension leak the textarea?', 'Yes. Test once in a clean profile with extensions disabled if the paste is sensitive.'],

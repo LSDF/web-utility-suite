@@ -17,35 +17,39 @@
 
 import { qs, qsa, h, alertBox } from './core/dom.js';
 
+/* Version every tool module with app.js's own ?v= so a deploy is picked up
+   at once, even with long browser caching of JavaScript. */
+const V = new URL(import.meta.url).search;
+
 const TOOLS = {
-  'pdf-to-word':        () => import('./tools/pdf-to-word.js'),
-  'word-to-pdf':        () => import('./tools/word-to-pdf.js'),
-  'temp-mail':          () => import('./tools/temp-mail.js'),
-  'base64':             () => import('./tools/base64.js'),
-  'hash-generator':     () => import('./tools/hash-generator.js'),
-  'ip-dns-lookup':      () => import('./tools/ip-dns-lookup.js'),
-  'json-formatter':     () => import('./tools/json-formatter.js'),
-  'url-encoder':        () => import('./tools/url-encoder.js'),
-  'jwt-decoder':        () => import('./tools/jwt-decoder.js'),
-  'qr-generator':       () => import('./tools/qr-generator.js'),
-  'barcode-generator':  () => import('./tools/barcode-generator.js'),
-  'word-counter':       () => import('./tools/word-counter.js'),
-  'password-generator': () => import('./tools/password-generator.js'),
-  'text-summarizer':    () => import('./tools/text-summarizer.js'),
-  'code-explainer':     () => import('./tools/code-explainer.js'),
-  'uae-vat-calculator': () => import('./tools/uae-vat-calculator.js'),
-  'uae-gratuity-calculator': () => import('./tools/uae-gratuity-calculator.js'),
-  'image-compressor':   () => import('./tools/image-compressor.js'),
-  'image-resizer':      () => import('./tools/image-resizer.js'),
-  'image-converter':    () => import('./tools/image-converter.js'),
-  'percentage-calculator': () => import('./tools/percentage-calculator.js'),
-  'age-calculator':     () => import('./tools/age-calculator.js'),
-  'loan-calculator':    () => import('./tools/loan-calculator.js'),
-  'uuid-generator':     () => import('./tools/uuid-generator.js'),
-  'timestamp-converter': () => import('./tools/timestamp-converter.js'),
-  'color-converter':    () => import('./tools/color-converter.js'),
-  'case-converter':     () => import('./tools/case-converter.js'),
-  'lorem-ipsum-generator': () => import('./tools/lorem-ipsum-generator.js')
+  'pdf-to-word':        () => import('./tools/pdf-to-word.js' + V),
+  'word-to-pdf':        () => import('./tools/word-to-pdf.js' + V),
+  'temp-mail':          () => import('./tools/temp-mail.js' + V),
+  'base64':             () => import('./tools/base64.js' + V),
+  'hash-generator':     () => import('./tools/hash-generator.js' + V),
+  'ip-dns-lookup':      () => import('./tools/ip-dns-lookup.js' + V),
+  'json-formatter':     () => import('./tools/json-formatter.js' + V),
+  'url-encoder':        () => import('./tools/url-encoder.js' + V),
+  'jwt-decoder':        () => import('./tools/jwt-decoder.js' + V),
+  'qr-generator':       () => import('./tools/qr-generator.js' + V),
+  'barcode-generator':  () => import('./tools/barcode-generator.js' + V),
+  'word-counter':       () => import('./tools/word-counter.js' + V),
+  'password-generator': () => import('./tools/password-generator.js' + V),
+  'text-summarizer':    () => import('./tools/text-summarizer.js' + V),
+  'code-explainer':     () => import('./tools/code-explainer.js' + V),
+  'uae-vat-calculator': () => import('./tools/uae-vat-calculator.js' + V),
+  'uae-gratuity-calculator': () => import('./tools/uae-gratuity-calculator.js' + V),
+  'image-compressor':   () => import('./tools/image-compressor.js' + V),
+  'image-resizer':      () => import('./tools/image-resizer.js' + V),
+  'image-converter':    () => import('./tools/image-converter.js' + V),
+  'percentage-calculator': () => import('./tools/percentage-calculator.js' + V),
+  'age-calculator':     () => import('./tools/age-calculator.js' + V),
+  'loan-calculator':    () => import('./tools/loan-calculator.js' + V),
+  'uuid-generator':     () => import('./tools/uuid-generator.js' + V),
+  'timestamp-converter': () => import('./tools/timestamp-converter.js' + V),
+  'color-converter':    () => import('./tools/color-converter.js' + V),
+  'case-converter':     () => import('./tools/case-converter.js' + V),
+  'lorem-ipsum-generator': () => import('./tools/lorem-ipsum-generator.js' + V)
 };
 
 const ROUTES = window.__ROUTES__ || {};

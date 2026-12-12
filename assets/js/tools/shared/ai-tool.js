@@ -1,7 +1,10 @@
 /**
  * assets/js/tools/shared/ai.js
- * Shared UI for the AI tools. Everything is posted to /api/ai.php, which is
- * the only component that knows the provider URL, the model and the key.
+ * Shared UI for the AI tools. Requests go to /api/ai.php, the only component
+ * that knows the provider URL, the model and the key. When the proxy has no
+ * key or the provider is down, the tool falls back to config.local(), a
+ * built-in version that runs in the browser (shared/local-ai.js), so the
+ * tool always gives an answer.
  */
 import { h, area, btn, ghost, row, select, copy, download, alertBox } from '../../core/dom.js';
 import { api } from '../../core/api.js';
@@ -52,10 +55,19 @@ export function aiTool(config) {
         });
 
         output.textContent = data.output || '(empty response)';
+        modeNote.textContent = 'Written by AI. Check important details against the original.';
         actions.classList.remove('hidden');
       } catch (err) {
-        output.classList.add('hidden');
-        if (err.name !== 'AbortError') errors.appendChild(alertBox('error', err.message));
+        if (err.name === 'AbortError') { output.classList.add('hidden'); return; }
+        const serverDown = !err.status || err.status === 503 || err.status >= 500 || err.status === 429;
+        if (config.local && serverDown) {
+          output.textContent = config.local(text, optionA.value, optionB.value);
+          modeNote.textContent = config.localNote;
+          actions.classList.remove('hidden');
+        } else {
+          output.classList.add('hidden');
+          errors.appendChild(alertBox('error', err.message));
+        }
       } finally {
         runBtn.disabled = false;
       }
@@ -67,6 +79,8 @@ export function aiTool(config) {
       ghost('Copy result', { onclick: () => copy(output.textContent) }),
       ghost('Download .md', { onclick: () => download(config.task + '.md', output.textContent, 'text/markdown') })
     );
+    const modeNote = h('p', { class: 'hint w-full' });
+    actions.appendChild(modeNote);
     actions.classList.add('hidden', 'mt-3');
 
     input.addEventListener('input', updateCount);
@@ -84,7 +98,7 @@ export function aiTool(config) {
       output,
       actions,
       h('div', { class: 'mt-4' }, alertBox('info',
-        'This request is sent to /api/ai.php on this domain. The API key lives in config/secrets.php on the server and is never present in any JavaScript file, network request or page source.'))
+        'Your text is sent only to this site\'s own server, which adds the AI key there: no key is ever in your browser. If the AI service is unavailable, a built-in version runs in your browser instead, so you still get a result.'))
     );
 
     updateCount();

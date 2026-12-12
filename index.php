@@ -500,7 +500,12 @@ function wus_faq(array $faq): void
 <?php if ($toolContent): ?>
 <div class="section grid gap-8 lg:grid-cols-5">
   <section id="how-to" class="scroll-mt-24 lg:col-span-3">
-    <h2 class="section-title">How to use the <?= e($route['nav']) ?></h2>
+    <?php
+      // "PDF to Word converter", "image compressor", "UAE VAT calculator"
+      $howName = preg_replace('/\s*\(.*\)\s*$/', '', (string) $route['h1']);
+      if (!preg_match('/^[A-Z0-9]{2,}\b/', $howName)) { $howName = lcfirst($howName); }
+    ?>
+    <h2 class="section-title">How to use the <?= e($howName) ?></h2>
     <ol class="mt-4 space-y-3">
       <?php foreach ($toolContent['steps'] as $n => $step): ?>
       <li class="flex gap-3"><span class="step-num"><?= $n + 1 ?></span><span class="text-sm leading-relaxed text-slate-700 dark:text-slate-300"><?= e($step) ?></span></li>
