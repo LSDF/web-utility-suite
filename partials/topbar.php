@@ -1,6 +1,9 @@
 <?php
 /**
- * partials/topbar.php - mobile menu button, breadcrumb and theme toggle.
+ * partials/topbar.php - menu button, logo (mobile), breadcrumb, main
+ * navigation (Tools, Blog, About, Contact) and theme toggle.
+ * A visible top menu helps visitors, crawlers and AdSense reviewers find
+ * the important pages from anywhere on the site.
  * Expects: $route
  */
 ?>
@@ -12,12 +15,24 @@
     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
   </button>
 
+  <a href="/" class="topbar-logo lg:hidden" aria-label="Shehanly home">
+    <span class="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 text-sm font-bold text-white">SH</span>
+  </a>
+
   <nav aria-label="Breadcrumb" class="min-w-0 flex-1 truncate text-sm text-slate-500 dark:text-slate-400">
     <a href="/" data-spa class="hover:text-brand-600">Home</a>
     <?php if (!empty($route['category'])): ?>
-      <span class="mx-1.5">/</span><span data-seo="crumb-category"><?= e($route['category']) ?></span>
+      <?php $crumbHref = $route['category'] === 'Guides' ? '/blog' : '/#tools'; ?>
+      <span class="mx-1.5">/</span><a href="<?= e($crumbHref) ?>" data-seo="crumb-category" class="hover:text-brand-600"><?= e($route['category']) ?></a>
       <span class="mx-1.5">/</span><span data-seo="crumb-tool" class="text-slate-700 dark:text-slate-200"><?= e($route['nav']) ?></span>
     <?php endif; ?>
+  </nav>
+
+  <nav aria-label="Main" class="topnav">
+    <a href="/#tools">Tools</a>
+    <a href="/blog">Blog</a>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
   </nav>
 
   <button type="button" data-theme-toggle

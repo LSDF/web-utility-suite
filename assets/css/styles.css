@@ -309,3 +309,33 @@ html.dark .spinner { color: var(--brand-400); }
 .chip { border: 1px solid var(--border); background: var(--surface); color: var(--text-dim); border-radius: 9999px; padding: .4rem .9rem; font-size: .85rem; font-weight: 500; transition: background .15s, color .15s, border-color .15s; }
 .chip:hover { color: var(--text); border-color: var(--brand-400); }
 .chip-active, .chip-active:hover { background: var(--brand-600); border-color: var(--brand-600); color: #fff; }
+
+/* ---------------------------------------------------------------- layout v2
+   Tool pages: content column + right rail (xl and up). Top menu, byline.  */
+.topnav { display: none; gap: .25rem; font-size: .875rem; font-weight: 500; }
+.topnav a { padding: .4rem .7rem; border-radius: .5rem; color: var(--text-dim); }
+.topnav a:hover { color: var(--brand-600); background: var(--surface-2); }
+@media (min-width: 768px) { .topnav { display: flex; } }
+.topbar-logo { flex: none; }
+
+.byline { margin-top: .75rem; font-size: .8125rem; color: var(--text-dim); }
+.byline a { font-weight: 600; color: var(--brand-600); }
+.byline a:hover { text-decoration: underline; }
+
+.page-grid { display: block; }
+.page-content { min-width: 0; }
+.page-rail { display: none; }
+@media (min-width: 1280px) {
+  .page-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2.5rem; align-items: start; }
+  .page-rail { display: block; }
+}
+.rail-sticky { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.rail-box { border: 1px solid var(--border); border-radius: .875rem; padding: 1rem 1.1rem; background: var(--surface); }
+html.dark .rail-box { background: var(--surface-2); }
+.rail-title { margin: 0 0 .5rem; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+.rail-box ul { list-style: none; margin: 0; padding: 0; }
+.rail-box li a { display: block; padding: .3rem 0; font-size: .875rem; color: var(--text); }
+.rail-box li a:hover { color: var(--brand-600); }
+/* reserve the 300x600 box so the rail does not jump when the ad loads (CLS) */
+.ad-slot-sidebar { margin: 0; padding: 0; border: 0; min-height: 620px; text-align: center; }
+.scroll-mt-20 { scroll-margin-top: 5rem; }

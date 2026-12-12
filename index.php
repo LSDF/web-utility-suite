@@ -94,7 +94,7 @@ if (!$isHome && !$is404) {
         '@type' => 'ListItem',
         'position' => 2,
         'name' => $route['category'],
-        'item' => $siteUrl . '/#' . strtolower(str_replace(' ', '-', (string) $route['category'])),
+        'item' => $siteUrl . (($route['category'] ?? '') === 'Guides' ? '/blog' : '/#tools'),
     ];
     $breadcrumb['itemListElement'][] = [
         '@type' => 'ListItem',
@@ -114,6 +114,11 @@ $appSchema = [
     'operatingSystem' => 'Any (web browser)',
     'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
 ];
+if (!$isHome) {
+    $appSchema['author'] = ['@type' => 'Person', 'name' => 'Shehan Dinushan', 'url' => $siteUrl . '/about'];
+    $appSchema['publisher'] = ['@type' => 'Organization', 'name' => $siteName, 'url' => $siteUrl . '/'];
+    if (!empty($route['updated'])) { $appSchema['dateModified'] = $route['updated']; }
+}
 
 /* Long-form tool content (how to, uses, tips, extra FAQ) */
 $toolContent = [];
@@ -135,6 +140,19 @@ if (!empty($route['faq'])) {
             'acceptedAnswer' => ['@type' => 'Answer', 'text' => $qa[1]],
         ];
     }
+}
+
+/* ------------------------------------------------ right rail + contents */
+
+$showRail = !$isHome && !$isStaticPage && !$is404;
+$toc = [];
+if ($showRail) {
+    $toc[] = ['tool', $route['nav']];
+    if (!empty($toolContent['steps'])) { $toc[] = ['how-to', 'How to use it']; }
+    if (!empty($toolContent['tips']))  { $toc[] = ['tips', 'Tips']; }
+    if (!empty($toolContent['uses']))  { $toc[] = ['uses', 'What people use it for']; }
+    $toc[] = ['related', 'Related tools'];
+    if (!empty($route['faq']))         { $toc[] = ['faq', 'FAQ']; }
 }
 
 /* ---------------------------------------------- metadata handed to the SPA */
@@ -230,13 +248,17 @@ foreach ($routes as $key => $item) {
 
 <?php include __DIR__ . '/partials/topbar.php'; ?>
 
-<main id="main" class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+<main id="main" class="mx-auto w-full <?= $showRail ? 'max-w-7xl' : 'max-w-5xl' ?> flex-1 px-4 py-8 sm:px-6 lg:px-8">
+<?php if ($showRail): ?><div class="page-grid"><div class="page-content"><?php endif; ?>
 
 <!-- Server rendered, crawlable content. app.js updates it on pushState. -->
 <header class="mb-6">
 <p data-seo="category" class="text-sm font-medium text-brand-600 dark:text-brand-400"><?= e($route['category'] ?? 'All tools') ?></p>
 <h1 data-seo="h1" class="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl"><?= e($is404 ? 'Page not found' : $route['h1']) ?></h1>
 <p data-seo="intro" class="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 dark:text-slate-400"><?= e($is404 ? 'The URL you followed does not match any tool in this suite. Pick one from the sidebar to continue.' : $route['intro']) ?></p>
+<?php if ($showRail): ?>
+<p class="byline">By <a href="/about">Shehan Dinushan</a><?php if (!empty($route['updated'])): ?> &middot; Updated <time datetime="<?= e($route['updated']) ?>"><?= e(date('j M Y', strtotime((string) $route['updated']))) ?></time><?php endif; ?> &middot; Free, no sign-up</p>
+<?php endif; ?>
 </header>
 
 
@@ -349,6 +371,7 @@ foreach ($routes as $key => $item) {
 
 <?php if (!$isStaticPage && !$isHome): ?>
 <!-- The interactive tool is mounted here by the matching JS module -->
+<div id="tool" class="scroll-mt-20"></div>
 <section id="tool-root" data-slug="<?= e($route['slug']) ?>" class="card">
 <noscript>
 <p class="text-sm text-amber-700 dark:text-amber-400">
@@ -382,7 +405,7 @@ This tool needs JavaScript. The description above is served without it so the pa
 
 <?php if ($toolContent): ?>
 <div class="mt-10 grid gap-8 lg:grid-cols-5">
-<section class="lg:col-span-3">
+<section id="how-to" class="scroll-mt-20 lg:col-span-3">
 <h2 class="text-xl font-semibold text-slate-900 dark:text-white">How to use the <?= e($route['nav']) ?></h2>
 <ol class="steps mt-4 space-y-3">
 <?php foreach ($toolContent['steps'] as $n => $step): ?>
@@ -390,7 +413,7 @@ This tool needs JavaScript. The description above is served without it so the pa
 <?php endforeach; ?>
 </ol>
 </section>
-<section class="lg:col-span-2">
+<section id="tips" class="scroll-mt-20 lg:col-span-2">
 <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Tips</h2>
 <ul class="mt-4 space-y-3">
 <?php foreach ($toolContent['tips'] as $tip): ?>
@@ -400,7 +423,7 @@ This tool needs JavaScript. The description above is served without it so the pa
 </section>
 </div>
 <?php if ($showAds) { wus_ad('in_article'); } ?>
-<section class="mt-10">
+<section id="uses" class="mt-10 scroll-mt-20">
 <h2 class="text-xl font-semibold text-slate-900 dark:text-white">What people use it for</h2>
 <ul class="mt-4 grid gap-3 sm:grid-cols-2">
 <?php foreach ($toolContent['uses'] as $use): ?>
@@ -424,9 +447,9 @@ This tool needs JavaScript. The description above is served without it so the pa
   }
   $relatedTools = array_slice($relatedTools, 0, 4);
 ?>
-<section class="mt-10">
+<section id="related" class="mt-10 scroll-mt-20">
 <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Related tools</h2>
-<div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+<div class="mt-4 grid gap-4 sm:grid-cols-2">
 <?php foreach ($relatedTools as $rt): ?>
 <a href="/<?= e($rt['slug']) ?>" class="card block transition hover:-translate-y-0.5 hover:shadow-md">
 <p class="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400"><?= e($rt['category']) ?></p>
@@ -454,7 +477,7 @@ This tool needs JavaScript. The description above is served without it so the pa
 <?php endif; ?>
 
 <!-- FAQ: rendered server side for the FAQPage rich result -->
-<section data-seo="faq" class="mt-10 <?= empty($route['faq']) ? 'hidden' : '' ?>">
+<section id="faq" data-seo="faq" class="mt-10 scroll-mt-20 <?= empty($route['faq']) ? 'hidden' : '' ?>">
 <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Frequently asked questions</h2>
 <dl class="mt-4 space-y-4">
 <?php foreach (($route['faq'] ?? []) as $qa): ?>
@@ -468,6 +491,7 @@ This tool needs JavaScript. The description above is served without it so the pa
 
 <?php if ($showAds) { wus_ad('bottom'); } ?>
 
+<?php if ($showRail): ?></div><?php include __DIR__ . '/partials/rail.php'; ?></div><?php endif; ?>
 </main>
 
 <?php include __DIR__ . '/partials/footer.php'; ?>

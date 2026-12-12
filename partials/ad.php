@@ -4,10 +4,11 @@
  * ---------------------------------------------------------------------------
  * Usage:  <?php wus_ad('top'); ?>
  *
- * Positions: top (below the page intro), after_tool, in_article, bottom.
+ * Positions: top (below the page intro), after_tool, in_article, bottom,
+ * sidebar (sticky unit in the right rail on wide screens, tool pages only).
  * Each one reads its slot ID from config/secrets.php or env:
  *   ADSENSE_SLOT_TOP, ADSENSE_SLOT_AFTER_TOOL, ADSENSE_SLOT_IN_ARTICLE,
- *   ADSENSE_SLOT_BOTTOM
+ *   ADSENSE_SLOT_BOTTOM, ADSENSE_SLOT_SIDEBAR
  * Create the units in AdSense > Ads > By ad unit > Display ads, copy the
  * data-ad-slot number into the matching key.
  *
@@ -17,7 +18,8 @@
  * Placement rules kept here on purpose (AdSense policy):
  *   - never inside the tool UI, never next to a button that could be misclicked
  *   - always labelled "Advertisement"
- *   - max 4 manual units per page
+ *   - at most 4 manual units on any page (tool pages: after_tool,
+ *     in_article, bottom, sidebar; top is only used on home and blog)
  */
 
 if (!function_exists('wus_ad')) {
@@ -28,9 +30,13 @@ if (!function_exists('wus_ad')) {
         if ($client === '' || !preg_match('/^\d{6,12}$/', $slot)) {
             return;
         }
-        $format = $position === 'in_article'
-            ? 'data-ad-layout="in-article" data-ad-format="fluid" style="display:block;text-align:center"'
-            : 'data-ad-format="auto" data-full-width-responsive="true" style="display:block"';
+        if ($position === 'in_article') {
+            $format = 'data-ad-layout="in-article" data-ad-format="fluid" style="display:block;text-align:center"';
+        } elseif ($position === 'sidebar') {
+            $format = 'style="display:inline-block;width:300px;height:600px"';
+        } else {
+            $format = 'data-ad-format="auto" data-full-width-responsive="true" style="display:block"';
+        }
         ?>
 <aside class="ad-slot ad-slot-<?= e($position) ?>" aria-label="Advertisement">
   <p class="ad-label">Advertisement</p>
