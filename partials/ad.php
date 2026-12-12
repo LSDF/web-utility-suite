@@ -26,7 +26,9 @@ if (!function_exists('wus_ad')) {
     function wus_ad(string $position): void
     {
         $client = (string) env('ADSENSE_CLIENT', 'ca-pub-8874510977651498');
-        $slot   = (string) env('ADSENSE_SLOT_' . strtoupper($position), '');
+        // Public slot IDs (they appear in the page HTML anyway); secrets.php can override.
+        $defaults = ['sidebar' => '4982714308'];
+        $slot   = (string) env('ADSENSE_SLOT_' . strtoupper($position), $defaults[$position] ?? '');
         if ($client === '' || !preg_match('/^\d{6,12}$/', $slot)) {
             return;
         }
