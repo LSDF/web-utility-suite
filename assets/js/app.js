@@ -54,7 +54,12 @@ const TOOLS = {
   '7z-to-zip':          () => import('./tools/7z-to-zip.js' + V),
   'archive-converter':  () => import('./tools/archive-converter.js' + V),
   'zip-extractor':      () => import('./tools/zip-extractor.js' + V),
-  'create-zip':         () => import('./tools/create-zip.js' + V)
+  'create-zip':         () => import('./tools/create-zip.js' + V),
+  'heic-to-jpg':        () => import('./tools/heic-to-jpg.js' + V),
+  'mac-keyboard-shortcuts': () => import('./tools/mac-keyboard-shortcuts.js' + V),
+  'mac-special-characters': () => import('./tools/mac-special-characters.js' + V),
+  'clean-mac-zip':      () => import('./tools/clean-mac-zip.js' + V),
+  'png-to-icns':        () => import('./tools/png-to-icns.js' + V)
 };
 
 const ROUTES = window.__ROUTES__ || {};

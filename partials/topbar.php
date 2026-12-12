@@ -12,7 +12,7 @@
  * Expects: $toolGroups (category => tools, ordered), $route, $siteName
  */
 $cats = wus_categories();
-$quick = ['File Converters', 'Image Tools', 'Document Converters', 'Calculators'];
+$quick = ['File Converters', 'Image Tools', 'Document Converters', 'Mac Tools'];
 ?>
 <header class="site-header" data-site-header>
   <div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">

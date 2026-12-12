@@ -49,10 +49,30 @@ return [
         ],
     ],
 
+    'Mac Tools' => [
+        'slug' => 'mac-tools',
+        'icon' => 'laptop',
+        'nav' => 'Mac & iPhone',
+        'extra' => ['rar-to-zip', 'zip-extractor', 'pdf-to-word'], // handy on a Mac too
+        'title' => 'Free Mac Tools - HEIC to JPG, Shortcuts, Symbols & More | Shehanly',
+        'h1' => 'Free tools for Mac and iPhone users',
+        'description' => 'Free online tools made for Mac and iPhone users: HEIC to JPG, Mac keyboard shortcuts with Windows equivalents, special characters, clean Mac ZIP files and an ICNS icon maker.',
+        'intro' => 'Windows has a utility for everything; Macs often need an app from the App Store. These free tools fill the gaps in your browser, with nothing to install and nothing uploaded.',
+        'body' => [
+            'Convert iPhone photos for Windows users and websites, find the Mac version of a Windows shortcut, type special characters, send clean ZIP files and make proper Mac app icons. They also work on Windows, iPad and Android.',
+            'Opening a RAR file on a Mac? macOS cannot do it without extra software, so the RAR to ZIP and Unzip tools are listed here too.',
+        ],
+        'faq' => [
+            ['Do these tools work in Safari?', 'Yes. They work in Safari, Chrome, Firefox and Edge on macOS, and on iPhone and iPad.'],
+            ['Do I need to install anything?', 'No. Everything runs in your browser and nothing is uploaded.'],
+        ],
+    ],
+
     'Image Tools' => [
         'slug' => 'image-tools',
         'icon' => 'image',
         'nav' => 'Image Tools',
+        'extra' => ['heic-to-jpg'],
         'title' => 'Free Image Tools - Compress, Resize & Convert Images Online | Shehanly',
         'h1' => 'Free online image tools',
         'description' => 'Compress, resize and convert JPG, PNG and WebP images for free, right in your browser. No upload, no watermark and no sign-up.',
