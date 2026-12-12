@@ -34,6 +34,11 @@ return [
     'TEMPMAIL_PROVIDER' => 'mail.tm',
     'TEMPMAIL_API_BASE' => 'https://api.mail.tm',
 
+    // -------------------------------------------------------------- Feedback
+    // Private summary of the "Did this tool work?" votes:
+    // https://shehanly.com/api/feedback.php?key=THIS_VALUE  (leave empty to switch it off)
+    'FEEDBACK_KEY' => '',
+
     // ------------------------------------------------------------- Hardening
     // Requests per IP per minute for every /api endpoint.
     'RATE_LIMIT_PER_MIN' => 20,

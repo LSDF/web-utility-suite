@@ -5,7 +5,7 @@
  * Everything that must be in <head> on EVERY page (tools, blog, legal pages):
  *   - Google Analytics 4
  *   - Google AdSense loader + site verification meta
- *   - fonts and the compiled stylesheet
+ *   - the self-hosted Inter font and the compiled stylesheet
  *
  * IDs can be overridden from config/secrets.php or env vars:
  *   ADSENSE_CLIENT  ca-pub-xxxxxxxxxxxxxxxx   (must match ads.txt)
@@ -38,8 +38,7 @@ $cssVer    = @filemtime(WUS_ROOT . '/assets/css/app.css') ?: 1;
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Inter is self-hosted (assets/fonts): no render-blocking request to Google Fonts -->
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/app.css?v=<?= (int) $cssVer ?>">
 <link rel="stylesheet" href="/assets/css/styles.css?v=<?= (int) (@filemtime(WUS_ROOT . '/assets/css/styles.css') ?: 1) ?>">
