@@ -171,4 +171,30 @@ return [
         ],
     ],
 
+    'whatsapp-deleted-messages' => [
+        'steps' => [
+            'In WhatsApp, open the chat and export it: Android ⋮ > More > Export chat; iPhone tap the name > Export Chat. Choose Without media.',
+            'Drop the .txt or .zip file here. Every deleted message is listed with who deleted it, when, and the messages around it.',
+            'To read what deleted messages said, also drop an older export of the same chat made before they were deleted.',
+        ],
+        'uses' => [
+            'Seeing how many messages were deleted in a group and by whom.',
+            'Finding the context around a deleted message: what was said just before and after.',
+            'Reading the original text of deleted messages from an earlier export you saved.',
+            'Keeping a dated record of deletions for a work or family group.',
+        ],
+        'tips' => [
+            'Android 11+: turn on Notification history now. Deleted messages that arrived as notifications stay readable there (Samsung: Settings > Notifications > Advanced settings > Notification history).',
+            'Export important chats regularly: each export is a snapshot you can compare later.',
+            'An older chat backup on Google Drive or iCloud may still have deleted messages, but restoring it replaces the chats on your phone, so export your current chats first.',
+            'Messages deleted with "Delete for me" leave no trace in the other person\'s export.',
+        ],
+        'faq' => [
+            ['Are my chats uploaded?', 'No. The export is read inside your browser and never sent anywhere. Close the page and nothing is kept.'],
+            ['Which phones and languages work?', 'Exports from Android and iPhone, in English, Arabic, Hindi, Spanish, French, German, Portuguese and Turkish.'],
+            ['Why is no original text shown?', 'The original can only come from an older export made before the message was deleted. WhatsApp removes deleted text from the phone, so a new export never contains it.'],
+            ['Is it legal to use?', 'Use it on chats you are part of. Reading other people\'s private chats without permission may break privacy laws.'],
+        ],
+    ],
+
 ];

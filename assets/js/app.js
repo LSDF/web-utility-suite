@@ -74,7 +74,8 @@ const TOOLS = {
   'number-base-converter': () => import('./tools/number-base-converter.js' + V),
   'bulk-file-renamer': () => import('./tools/bulk-file-renamer.js' + V),
   'audio-converter': () => import('./tools/audio-converter.js' + V),
-  'mov-to-mp4': () => import('./tools/mov-to-mp4.js' + V)
+  'mov-to-mp4': () => import('./tools/mov-to-mp4.js' + V),
+  'whatsapp-deleted-messages': () => import('./tools/whatsapp-deleted-messages.js' + V)
 };
 
 const ROUTES = window.__ROUTES__ || {};
