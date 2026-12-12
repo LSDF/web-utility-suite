@@ -109,7 +109,7 @@ return [
             ['ul' => [
                 'Open the tool. DevTools. Network. Filter Fetch/XHR.',
                 'Hash, count, format, QR, barcode, password: no POST of your payload.',
-                'Convert or AI: a POST to /api/convert.php or /api/ai.php on this host. Not to a random SaaS hostname from the browser.',
+                'PDF and Word conversion: no POST of your file at all. AI: a POST to /api/ai.php on this host. Not to a random SaaS hostname from the browser.',
                 'If the request leaves for a third-party host from the tab, close it. That is not this pattern.',
             ]],
             'Badges are cheap. The Network tab is not.',

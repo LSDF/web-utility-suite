@@ -1,9 +1,12 @@
 /**
  * assets/js/tools/text-summarizer.js
  */
-import { aiTool } from './shared/ai.js';
+import { aiTool } from './shared/ai-tool.js';
+import { summarize } from './shared/local-ai.js';
 
 export const mount = aiTool({
+  local: summarize,
+  localNote: 'Built-in summary: the most important sentences, picked in your browser. Nothing was sent anywhere.',
   task: 'summarize',
   noun: 'text',
   inputLabel: 'Text to summarize',

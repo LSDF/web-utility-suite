@@ -17,16 +17,16 @@ return [
         'slug' => 'pdf-tools',
         'icon' => 'doc',
         'nav' => 'PDF & Documents',
-        'title' => 'Free PDF Tools - PDF to Word & Word to PDF Converter | Shehanly',
+        'title' => 'Free PDF Tools - PDF to Word & Word to PDF, No Upload | Shehanly',
         'h1' => 'Free PDF and document tools',
         'description' => 'Free online PDF tools: convert PDF to editable Word and Word to PDF in seconds, with no watermark, no sign-up and no daily limit.',
-        'intro' => 'Convert documents between PDF and Word without installing anything. Files go through a secure server proxy and Shehanly does not keep a copy.',
+        'intro' => 'Convert documents between PDF and Word without installing anything. Both converters run inside your browser, so your files are never uploaded.',
         'body' => [
             'PDF is the right format for sending a finished document, and Word is the right format for editing one. These converters move a file between the two while keeping headings, tables and images as close to the original as possible.',
         ],
         'faq' => [
             ['Are the PDF tools free?', 'Yes. There is no watermark, no sign-up and no daily limit tied to an account.'],
-            ['Are my documents stored?', 'No. Files are passed to the conversion service and the result is returned to you; nothing is kept on Shehanly.'],
+            ['Are my documents uploaded or stored?', 'No. Conversion happens in your browser, so your files never leave your device.'],
         ],
     ],
 

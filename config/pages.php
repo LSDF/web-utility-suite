@@ -20,8 +20,8 @@ return [
             ['h2' => 'Why most online converters are a leak'],
             'Search word to pdf and the first results look identical. Drop file, wait, download. What they hide is the rest of the funnel: a forced signup, a watermark unless you pay, a share link that stays live, or a recent files list tied to an email you never wanted to give.',
             'Some sites keep the upload so they can offer Convert again later. Some scan the file for marketing keywords. A unique contract PDF is identifying even after you close the tab. If the converter also wants permission to email you tips, you just handed them a document and an inbox.',
-            ['h2' => 'The safe pattern: proxy the file, delete the file'],
-            'Shehanly never lets the browser talk to the conversion vendor. The file is streamed to a PHP proxy on this domain. The proxy attaches the private API key on the server, sends the bytes, returns the PDF, and unlinks the upload in a finally block. The key never ships to the tab. The document is not kept as an account artifact, because there are no accounts.',
+            ['h2' => 'The safe pattern: never upload the file'],
+            'Shehanly converts Word to PDF inside your browser tab. The document is read and laid out on your own device and the PDF is saved straight to your Downloads, so there is no upload to keep, scan or leak. Open DevTools and watch the Network tab while you convert: your file never goes anywhere. There are no accounts either, so there is no recent files list.',
             ['link' => ['href' => '/word-to-pdf', 'text' => 'Open the Word to PDF converter']],
             ['h2' => 'A 60-second workflow when the draft is done'],
             ['ul' => [

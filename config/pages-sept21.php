@@ -149,7 +149,7 @@ return [
             ['Does Incognito delete the downloaded PDF?', 'No. A private window hides history from the next profile. Files in Downloads stay until you delete them and empty Trash.'],
             ['Is it safe to convert a client contract on a hotel PC?', 'Only if the alternative is worse and the NDA allows a processor. Use a dummy first, rename the file, delete both copies, overwrite the clipboard, close the private window.'],
             ['Can I skip emptying the Recycle Bin?', 'Do not. Restoring a deleted payroll PDF is a single click for the next user if Trash still holds it.'],
-            ['Does Shehanly keep the file after I close the tab?', 'The browser-only tools never receive the file. The converters proxy the bytes and unlink the upload. Your leftover copy is the one in Downloads on that laptop.'],
+            ['Does Shehanly keep the file after I close the tab?', 'The browser-only tools never receive the file. That includes the PDF and Word converters, which work inside the tab. Your leftover copy is the one in Downloads on that laptop.'],
             ['What if the shared PC blocks emptying Trash?', 'Delete the files from Downloads anyway, overwrite the clipboard, close the private window, and move the real work to a machine you control as soon as you can.'],
         ],
     ],

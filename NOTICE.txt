@@ -53,3 +53,11 @@ PDF is a trademark of Adobe Inc. Microsoft Word, DOC and DOCX are trademarks of
 Microsoft Corporation. EAN and UPC are administered by GS1. All other product
 names, logos and brands mentioned in the tool copy are the property of their
 respective owners and are used for identification purposes only.
+
+
+Third-party libraries bundled in assets/vendor/ (used only by the converters):
+  pdf.js 6.5 (Mozilla)          - Apache License 2.0       - assets/vendor/pdfjs/LICENSE
+  mammoth.js 1.13 (M. Williamson) - BSD 2-Clause
+  jsPDF 4.2 (parallax)          - MIT
+  html2canvas 1.4 (N. von Hertzen) - MIT
+  DOMPurify (cure53)            - Apache License 2.0 / MPL 2.0

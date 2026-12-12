@@ -1,5 +1,5 @@
-/** assets/js/tools/image-resizer.js - see shared/image.js. Runs fully in the browser. */
-import { mountImageTool } from './shared/image.js';
+/** assets/js/tools/image-resizer.js - see shared/image-tool.js. Runs fully in the browser. */
+import { mountImageTool } from './shared/image-tool.js';
 
 export function mount(root) {
   return mountImageTool(root, { mode: 'resize' });
