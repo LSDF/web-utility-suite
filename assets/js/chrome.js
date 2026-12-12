@@ -41,6 +41,28 @@
   });
   if (backdrop) backdrop.addEventListener('click', function () { setMega(false); });
 
+  // Phones and tablets: categories start folded (except the one you are in), so the menu is short.
+  var cats = $$('.mega-cat');
+  function foldMenu() {
+    var small = window.innerWidth < 1024;
+    cats.forEach(function (c) { c.open = !small || c.hasAttribute('data-active'); });
+  }
+  foldMenu();
+  var lastWide = window.innerWidth >= 1024;
+  window.addEventListener('resize', function () {
+    var wide = window.innerWidth >= 1024;
+    if (wide !== lastWide) { lastWide = wide; foldMenu(); }
+  });
+
+  // Search button in the phone header: open the menu straight into its search box.
+  $$('[data-search-open]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMega(true);
+      var input = $('#site-search-m');
+      if (input) setTimeout(function () { input.focus(); }, 30);
+    });
+  });
+
   /* ---------------------------------------------------------------- search */
   function score(tool, words) {
     var name = tool.n.toLowerCase();
@@ -48,8 +70,10 @@
     var total = 0;
     for (var i = 0; i < words.length; i++) {
       var w = words[i];
-      if (hay.indexOf(w) === -1) return 0;
-      total += name.indexOf(w) === 0 ? 5 : name.indexOf(w) !== -1 ? 3 : 1;
+      // short words (pdf, rar, zip, qr) must start a word, so "rar" does not find "tempo-rar-y"
+      var re = new RegExp((w.length <= 3 ? '(^|[^a-z0-9])' : '') + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      if (!re.test(hay)) return 0;
+      total += name.indexOf(w) === 0 ? 5 : re.test(name) ? 3 : 1;
     }
     return total;
   }
@@ -285,6 +309,19 @@
       if (files && files.length && feed(files)) e.preventDefault();
     });
   }
+
+  /* --------------------------------------------- "Read more" on phone intros */
+  $$('[data-clamp]').forEach(function (p) {
+    var btn = p.nextElementSibling && p.nextElementSibling.hasAttribute('data-clamp-toggle') ? p.nextElementSibling : null;
+    if (!btn || window.innerWidth >= 640) return;
+    p.classList.add('is-clamped');
+    if (p.scrollHeight <= p.clientHeight + 2) { p.classList.remove('is-clamped'); return; }
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      var open = p.classList.toggle('is-clamped');
+      btn.textContent = open ? 'Read more' : 'Show less';
+    });
+  });
 
   /* ----------------------------------------------------------- back to top */
   var topBtn = $('[data-to-top]');

@@ -300,7 +300,7 @@ function wus_faq(array $faq): void
     <div class="site-search site-search-lg mx-auto mt-7 max-w-xl text-left" data-search>
       <label for="home-search" class="sr-only">Search tools</label>
       <?= wus_icon('search', 'pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400') ?>
-      <input id="home-search" type="search" autocomplete="off" placeholder="What do you need? Try &ldquo;compress image&rdquo; or &ldquo;pdf to word&rdquo;" class="site-search-input" data-search-input>
+      <input id="home-search" type="search" autocomplete="off" placeholder="Search <?= e(wus_tool_counts($routes)['{n}']) ?> free tools" class="site-search-input" data-search-input>
       <div class="search-results hidden" data-search-results role="listbox"></div>
     </div>
     <div class="mt-5 flex flex-wrap justify-center gap-2">
@@ -333,12 +333,16 @@ function wus_faq(array $faq): void
 <?php if ($showAds) { wus_ad('top'); } ?>
 
 <section id="tools" class="section scroll-mt-24" aria-labelledby="all-tools-title">
-  <h2 id="all-tools-title" class="section-title">All tools by category</h2>
-  <nav class="mt-3 flex flex-wrap gap-2" aria-label="Categories">
-    <?php foreach ($toolGroups as $category => $items): ?>
-    <a class="chip" href="#cat-<?= e($cats[$category]['slug']) ?>"><?= e($cats[$category]['nav']) ?> <span class="chip-count"><?= count($items) ?></span></a>
+  <h2 id="all-tools-title" class="section-title">Browse by category</h2>
+  <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    <?php foreach ($toolGroups as $category => $items): $c = $cats[$category]; ?>
+    <a class="cat-tile" href="#cat-<?= e($c['slug']) ?>">
+      <span class="tool-icon tool-icon-<?= e($c['icon']) ?>"><?= wus_icon($c['icon']) ?></span>
+      <span class="cat-tile-name"><?= e($c['nav']) ?></span>
+      <span class="cat-tile-count"><?= count($items) ?> tool<?= count($items) === 1 ? '' : 's' ?></span>
+    </a>
     <?php endforeach; ?>
-  </nav>
+  </div>
 </section>
 
 <?php $ci = 0; foreach ($toolGroups as $category => $items): $c = $cats[$category]; $ci++; ?>
@@ -348,7 +352,7 @@ function wus_faq(array $faq): void
       <span class="tool-icon tool-icon-<?= e($c['icon']) ?>"><?= wus_icon($c['icon']) ?></span>
       <div>
         <h2 id="h-<?= e($c['slug']) ?>" class="section-title"><a href="/<?= e($c['slug']) ?>" class="hover:text-brand-600"><?= e($c['nav']) ?></a></h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400"><?= e($c['intro']) ?></p>
+        <p class="cat-intro text-sm text-slate-500 dark:text-slate-400"><?= e($c['intro']) ?></p>
       </div>
     </div>
     <a href="/<?= e($c['slug']) ?>" class="see-all">View all <?= wus_icon('arrow', 'h-4 w-4') ?></a>
@@ -481,7 +485,8 @@ function wus_faq(array $faq): void
     <?= wus_icon($catMeta['icon'] ?? 'spark', 'h-3.5 w-3.5') ?> <?= e($catMeta['nav'] ?? $route['category']) ?>
   </a>
   <h1 data-seo="h1" class="page-title"><?= e($route['h1']) ?></h1>
-  <p data-seo="intro" class="page-intro"><?= e($route['intro']) ?></p>
+  <p data-seo="intro" class="page-intro" data-clamp><?= e($route['intro']) ?></p>
+  <button type="button" class="read-more" data-clamp-toggle hidden>Read more</button>
   <div class="byline">
     <span>By <a href="/about">Shehan Dinushan</a><?php if (!empty($route['updated'])): ?> &middot; Updated <time datetime="<?= e($route['updated']) ?>"><?= e(date('j M Y', strtotime((string) $route['updated']))) ?></time><?php endif; ?></span>
     <span class="byline-badge"><?= in_array($route['slug'], WUS_SERVER_TOOLS, true) ? 'Secure server proxy' : 'Runs in your browser' ?></span>
