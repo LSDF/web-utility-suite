@@ -456,6 +456,7 @@ $wusRoutes = [
 
 /* Tools added later live in their own file (never overwrite this one to add a tool). */
 $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-more.php');
+$wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-archive.php');
 
 /* Keep the Company pages at the end of the array. */
 foreach (['about', 'contact', 'privacy-policy', 'terms', 'disclaimer'] as $wusKey) {

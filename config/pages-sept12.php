@@ -49,7 +49,7 @@ return [
         'h1' => 'Which Shehanly tools stay in your browser, and which ones do not',
         'description' => 'A 2026 map of Shehanly tools: the nine that never leave the tab, the six that travel through a PHP proxy, how to verify the difference in DevTools, and a 30-second rule for what you should paste where.',
         'keywords' => 'client side online tools, browser only tools no upload, private developer tools 2026, shehanly privacy, php proxy tools, no signup utilities, web crypto tools',
-        'intro' => 'Free tools lie with badges. Local. Private. Instant. Then the Network tab shows a POST to a hostname you have never heard of. This page is the honest map of Shehanly: 24 tools that never leave the tab, four that go through a PHP proxy on this domain, how to prove it yourself, and a rule for what belongs in each bucket.',
+        'intro' => 'Free tools lie with badges. Local. Private. Instant. Then the Network tab shows a POST to a hostname you have never heard of. This page is the honest map of Shehanly: which tools never leave the tab (almost all of them), the four that go through a PHP proxy on this domain, how to prove it yourself, and a rule for what belongs in each bucket.',
         'body' => [
             'Last updated: 12 September 2026. Written for anyone who has hovered over Convert and wondered where the file actually goes.',
             ['h2' => 'The only question that matters'],

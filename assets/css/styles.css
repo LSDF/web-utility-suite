@@ -399,6 +399,7 @@ html.dark .tool-card:hover .tool-card-title { color: var(--brand-400); }
 .tool-icon-shield { background: #ccfbf1; color: #0d9488; }
 .tool-icon-mail   { background: #ffedd5; color: #ea580c; }
 .tool-icon-ai     { background: #f3e8ff; color: #9333ea; }
+.tool-icon-archive { background: #fae8ff; color: #a21caf; }
 html.dark .tool-icon { background: rgba(255,255,255,.07) !important; }
 
 .feature { border: 1px solid var(--border); border-radius: 1rem; background: var(--surface); padding: 1.25rem; }
