@@ -1,9 +1,11 @@
 # Shehanly — free online tools (shehanly.com)
 
-SEO-friendly PHP + Tailwind utility site with 15 free tools (PDF/Word converters,
-QR and barcode generators, hash, Base64, JSON, JWT, word counter, password
-generator, temp mail, DNS lookup, AI summarizer and code explainer) plus a blog
-of 28 guides. Monetised with Google AdSense, hosted on Hostinger, deployed from
+SEO-friendly PHP + Tailwind utility site with 28 free tools (PDF/Word converters,
+image compressor/resizer/converter, loan EMI, percentage and age calculators, UAE
+VAT and gratuity, QR and barcode generators, hash, Base64, JSON, JWT, UUID,
+timestamp and color converters, case converter, lorem ipsum, word counter,
+password generator, temp mail, DNS lookup, AI summarizer and code explainer),
+10 category hub pages and a blog. Monetised with Google AdSense, hosted on Hostinger, deployed from
 GitHub Actions over FTPS.
 
 ## AdSense setup checklist
@@ -33,7 +35,13 @@ GitHub Actions over FTPS.
 
 | Path | Purpose |
 | --- | --- |
-| `index.php` | Tool pages, home, About/Contact/Privacy/Terms/Disclaimer |
+| `index.php` | Home, tool pages, category hubs (`/image-tools`...), About/Contact/Privacy/Terms/Disclaimer |
+| `config/categories.php` | Category order, icons and hub page copy (one hub page per category) |
+| `config/tools-more.php` | Tools added Dec 2026. **Add new tools in a new file** like this and merge it at the end of `routes.php` |
+| `config/tool-content-more.php` | How-to, tips, uses and FAQ for those tools |
+| `config/layout.php` | Shared helpers: categories, icons, tool cards, search index |
+| `partials/topbar.php` | Header with the "All tools" mega menu (also the mobile menu) and search |
+| `assets/js/chrome.js` | Menu, search (`/` shortcut), theme, recently used tools, share buttons |
 | `article.php` | Blog index (`/blog`, auto-generated) and `*-guide` posts |
 | `config/routes.php` | Tools and static pages |
 | `config/pages*.php` | Blog posts. **Add each new post in a new file** — overwriting an existing file deletes the posts in it (8 posts were lost this way and restored in `pages-restored.php`) |
@@ -66,3 +74,16 @@ The deploy workflow rebuilds it on every push to `main`.
 `runtime.txt` belong to a separate Python OSINT app (Railway). They are excluded
 from the Hostinger deploy and blocked by `.htaccess`; move them to their own repo
 when convenient.
+
+## Layout (Dec 2026)
+
+- No left sidebar: a sticky header with an "All tools" mega menu links every
+  tool and category hub from every page, and the footer does the same.
+- Visible breadcrumbs (Home / Category hub / Tool) match the BreadcrumbList JSON-LD.
+- Category hub pages (`/pdf-tools`, `/image-tools`, `/calculators`, `/uae-tools`,
+  `/developer-tools`, `/text-tools`, `/everyday-tools`, `/security-tools`,
+  `/privacy-tools`, `/ai-tools`) use CollectionPage + ItemList schema and are in the sitemap.
+- The 300x600 sticky rail ad now shows from 1024px wide (was 1280px), on tool pages
+  and blog posts. In-content units: after the tool, mid-content, bottom.
+- Tool counts on the homepage are computed (`{n}`, `{client}`, `{server}` tokens in
+  the home route), so adding a tool never leaves a stale number.

@@ -1,0 +1,186 @@
+<?php
+/**
+ * config/categories.php
+ * ---------------------------------------------------------------------------
+ * One entry per tool category, in the order they appear in the menu, on the
+ * homepage and in the footer. Each category also gets its own hub page at
+ * /<slug> (for example /image-tools), which lists its tools with a short
+ * introduction. Hub pages give Google a clear topic page to rank for searches
+ * like "free image tools" and keep every tool within two clicks of home.
+ *
+ * Keys are the exact 'category' values used in config/routes.php.
+ * 'icon' is a key of wus_icon() in config/layout.php.
+ */
+
+return [
+    'Document Converters' => [
+        'slug' => 'pdf-tools',
+        'icon' => 'doc',
+        'nav' => 'PDF & Documents',
+        'title' => 'Free PDF Tools - PDF to Word & Word to PDF Converter | Shehanly',
+        'h1' => 'Free PDF and document tools',
+        'description' => 'Free online PDF tools: convert PDF to editable Word and Word to PDF in seconds, with no watermark, no sign-up and no daily limit.',
+        'intro' => 'Convert documents between PDF and Word without installing anything. Files go through a secure server proxy and Shehanly does not keep a copy.',
+        'body' => [
+            'PDF is the right format for sending a finished document, and Word is the right format for editing one. These converters move a file between the two while keeping headings, tables and images as close to the original as possible.',
+        ],
+        'faq' => [
+            ['Are the PDF tools free?', 'Yes. There is no watermark, no sign-up and no daily limit tied to an account.'],
+            ['Are my documents stored?', 'No. Files are passed to the conversion service and the result is returned to you; nothing is kept on Shehanly.'],
+        ],
+    ],
+
+    'Image Tools' => [
+        'slug' => 'image-tools',
+        'icon' => 'image',
+        'nav' => 'Image Tools',
+        'title' => 'Free Image Tools - Compress, Resize & Convert Images Online | Shehanly',
+        'h1' => 'Free online image tools',
+        'description' => 'Compress, resize and convert JPG, PNG and WebP images for free, right in your browser. No upload, no watermark and no sign-up.',
+        'intro' => 'Make photos smaller, change their dimensions or switch their format. Every image tool runs inside your browser, so your pictures never leave your device.',
+        'body' => [
+            'Large images are the most common reason a website feels slow and an upload form says "file too large". Resize first, then compress, and pick WebP when the destination supports it for the smallest files.',
+        ],
+        'faq' => [
+            ['Do the image tools upload my photos?', 'No. All processing uses your browser\'s built-in canvas, so nothing is uploaded.'],
+            ['Which formats are supported?', 'JPG, PNG and WebP in and out, plus GIF, BMP and any other format your browser can open as input.'],
+        ],
+    ],
+
+    'Calculators' => [
+        'slug' => 'calculators',
+        'icon' => 'calc',
+        'nav' => 'Calculators',
+        'title' => 'Free Online Calculators - Loan EMI, Percentage & Age | Shehanly',
+        'h1' => 'Free online calculators',
+        'description' => 'Everyday calculators that show their working: loan EMI with a repayment schedule, percentage and discount, and exact age in years, months and days.',
+        'intro' => 'Quick answers to everyday number questions, with the formula shown so you can check the result. Everything is calculated in your browser.',
+        'body' => [
+            'Looking for UAE-specific calculators? The VAT and end-of-service gratuity calculators are in the UAE tools section.',
+        ],
+        'faq' => [
+            ['Are the calculators accurate?', 'They use the standard formulas and round only for display. For loans and tax, treat the result as an estimate and confirm the final figure with your bank or accountant.'],
+            ['Is my data saved?', 'No. Nothing you type is stored or sent anywhere.'],
+        ],
+    ],
+
+    'UAE Tools' => [
+        'slug' => 'uae-tools',
+        'icon' => 'flag',
+        'nav' => 'UAE Tools',
+        'extra' => ['loan-calculator'], // listed on the hub too, although its category is Calculators
+        'title' => 'UAE Calculators - VAT, Gratuity & Loan Tools in AED | Shehanly',
+        'h1' => 'Free UAE tools and calculators',
+        'description' => 'Free calculators built for the UAE: add or remove 5% VAT, estimate end-of-service gratuity under the current labour law, and plan loan payments in AED.',
+        'intro' => 'Practical tools for people who live, work or run a business in the UAE. Every calculation shows its working and runs privately in your browser.',
+        'body' => [
+            'The VAT calculator uses the 5% standard rate, and the gratuity calculator follows Federal Decree-Law No. 33 of 2021 for private-sector employees. The loan EMI calculator defaults to AED and supports both reducing and flat rates, which UAE banks commonly quote.',
+        ],
+        'faq' => [
+            ['Are these official government calculators?', 'No. They are free estimate tools. Check important figures with MOHRE, the Federal Tax Authority, your employer or your bank.'],
+            ['Do they work for Dubai, Abu Dhabi and the other emirates?', 'Yes. VAT and the labour law apply across all seven emirates. Some free zones have their own employment rules.'],
+        ],
+    ],
+
+    'Developer Utilities' => [
+        'slug' => 'developer-tools',
+        'icon' => 'code',
+        'nav' => 'Developer Tools',
+        'title' => 'Free Developer Tools - JSON, JWT, UUID, Timestamp & Color | Shehanly',
+        'h1' => 'Free online developer tools',
+        'description' => 'Browser-based developer utilities: JSON formatter, JWT decoder, URL encoder, UUID generator, Unix timestamp converter and HEX/RGB color converter. Nothing leaves your machine.',
+        'intro' => 'Small, fast utilities for everyday development work. They run entirely client-side, so it is safe to paste tokens and payloads you would not paste into a random website.',
+        'body' => [
+            'Every developer tool here can be verified as client-side: open your browser\'s Network tab while using it and you will see no requests carrying your input.',
+        ],
+        'faq' => [
+            ['Is it safe to paste API responses and tokens?', 'These tools run in your browser and do not send your input anywhere. Still, rotate any production secret that has been pasted outside your own systems.'],
+            ['Do the tools work offline?', 'Once a page has loaded, the developer tools keep working without a connection.'],
+        ],
+    ],
+
+    'Text Tools' => [
+        'slug' => 'text-tools',
+        'icon' => 'text',
+        'nav' => 'Text Tools',
+        'title' => 'Free Text Tools - Word Counter, Case Converter & Lorem Ipsum | Shehanly',
+        'h1' => 'Free online text tools',
+        'description' => 'Count words and reading time, change text case to UPPER, lower, Title or camelCase, and generate lorem ipsum placeholder text. Free and private.',
+        'intro' => 'Tools for writers, students, marketers and developers who work with text all day. Your text stays in your browser.',
+        'body' => [
+            'Check an essay against a word limit, fix a heading typed in capitals, or fill a design mockup with placeholder copy, all without signing up.',
+        ],
+        'faq' => [
+            ['Is my text stored?', 'No. Text tools run entirely in your browser and nothing is saved.'],
+            ['Do they support languages other than English?', 'Yes. Word counting and case conversion use Unicode rules, so accented and non-Latin scripts work.'],
+        ],
+    ],
+
+    'Business & Daily Tools' => [
+        'slug' => 'everyday-tools',
+        'icon' => 'spark',
+        'nav' => 'Everyday Tools',
+        'title' => 'Free Everyday Tools - QR Code, Barcode & Password Generator | Shehanly',
+        'h1' => 'Free everyday business tools',
+        'description' => 'Generate QR codes for links and WiFi, print-ready barcodes and strong passwords for free. No sign-up and no watermark.',
+        'intro' => 'Generators that small businesses, shops and offices use every week. Codes and passwords are created in your browser.',
+        'body' => [
+            'QR codes and barcodes made here are static: they never expire and do not route through a tracking link, so they keep working for as long as the destination does.',
+        ],
+        'faq' => [
+            ['Do the QR codes expire?', 'No. They encode your content directly, so there is no redirect service that could stop working.'],
+            ['Can I use the codes commercially?', 'Yes, on menus, packaging, flyers and anywhere else.'],
+        ],
+    ],
+
+    'InfoSec Tools' => [
+        'slug' => 'security-tools',
+        'icon' => 'shield',
+        'nav' => 'Security Tools',
+        'title' => 'Free Security Tools - Hash Generator, Base64 & DNS Lookup | Shehanly',
+        'h1' => 'Free online security tools',
+        'description' => 'Security helpers for everyday checks: MD5, SHA-1, SHA-256 and SHA-512 hashes, Base64 encode and decode, and DNS and IP lookups.',
+        'intro' => 'Verify downloads, inspect encoded data and look up domains without installing command-line tools.',
+        'body' => [
+            'Hashing and Base64 run in your browser. DNS and IP lookups go through a protected server endpoint because browsers cannot query DNS directly.',
+        ],
+        'faq' => [
+            ['Is Base64 a form of encryption?', 'No. Base64 is an encoding anyone can reverse. Never use it to protect secrets.'],
+            ['Which hash should I use to verify a download?', 'Use whichever hash the publisher lists, usually SHA-256.'],
+        ],
+    ],
+
+    'Privacy & Communication' => [
+        'slug' => 'privacy-tools',
+        'icon' => 'mail',
+        'nav' => 'Privacy Tools',
+        'title' => 'Free Privacy Tools - Temporary Disposable Email | Shehanly',
+        'h1' => 'Free privacy tools',
+        'description' => 'Protect your real inbox with a free temporary email address that receives messages for 10 minutes and then disappears.',
+        'intro' => 'Keep your real email address away from sign-up forms, downloads and one-off verifications.',
+        'body' => [
+            'A disposable address is ideal for anything you do not want to hear from again. Never use one for banking, government services or accounts you need to recover later.',
+        ],
+        'faq' => [
+            ['Is temporary email legal?', 'Yes. It is a normal privacy tool. Some websites block disposable domains.'],
+            ['Can I send email from it?', 'No. The inbox only receives messages.'],
+        ],
+    ],
+
+    'AI Tools' => [
+        'slug' => 'ai-tools',
+        'icon' => 'ai',
+        'nav' => 'AI Tools',
+        'title' => 'Free AI Tools - Text Summarizer & Code Explainer | Shehanly',
+        'h1' => 'Free AI tools',
+        'description' => 'Summarise articles and documents in seconds and get plain-English explanations of code with free AI tools. No sign-up and no API key needed.',
+        'intro' => 'AI helpers for reading faster and understanding code. Requests go through a secure server proxy, so no API key is ever exposed in your browser.',
+        'body' => [
+            'AI output can be wrong. Use the summaries and explanations as a starting point, and check anything important against the original.',
+        ],
+        'faq' => [
+            ['Are the AI tools free?', 'Yes, with a fair-use limit per minute to keep the service available for everyone.'],
+            ['Is my text used for training?', 'Shehanly does not store your text. Avoid pasting confidential material into any AI tool.'],
+        ],
+    ],
+];

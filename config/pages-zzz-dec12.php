@@ -75,7 +75,7 @@ return [
                 'Paste the token into the decoder and hit Decode.',
                 'Zero new requests. That is the proof. If anything appears, close the tab and use a different tool.',
             ]],
-            'Nine of the fifteen Shehanly tools work the same way. Use them first when the data is sensitive.',
+            'Most Shehanly tools work the same way. Use them first when the data is sensitive.',
             ['h2' => 'Clipboard and history wipe after the decode'],
             'Even a local tool can leave the secret in clipboard history or the browser\'s recent pastes.',
             ['ul' => [
@@ -105,7 +105,7 @@ return [
             ['link' => ['href' => '/password-generator', 'text' => 'Generate a strong replacement passphrase locally']],
             ['h2' => 'Why this post exists'],
             'People search "jwt decoder" because they need to see the claims right now. The useful page does not pretend the token is harmless. It shows the local path, the proof, and the wipe. That is the Shehanly pattern: rank for the task, keep the data on the machine, leave less behind than you started with.',
-            ['link' => ['href' => '/', 'text' => 'Open the 15 free tools']],
+            ['link' => ['href' => '/', 'text' => 'Open the free tools']],
             ['link' => ['href' => '/blog', 'text' => 'Back to the blog index']],
         ],
         'faq' => [

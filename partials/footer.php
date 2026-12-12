@@ -1,34 +1,49 @@
 <?php
 /**
- * partials/footer.php - static internal links help crawl depth stay at 1.
- * Expects: $groups, $siteName
+ * partials/footer.php - every category hub and tool linked from every page
+ * (keeps crawl depth at 1), plus the policy pages AdSense reviewers look for.
+ * Expects: $toolGroups, $siteName
  */
+$cats = wus_categories();
 ?>
-<footer class="mt-12 border-t border-slate-200 bg-white px-4 py-10 sm:px-6 lg:px-8 dark:border-slate-800 dark:bg-slate-900">
-  <div class="mx-auto grid max-w-5xl gap-8 sm:grid-cols-2 lg:grid-cols-4">
-    <?php foreach ($groups as $category => $items): ?>
+<footer class="site-footer">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="grid gap-8 lg:grid-cols-[1.2fr_3fr]">
       <div>
-        <p class="text-sm font-semibold text-slate-900 dark:text-white"><?= e($category) ?></p>
-        <ul class="mt-2 space-y-1 text-sm text-slate-600 dark:text-slate-400">
-          <?php foreach ($items as $item): ?>
-            <li><a href="/<?= e($item['slug']) ?>" data-spa class="hover:text-brand-600"><?= e($item['nav']) ?></a></li>
-          <?php endforeach; ?>
-        </ul>
+        <a href="/" class="flex items-center gap-2 font-bold text-slate-900 dark:text-white"><span class="logo-mark">SH</span><span class="text-lg"><?= e($siteName) ?></span></a>
+        <p class="mt-3 max-w-xs text-sm leading-relaxed text-slate-600 dark:text-slate-400">Free online tools that work instantly. No sign-up, no watermark, and most tools never send your data anywhere.</p>
+        <p class="mt-4 text-sm"><a href="/contact" class="font-semibold text-brand-600 hover:underline dark:text-brand-400">Suggest a tool &rarr;</a></p>
       </div>
-    <?php endforeach; ?>
+      <div class="grid gap-8 sm:grid-cols-3 lg:grid-cols-5">
+        <?php foreach ($toolGroups as $category => $items): ?>
+        <div>
+          <a href="<?= e(wus_category_url($category)) ?>" class="footer-head"><?= e($cats[$category]['nav'] ?? $category) ?></a>
+          <ul class="mt-2 space-y-1.5">
+            <?php foreach ($items as $item): ?>
+            <li><a href="/<?= e($item['slug']) ?>"><?= e($item['nav']) ?></a></li>
+            <?php endforeach; ?>
+          </ul>
+        </div>
+        <?php endforeach; ?>
+        <div>
+          <p class="footer-head">Company</p>
+          <ul class="mt-2 space-y-1.5">
+            <li><a href="/about">About</a></li>
+            <li><a href="/contact">Contact</a></li>
+            <li><a href="/blog">Blog</a></li>
+            <li><a href="/education-guides">Education guides</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-200 pt-6 text-sm dark:border-slate-800">
+      <a href="/privacy-policy">Privacy Policy</a>
+      <a href="/terms">Terms of Service</a>
+      <a href="/disclaimer">Disclaimer</a>
+      <a href="#" data-consent-settings>Privacy and cookie settings</a>
+      <span class="sm:ml-auto text-xs text-slate-500">&copy; <?= date('Y') ?> <?= e($siteName) ?>. Free tools supported by advertising.</span>
+    </div>
   </div>
-  <div class="mx-auto mt-8 flex max-w-5xl flex-wrap gap-x-5 gap-y-2 border-t border-slate-200 pt-6 text-sm text-slate-600 dark:border-slate-800 dark:text-slate-400">
-    <a href="/about" class="hover:text-brand-600">About</a>
-    <a href="/contact" class="hover:text-brand-600">Contact</a>
-    <a href="/privacy-policy" class="hover:text-brand-600">Privacy Policy</a>
-    <a href="/terms" class="hover:text-brand-600">Terms of Service</a>
-    <a href="/disclaimer" class="hover:text-brand-600">Disclaimer</a>
-    <a href="/blog" class="hover:text-brand-600">Blog</a>
-    <a href="#" data-consent-settings class="hover:text-brand-600">Privacy and cookie settings</a>
-  </div>
-  <p class="mx-auto mt-4 max-w-5xl text-xs text-slate-500 dark:text-slate-500">
-    &copy; <?= date('Y') ?> <?= e($siteName) ?>. Free tools supported by advertising. Client side tools never upload your data; server side tools proxy through PHP so no API key is ever exposed to the browser.
-  </p>
   <script>
     document.addEventListener('click', function (ev) {
       var a = ev.target.closest && ev.target.closest('[data-consent-settings]');

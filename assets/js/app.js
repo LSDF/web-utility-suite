@@ -34,7 +34,18 @@ const TOOLS = {
   'text-summarizer':    () => import('./tools/text-summarizer.js'),
   'code-explainer':     () => import('./tools/code-explainer.js'),
   'uae-vat-calculator': () => import('./tools/uae-vat-calculator.js'),
-  'uae-gratuity-calculator': () => import('./tools/uae-gratuity-calculator.js')
+  'uae-gratuity-calculator': () => import('./tools/uae-gratuity-calculator.js'),
+  'image-compressor':   () => import('./tools/image-compressor.js'),
+  'image-resizer':      () => import('./tools/image-resizer.js'),
+  'image-converter':    () => import('./tools/image-converter.js'),
+  'percentage-calculator': () => import('./tools/percentage-calculator.js'),
+  'age-calculator':     () => import('./tools/age-calculator.js'),
+  'loan-calculator':    () => import('./tools/loan-calculator.js'),
+  'uuid-generator':     () => import('./tools/uuid-generator.js'),
+  'timestamp-converter': () => import('./tools/timestamp-converter.js'),
+  'color-converter':    () => import('./tools/color-converter.js'),
+  'case-converter':     () => import('./tools/case-converter.js'),
+  'lorem-ipsum-generator': () => import('./tools/lorem-ipsum-generator.js')
 };
 
 const ROUTES = window.__ROUTES__ || {};
@@ -174,7 +185,7 @@ async function mountTool(slug) {
   root.dataset.slug = slug;
   const loader = TOOLS[slug];
   if (!loader) {
-    root.appendChild(h('p', { class: 'text-sm text-slate-600 dark:text-slate-400', text: 'Pick a tool from the sidebar to get started.' }));
+    root.appendChild(h('p', { class: 'text-sm text-slate-600 dark:text-slate-400', text: 'Pick a tool from the menu to get started.' }));
     return;
   }
   root.classList.add('is-loading');
@@ -244,7 +255,6 @@ document.addEventListener('click', (event) => {
   if (!(slug in ROUTES)) return;
   event.preventDefault();
   navigate(anchor.href);
-  closeSidebar();
 });
 
 window.addEventListener('popstate', (event) => {
@@ -252,67 +262,10 @@ window.addEventListener('popstate', (event) => {
   render(slug in ROUTES ? slug : '', { focus: false });
 });
 
-function openSidebar() {
-  const bar = qs('#sidebar');
-  const backdrop = qs('[data-sidebar-backdrop]');
-  if (bar) bar.classList.remove('-translate-x-full');
-  if (backdrop) backdrop.classList.remove('hidden');
-  const toggle = qs('[data-sidebar-open]');
-  if (toggle) toggle.setAttribute('aria-expanded', 'true');
-}
-
-function closeSidebar() {
-  const bar = qs('#sidebar');
-  const backdrop = qs('[data-sidebar-backdrop]');
-  if (bar && window.innerWidth < 1024) bar.classList.add('-translate-x-full');
-  if (backdrop) backdrop.classList.add('hidden');
-  const toggle = qs('[data-sidebar-open]');
-  if (toggle) toggle.setAttribute('aria-expanded', 'false');
-}
-
-function initChrome() {
-  const openBtn  = qs('[data-sidebar-open]');
-  const closeBtn = qs('[data-sidebar-close]');
-  const backdrop = qs('[data-sidebar-backdrop]');
-  if (openBtn)  openBtn.addEventListener('click', openSidebar);
-  if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
-  if (backdrop) backdrop.addEventListener('click', closeSidebar);
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeSidebar();
-    if (event.key === '/' && document.activeElement === document.body) {
-      const filter = qs('#tool-filter');
-      if (filter) { event.preventDefault(); filter.focus(); }
-    }
-  });
-  const filter = qs('#tool-filter');
-  if (filter) {
-    filter.addEventListener('input', () => {
-      const term = filter.value.trim().toLowerCase();
-      qsa('#sidebar nav li').forEach((li) => {
-        const match = li.textContent.toLowerCase().indexOf(term) !== -1;
-        li.classList.toggle('hidden', term !== '' && !match);
-      });
-      qsa('#sidebar nav p').forEach((heading) => {
-        const list = heading.nextElementSibling;
-        if (!list) return;
-        const anyVisible = Array.from(list.children).some((li) => !li.classList.contains('hidden'));
-        heading.classList.toggle('hidden', !anyVisible);
-      });
-    });
-  }
-  // Theme is set before first paint by partials/head-common.php
-  // (saved choice, otherwise the device's light/dark setting).
-  const themeBtn = qs('[data-theme-toggle]');
-  if (themeBtn) {
-    themeBtn.addEventListener('click', () => {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('wus-theme', isDark ? 'dark' : 'light');
-    });
-  }
-}
+/* Menu, search, theme and share buttons live in assets/js/chrome.js,
+   which every page (tools and blog) loads. */
 
 function boot() {
-  initChrome();
   history.replaceState({ slug: currentSlug }, '', location.pathname + location.search);
   render(currentSlug, { scroll: false, focus: false, initial: true });
 }

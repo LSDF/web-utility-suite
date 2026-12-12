@@ -17,7 +17,7 @@
   * Add a tool here + one JS module in /assets/js/tools and it is fully wired.
   */
 
-return [
+$wusRoutes = [
     
         /* ----------------------------------------------------------------- */
         /* Landing page                                                       */
@@ -26,20 +26,21 @@ return [
             'slug' => '',
             'category' => null,
             'nav' => 'Home',
-            'title' => 'Shehanly - 17 Free Online Developer, Security & Business Tools',
-            'h1' => 'Free online tools for developers, marketers and everyday work',
-            'description' => 'A fast, private, ad-light collection of 17 free web tools: PDF to Word, QR codes, JSON formatting, JWT decoding, temporary email, AI helpers and UAE VAT and gratuity calculators. No signup required.',
-            'keywords' => 'free online tools, shehanly, developer tools, converter, generator',
-            'intro' => 'Shehanly bundles seventeen practical utilities for developers, marketers, students and small business owners into one fast, distraction-light workspace. Every tool keeps its own indexable page, runs without an account, and either processes your data entirely in the browser or through a hardened server proxy that never exposes a provider key to the public.',
+            /* {n} = number of tools, {client} = tools that run fully in the browser, {server} = the rest. index.php fills them in. */
+            'title' => 'Shehanly - {n} Free Online Tools: PDF, Image, Calculators & Dev',
+            'h1' => 'Free online tools that work instantly, with no sign-up',
+            'description' => '{n} free online tools in one place: PDF to Word, image compressor, QR codes, loan EMI and percentage calculators, JSON formatter, UAE VAT and gratuity calculators and more. Private, fast and no sign-up.',
+            'keywords' => 'free online tools, shehanly, image compressor, pdf to word, calculators, developer tools, uae vat calculator',
+            'intro' => 'Shehanly brings {n} practical tools for students, freelancers, developers and small businesses together on one fast site. Every tool has its own page, works without an account, and most never send your data anywhere.',
             'body' => [
-                'Most tool directories bury a handful of genuinely useful utilities under intrusive ads, forced sign-ups or bloated JavaScript. Shehanly is built the opposite way: eleven of the seventeen tools run entirely inside your browser tab and never make a network request, while the remaining six proxy through a small PHP layer so a third-party API key never touches client-side code.',
-                'The catalogue is grouped into document converters, privacy tools, security helpers, developer utilities, everyday business generators and AI assistants. New tools are added over time based on what people actually search for and ask about, and every existing tool keeps working the same way once it ships.',
+                'Most tool directories bury a handful of useful utilities under pop-ups, forced sign-ups and heavy scripts. Shehanly is built the other way round: {client} of the {n} tools run entirely inside your browser tab, and the {server} that need a server go through a small PHP layer so no third-party API key ever reaches your browser.',
+                'Tools are grouped into PDF and document converters, image tools, calculators, UAE tools, developer utilities, text tools, everyday generators, security helpers and AI assistants. New tools are added based on what people actually search for and ask about.',
             ],
             'faq' => [
-                ['Is Shehanly free to use?', 'Yes. Every tool on this site is free, with no usage caps tied to an account, because there are no accounts.'],
-                ['Do I need to sign up or log in?', 'No. None of the seventeen tools require registration, an email address or a password.'],
-                ['Is my data uploaded to a server?', 'Only for the six tools that need one: document conversion, temporary email, DNS lookup and the two AI tools. The other eleven run entirely in your browser and never send your input anywhere.'],
-                ['How do you keep the site free?', 'Through light, clearly labelled advertising rather than subscriptions or paywalls. Ad placement is kept away from the tools themselves.'],
+                ['Is Shehanly free to use?', 'Yes. Every tool is free, with no usage caps tied to an account, because there are no accounts.'],
+                ['Do I need to sign up or log in?', 'No. None of the {n} tools require registration, an email address or a password.'],
+                ['Is my data uploaded to a server?', 'Only for the {server} tools that need one: document conversion, temporary email, DNS lookup and the two AI tools. The other {client}, including the image tools and calculators, run entirely in your browser.'],
+                ['How do you keep the site free?', 'Through light, clearly labelled advertising rather than subscriptions or paywalls. Ads are kept away from the tools themselves.'],
                 ['Can I request a new tool?', 'Yes, use the Contact page to suggest one. Requests that solve a common, specific problem are the most likely to get built.'],
             ],
         ],
@@ -226,7 +227,7 @@ return [
     
         'word-counter' => [
             'slug' => 'word-counter',
-            'category' => 'Business & Daily Tools',
+            'category' => 'Text Tools',
             'nav' => 'Word & Reading Time',
             'title' => 'Word Counter, Character Counter & Reading Time Calculator',
             'h1' => 'Word, character and reading time counter',
@@ -450,3 +451,13 @@ return [
             'faq' => [],
         ],
     ];
+
+/* Tools added later live in their own file (never overwrite this one to add a tool). */
+$wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-more.php');
+
+/* Keep the Company pages at the end of the array. */
+foreach (['about', 'contact', 'privacy-policy', 'terms', 'disclaimer'] as $wusKey) {
+    if (isset($wusRoutes[$wusKey])) { $wusRow = $wusRoutes[$wusKey]; unset($wusRoutes[$wusKey]); $wusRoutes[$wusKey] = $wusRow; }
+}
+
+return $wusRoutes;

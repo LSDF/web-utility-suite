@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/config/bootstrap.php';
+require_once __DIR__ . '/config/layout.php';
 
 $routes = wus_all_routes();
 
@@ -28,22 +29,22 @@ if (!function_exists('e')) {
 function render_body_block($block): void
 {
     if (is_string($block)) {
-        echo '<p class="text-sm leading-relaxed text-slate-600 dark:text-slate-400">' . e($block) . '</p>';
+        echo '<p>' . e($block) . '</p>';
         return;
     }
     if (!is_array($block)) {
         return;
     }
     if (!empty($block['h2'])) {
-        echo '<h2 class="pt-2 text-xl font-semibold text-slate-900 dark:text-white">' . e((string) $block['h2']) . '</h2>';
+        echo '<h2>' . e((string) $block['h2']) . '</h2>';
         return;
     }
     if (!empty($block['h3'])) {
-        echo '<h3 class="pt-1 text-lg font-semibold text-slate-900 dark:text-white">' . e((string) $block['h3']) . '</h3>';
+        echo '<h3>' . e((string) $block['h3']) . '</h3>';
         return;
     }
     if (!empty($block['ul']) && is_array($block['ul'])) {
-        echo '<ul class="list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">';
+        echo '<ul>';
         foreach ($block['ul'] as $li) {
             echo '<li>' . e((string) $li) . '</li>';
         }
@@ -53,11 +54,14 @@ function render_body_block($block): void
     if (!empty($block['link']) && is_array($block['link'])) {
         $href = (string) ($block['link']['href'] ?? '#');
         $text = (string) ($block['link']['text'] ?? $href);
-        echo '<p class="text-sm"><a href="' . e($href) . '" class="font-medium text-brand-600 hover:underline">' . e($text) . '</a></p>';
+        echo '<p><a href="' . e($href) . '">' . e($text) . '</a></p>';
     }
 }
 
-$groups = wus_nav_groups($routes);
+$toolGroups = wus_tool_groups($routes);
+$allRoutes = $routes;
+$showAds = true;
+$toc = [];
 $isBlogIndex = ($slug === 'blog');
 $allPosts = wus_posts($routes);
 $morePosts = array_slice(array_values(array_filter($allPosts, static fn ($p) => $p['slug'] !== $slug)), 0, 4);
@@ -121,34 +125,38 @@ $breadcrumb = [
 <meta name="theme-color" content="#0b1220">
 <?php include __DIR__ . '/partials/head-common.php'; ?>
 </head>
-<body class="h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200">
-<div class="relative z-10 flex min-h-full">
-<?php include __DIR__ . '/partials/sidebar.php'; ?>
-<div class="flex min-w-0 flex-1 flex-col">
+<body class="min-h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200">
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-3 focus:rounded focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
 <?php include __DIR__ . '/partials/topbar.php'; ?>
-<main id="main" class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-<header class="mb-6">
-<p class="text-sm font-medium text-brand-600 dark:text-brand-400"><?= e($route['category'] ?? 'Guides') ?></p>
-<h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl"><?= e($route['h1']) ?></h1>
-<p class="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 dark:text-slate-400"><?= e($route['intro']) ?></p>
+<main id="main" class="mx-auto w-full max-w-7xl px-4 pb-12 pt-5 sm:px-6 lg:px-8">
+<?php
+  $crumbs = $isBlogIndex ? [['Blog', null]] : [['Blog', '/blog'], [$route['nav'] ?? $route['h1'], null]];
+  include __DIR__ . '/partials/breadcrumb.php';
+?>
+<div class="page-grid">
+<div class="page-content">
+<header class="page-head">
+<p class="page-kicker"><?= e($isArticle ? 'Guide' : ($route['category'] ?? 'Guides')) ?></p>
+<h1 class="page-title"><?= e($route['h1']) ?></h1>
+<p class="page-intro"><?= e($route['intro']) ?></p>
 <?php if ($isArticle): ?>
-<p class="mt-3 text-xs text-slate-500 dark:text-slate-400">By Shehan Dinushan &middot; <?= e(date('j F Y', strtotime((string) $route['published']))) ?></p>
+<div class="byline"><span>By <a href="/about">Shehan Dinushan</a> &middot; <time datetime="<?= e($route['published']) ?>"><?= e(date('j F Y', strtotime((string) $route['published']))) ?></time></span></div>
 <?php endif; ?>
 </header>
 <?php wus_ad('top'); ?>
 <?php if ($isBlogIndex): ?>
-<section class="mb-8 grid gap-4 sm:grid-cols-2">
+<section class="section grid gap-3 sm:grid-cols-2">
 <?php foreach ($allPosts as $i => $post): ?>
-<a href="/<?= e($post['slug']) ?>" class="card block transition hover:-translate-y-0.5 hover:shadow-md">
-<p class="text-xs text-slate-500 dark:text-slate-400"><?= e(date('j M Y', strtotime((string) $post['published']))) ?></p>
-<h2 class="mt-1 text-base font-semibold text-slate-900 dark:text-white"><?= e($post['h1']) ?></h2>
-<p class="mt-1 line-clamp-3 text-sm text-slate-600 dark:text-slate-400"><?= e($post['description']) ?></p>
+<a href="/<?= e($post['slug']) ?>" class="post-card">
+<time datetime="<?= e($post['published']) ?>"><?= e(date('j M Y', strtotime((string) $post['published']))) ?></time>
+<h2><?= e($post['h1']) ?></h2>
+<p><?= e($post['description']) ?></p>
 </a>
 <?php endforeach; ?>
-<a href="/education-guides" class="card block transition hover:-translate-y-0.5 hover:shadow-md">
-<p class="text-xs text-slate-500 dark:text-slate-400">Reference</p>
-<h2 class="mt-1 text-base font-semibold text-slate-900 dark:text-white">Education guides: Excel, Word, PowerPoint and staying safe online</h2>
-<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Everyday software skills plus how to spot phishing and protect your accounts.</p>
+<a href="/education-guides" class="post-card">
+<time>Reference</time>
+<h2>Education guides: Excel, Word, PowerPoint and staying safe online</h2>
+<p>Everyday software skills plus how to spot phishing and protect your accounts.</p>
 </a>
 </section>
 <?php else: ?>
@@ -162,7 +170,7 @@ $breadcrumb = [
       }
   }
 ?>
-<article class="mb-8 space-y-4">
+<article class="article-body section">
 <?php foreach ($blocks as $i => $block): ?>
 <?php if ($i === $adAt) { wus_ad('in_article'); } ?>
 <?php render_body_block($block); ?>
@@ -170,59 +178,31 @@ $breadcrumb = [
 </article>
 <?php endif; ?>
 <?php if (!empty($route['faq'])): ?>
-<section class="mt-10">
-<h2 class="text-xl font-semibold text-slate-900 dark:text-white">Frequently asked questions</h2>
-<dl class="mt-4 space-y-4">
-<?php foreach ($route['faq'] as $qa): ?>
-<div class="card">
-<dt class="font-medium text-slate-900 dark:text-white"><?= e($qa[0]) ?></dt>
-<dd class="mt-1 text-sm text-slate-600 dark:text-slate-400"><?= e($qa[1]) ?></dd>
-</div>
+<section class="section">
+<h2 class="section-title">Frequently asked questions</h2>
+<div class="mt-4 space-y-3">
+<?php foreach ($route['faq'] as $i => $qa): ?>
+<details class="faq-item"<?= $i < 2 ? ' open' : '' ?>><summary><?= e($qa[0]) ?></summary><p><?= e($qa[1]) ?></p></details>
 <?php endforeach; ?>
-</dl>
+</div>
 </section>
 <?php endif; ?>
 <?php if ($isArticle && $morePosts): ?>
-<section class="mt-10">
-<h2 class="text-xl font-semibold text-slate-900 dark:text-white">More guides</h2>
-<div class="mt-4 grid gap-4 sm:grid-cols-2">
+<section class="section">
+<h2 class="section-title">More guides</h2>
+<div class="mt-4 grid gap-3 sm:grid-cols-2">
 <?php foreach ($morePosts as $post): ?>
-<a href="/<?= e($post['slug']) ?>" class="card block transition hover:-translate-y-0.5 hover:shadow-md">
-<h3 class="font-semibold text-slate-900 dark:text-white"><?= e($post['h1']) ?></h3>
-<p class="mt-1 line-clamp-2 text-sm text-slate-600 dark:text-slate-400"><?= e($post['description']) ?></p>
-</a>
+<a href="/<?= e($post['slug']) ?>" class="post-card"><h3><?= e($post['h1']) ?></h3><p><?= e($post['description']) ?></p></a>
 <?php endforeach; ?>
 </div>
 </section>
 <?php endif; ?>
 <?php wus_ad('bottom'); ?>
+</div>
+<?php include __DIR__ . '/partials/rail.php'; ?>
+</div>
 </main>
 <?php include __DIR__ . '/partials/footer.php'; ?>
-</div>
-</div>
-<script>
-(function () {
-  var d = document, html = d.documentElement;
-  var bar = d.getElementById('sidebar'), back = d.querySelector('[data-sidebar-backdrop]');
-  function open() { bar.classList.remove('-translate-x-full'); back.classList.remove('hidden'); }
-  function close() { bar.classList.add('-translate-x-full'); back.classList.add('hidden'); }
-  var o = d.querySelector('[data-sidebar-open]'), c = d.querySelector('[data-sidebar-close]');
-  if (o) o.addEventListener('click', open);
-  if (c) c.addEventListener('click', close);
-  if (back) back.addEventListener('click', close);
-  var t = d.querySelector('[data-theme-toggle]');
-  if (t) t.addEventListener('click', function () {
-    var dark = html.classList.toggle('dark');
-    try { localStorage.setItem('wus-theme', dark ? 'dark' : 'light'); } catch (e) {}
-  });
-  var f = d.getElementById('tool-filter');
-  if (f) f.addEventListener('input', function () {
-    var term = f.value.trim().toLowerCase();
-    d.querySelectorAll('#sidebar nav li').forEach(function (li) {
-      li.classList.toggle('hidden', term !== '' && li.textContent.toLowerCase().indexOf(term) === -1);
-    });
-  });
-})();
-</script>
+<?php include __DIR__ . '/partials/scripts.php'; ?>
 </body>
 </html>

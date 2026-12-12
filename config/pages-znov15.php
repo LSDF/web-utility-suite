@@ -92,7 +92,7 @@ return [
             ['link' => ['href' => '/json-formatter', 'text' => 'Pretty-print any JSON the explainer returns, still in the tab']],
             ['h2' => 'What the explainer actually sees'],
             'The Shehanly tool sends the text you paste to a server-side proxy that calls the model. The proxy does not log the body on purpose, and the response comes back as plain text. That is still a third-party hop.',
-            'Nine other tools on this site never leave the browser. Use those when the job is a hash, a password, a JWT decode, or a JSON format. Use the explainer only for the redacted snippet.',
+            'Many other tools on this site never leave the browser. Use those when the job is a hash, a password, a JWT decode, or a JSON format. Use the explainer only for the redacted snippet.',
             ['link' => ['href' => '/browser-only-tools-guide', 'text' => 'Which tools stay in the browser']],
             ['link' => ['href' => '/hash-generator', 'text' => 'Hash a file without an upload']],
             ['link' => ['href' => '/jwt-decoder', 'text' => 'Decode a JWT in the tab']],

@@ -90,7 +90,7 @@ return [
             ['link' => ['href' => '/phishing-url-check-guide', 'text' => 'How to decode a suspicious URL without visiting it']],
             ['link' => ['href' => '/url-encoder', 'text' => 'Open the URL encoder / decoder']],
             ['h2' => 'Step 3: strip, then choose in-tab when you can'],
-            'Nine Shehanly tools never leave the tab: Base64, hash generator, JSON formatter, URL encoder, JWT decoder, QR generator, barcode generator, word counter and password generator. Use those first when the payload is sensitive.',
+            'Most Shehanly tools never leave the tab, including Base64, hash generator, JSON formatter, URL encoder, JWT decoder, QR generator, barcode generator, word counter and password generator. Use those first when the payload is sensitive.',
             ['ul' => [
                 'JSON with secrets: delete keys, then format. Watch Network. You should see static assets only.',
                 'JWT from a test user: decode in the tab. Read exp and iss. Do not paste a production refresh token anywhere.',
@@ -133,11 +133,11 @@ return [
             ['link' => ['href' => '/client-file-workflow-guide', 'text' => 'Process a client file without leaking it']],
             ['h2' => 'Why this post sits next to the tools'],
             'People search jwt decoder and pdf to word free because a job is blocked. The useful page does not pretend every tool is magic privacy. It teaches the audit, names which jobs stay local, names which jobs hit a proxy, and then finishes the job. That is the Shehanly pattern. Rank for the task. Tell the truth about the path. Send them back into a tool that does not ask for an account.',
-            ['link' => ['href' => '/', 'text' => 'Open the 15 free tools']],
+            ['link' => ['href' => '/', 'text' => 'Open the free tools']],
             ['link' => ['href' => '/blog', 'text' => 'Back to the blog index']],
         ],
         'faq' => [
-            ['Does Shehanly store what I paste?', 'The nine browser tools never upload the payload. The six proxy tools send it for the length of the request and are built not to write a history table. Treat any proxy paste as seen by the upstream for that moment.'],
+            ['Does Shehanly store what I paste?', 'The browser-only tools never upload the payload. The six proxy tools send it for the length of the request and are built not to write a history table. Treat any proxy paste as seen by the upstream for that moment.'],
             ['How do I prove a tool stayed in the tab?', 'Open DevTools, Network, then paste. You should see static assets only. If you see a POST to /api/, that job left the tab on purpose.'],
             ['What should I strip first?', 'API keys, tokens, real emails, customer IDs, passwords and anything you would not put on a shared slide. Replace them with obvious placeholders.'],
             ['Is a disposable email safe for everything?', 'No. Use it for throwaway confirmations. Never use it for banks, government, or work SSO.'],
