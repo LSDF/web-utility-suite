@@ -63,3 +63,8 @@ Third-party libraries bundled in assets/vendor/ (used only by the converters):
   DOMPurify (cure53)            - Apache License 2.0 / MPL 2.0
   libarchive.js 2.0 (N. Begiashvili) / libarchive - MIT / BSD   - assets/vendor/libarchive/LICENSE
   Inter (Rasmus Andersson) - SIL Open Font License 1.1 - assets/fonts/LICENSE-Inter.txt
+  pdf-lib 1.17 (A. Dillon)      - MIT                      - assets/vendor/LICENSE-pdf-lib.md
+  tesseract.js 7.0 / tesseract.js-core 7.0 / Tesseract OCR data (eng, ara) - Apache License 2.0 - assets/vendor/tesseract/LICENSE.md
+  jsdiff 9 (K. Decker)          - BSD 3-Clause             - assets/vendor/LICENSE-diff
+  lamejs 1.2 (Z. Zhuang) / LAME - LGPL 3.0                 - assets/vendor/LICENSE-lamejs
+  ffmpeg.wasm 0.12.15 / @ffmpeg/core 0.12.10 (FFmpeg, x264) - MIT (wrapper) / GPL 2.0 or later (core) - assets/vendor/ffmpeg/README-LICENSE.txt

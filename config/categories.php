@@ -34,7 +34,7 @@ return [
         'slug' => 'file-converters',
         'icon' => 'archive',
         'nav' => 'File Converters',
-        'extra' => ['pdf-to-word', 'word-to-pdf', 'image-converter'], // also listed on this hub
+        'extra' => ['pdf-to-word', 'word-to-pdf', 'image-converter', 'merge-pdf', 'jpg-to-pdf', 'mov-to-mp4'], // also listed on this hub
         'title' => 'Free File Converters - RAR to ZIP, 7Z, Unzip & Create ZIP | Shehanly',
         'h1' => 'Free online file converters',
         'description' => 'Convert RAR and 7Z to ZIP, open ZIP and RAR files without software, create ZIP files, and convert PDF, Word and images. All free, all in your browser, nothing uploaded.',
@@ -83,6 +83,24 @@ return [
         'faq' => [
             ['Do the image tools upload my photos?', 'No. All processing uses your browser\'s built-in canvas, so nothing is uploaded.'],
             ['Which formats are supported?', 'JPG, PNG and WebP in and out, plus GIF, BMP and any other format your browser can open as input.'],
+        ],
+    ],
+
+    'Audio & Video' => [
+        'slug' => 'audio-video-tools',
+        'icon' => 'media',
+        'nav' => 'Audio & Video',
+        'title' => 'Free Audio & Video Tools - MOV to MP4, MP3 Converter & Cutter | Shehanly',
+        'h1' => 'Free audio and video tools',
+        'description' => 'Convert MOV to MP4, convert audio to MP3 or WAV, trim songs and voice notes, and pull the sound out of videos. Free, in your browser, nothing uploaded.',
+        'intro' => 'Convert and trim audio and video without installing a converter app. Your recordings are processed on your own device, so they stay private.',
+        'body' => [
+            'Most free online converters upload your videos to a server. These tools run ffmpeg and the MP3 encoder inside your browser instead, so even long or private recordings never leave your computer or phone.',
+            'Use them to make iPhone videos playable on Windows and websites, turn a voice note into an MP3, make a ringtone, or save the soundtrack of a video.',
+        ],
+        'faq' => [
+            ['Is there a file size limit?', 'Up to about 1.5 GB for video and 500 MB for audio, depending on your device\'s memory.'],
+            ['Are my videos uploaded?', 'No. Conversion happens in your browser.'],
         ],
     ],
 
