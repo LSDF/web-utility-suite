@@ -133,7 +133,7 @@ return [
             ['link' => ['href' => '/blog', 'text' => 'Back to the blog index']],
         ],
         'faq' => [
-            ['Do I have to upload a client file to use Shehanly?', 'No. Nine tools never leave the tab. Conversion and AI are the exceptions, and they still only talk to this domain from the browser.'],
+            ['Do I have to upload a client file to use Shehanly?', 'No. Most tools never leave the tab. Conversion and AI are the exceptions, and they still only talk to this domain from the browser.'],
             ['When is a proxy acceptable?', 'When the job cannot finish locally: Word and PDF layout, live DNS, disposable mail, model inference. Hashing, counting, QR, barcodes, JSON, JWT, Base64 and passwords are not those jobs.'],
             ['Should I summarize a client brief with the AI tool?', 'Not the live brief. Redact names, prices and secrets first. If the remainder is useless, write on your machine.'],
             ['How do I prove the file I sent matches the file I received?', 'Hash the original on arrival. Hash the PDF you send. Keep both digests next to the filenames. Do the hashing in the tab.'],

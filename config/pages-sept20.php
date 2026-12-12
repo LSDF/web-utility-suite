@@ -133,7 +133,7 @@ return [
             ['link' => ['href' => '/hash-generator-guide', 'text' => 'Hash a file without uploading it']],
             ['h2' => 'Why this post sits next to the tools'],
             'People search jwt decoder and password generator because a job is blocked. The useful page does not end at the result box. It tells them the next paste is the leak, names Win+V and the phone keyboard, and then hands them a local tool so the secret never needed a third website. That is the Shehanly pattern. Rank for the task. Prove the path. Close the clipboard.',
-            ['link' => ['href' => '/', 'text' => 'Open the 15 free tools']],
+            ['link' => ['href' => '/', 'text' => 'Open the free tools']],
             ['link' => ['href' => '/blog', 'text' => 'Back to the blog index']],
         ],
         'faq' => [

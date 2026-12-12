@@ -49,7 +49,7 @@ return [
         'h1' => 'Which Shehanly tools stay in your browser, and which ones do not',
         'description' => 'A 2026 map of Shehanly tools: the nine that never leave the tab, the six that travel through a PHP proxy, how to verify the difference in DevTools, and a 30-second rule for what you should paste where.',
         'keywords' => 'client side online tools, browser only tools no upload, private developer tools 2026, shehanly privacy, php proxy tools, no signup utilities, web crypto tools',
-        'intro' => 'Free tools lie with badges. Local. Private. Instant. Then the Network tab shows a POST to a hostname you have never heard of. This page is the honest map of Shehanly: nine tools that never leave the tab, six that go through a PHP proxy on this domain, how to prove it yourself, and a rule for what belongs in each bucket.',
+        'intro' => 'Free tools lie with badges. Local. Private. Instant. Then the Network tab shows a POST to a hostname you have never heard of. This page is the honest map of Shehanly: 22 tools that never leave the tab, six that go through a PHP proxy on this domain, how to prove it yourself, and a rule for what belongs in each bucket.',
         'body' => [
             'Last updated: 12 September 2026. Written for anyone who has hovered over Convert and wondered where the file actually goes.',
             ['h2' => 'The only question that matters'],
@@ -97,7 +97,7 @@ return [
             ['h2' => 'A 30-second rule before you paste'],
             ['ul' => [
                 'If you would not email the raw file to a contractor, do not put it in a proxied tool.',
-                'Passwords, tokens, private keys and unpublished customer data belong in the nine browser-only tools, or nowhere online.',
+                'Passwords, tokens, private keys and unpublished customer data belong in the browser-only tools, or nowhere online.',
                 'A JWT you are debugging can stay in the decoder. A production refresh token should be redacted first even there.',
                 'A public blog post is fine in the summarizer. A payroll spreadsheet is not.',
                 'A function with YOUR_TOKEN placeholders is fine in the explainer. The same function with a live Stripe key is not.',

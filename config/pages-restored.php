@@ -1278,7 +1278,7 @@ return array (
         'h2' => 'The rule that saves you',
       ),
       2 => 'If a job can be done inside the browser tab, it should stay there. Encoding, hashing, JSON formatting, QR codes, barcodes, password generation, JWT inspection and URL escaping do not need a server. The moment a site uploads that input, you have given a stranger a copy of the thing you were trying to fix.',
-      3 => 'Shehanly is built on that split: nine tools never make a network request with your payload. Six tools that cannot run locally, such as document conversion, temporary email, DNS lookup and the AI helpers, go through a PHP proxy on this domain so a vendor API key never sits in client-side JavaScript.',
+      3 => 'Shehanly is built on that split: most tools never make a network request with your payload. Six tools that cannot run locally, such as document conversion, temporary email, DNS lookup and the AI helpers, go through a PHP proxy on this domain so a vendor API key never sits in client-side JavaScript.',
       4 => 
       array (
         'h2' => 'What should never leave your machine',
