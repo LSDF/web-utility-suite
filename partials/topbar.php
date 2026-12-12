@@ -42,6 +42,10 @@ $quick = ['File Converters', 'Image Tools', 'Document Converters', 'Calculators'
         <div class="search-results hidden" data-search-results role="listbox"></div>
       </div>
 
+      <button type="button" class="icon-btn md:hidden" data-search-open aria-label="Search tools">
+        <?= wus_icon('search', 'h-5 w-5') ?>
+      </button>
+
       <button type="button" data-theme-toggle class="icon-btn" aria-label="Toggle dark mode">
         <svg class="h-5 w-5 dark:hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
         <svg class="hidden h-5 w-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -62,19 +66,22 @@ $quick = ['File Converters', 'Image Tools', 'Document Converters', 'Calculators'
         <input id="site-search-m" type="search" autocomplete="off" placeholder="Search tools..." class="site-search-input" data-search-input>
         <div class="search-results hidden" data-search-results role="listbox"></div>
       </div>
-      <div class="grid gap-x-6 gap-y-6 sm:grid-cols-2 lg:grid-cols-5">
-        <?php foreach ($toolGroups as $category => $items): $c = $cats[$category] ?? null; ?>
-        <div>
-          <a href="<?= e(wus_category_url($category)) ?>" class="mega-head">
+      <div class="grid gap-x-6 gap-y-6 sm:grid-cols-2 lg:grid-cols-6">
+        <?php foreach ($toolGroups as $category => $items): $c = $cats[$category] ?? null; $hasActive = in_array($route['slug'] ?? null, array_column($items, 'slug'), true); ?>
+        <details class="mega-cat" open<?= $hasActive ? ' data-active' : '' ?>>
+          <summary class="mega-head">
             <span class="tool-icon tool-icon-sm tool-icon-<?= e($c['icon'] ?? 'spark') ?>"><?= wus_icon($c['icon'] ?? 'spark', 'h-4 w-4') ?></span>
-            <?= e($c['nav'] ?? $category) ?>
-          </a>
+            <span class="flex-1"><?= e($c['nav'] ?? $category) ?></span>
+            <span class="mega-count"><?= count($items) ?></span>
+            <svg class="mega-chevron h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg>
+          </summary>
           <ul class="mt-2 space-y-0.5">
             <?php foreach ($items as $item): $active = ($item['slug'] === ($route['slug'] ?? null)); ?>
             <li><a href="/<?= e($item['slug']) ?>" class="mega-link<?= $active ? ' is-active' : '' ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= e($item['nav']) ?></a></li>
             <?php endforeach; ?>
+            <li><a href="<?= e(wus_category_url($category)) ?>" class="mega-link mega-all">All <?= e($c['nav'] ?? $category) ?> &rarr;</a></li>
           </ul>
-        </div>
+        </details>
         <?php endforeach; ?>
       </div>
       <div class="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-200 pt-4 text-sm dark:border-slate-800">
