@@ -59,7 +59,22 @@ const TOOLS = {
   'mac-keyboard-shortcuts': () => import('./tools/mac-keyboard-shortcuts.js' + V),
   'mac-special-characters': () => import('./tools/mac-special-characters.js' + V),
   'clean-mac-zip':      () => import('./tools/clean-mac-zip.js' + V),
-  'png-to-icns':        () => import('./tools/png-to-icns.js' + V)
+  'png-to-icns':        () => import('./tools/png-to-icns.js' + V),
+  'merge-pdf': () => import('./tools/merge-pdf.js' + V),
+  'split-pdf': () => import('./tools/split-pdf.js' + V),
+  'compress-pdf': () => import('./tools/compress-pdf.js' + V),
+  'jpg-to-pdf': () => import('./tools/jpg-to-pdf.js' + V),
+  'pdf-to-jpg': () => import('./tools/pdf-to-jpg.js' + V),
+  'image-to-text': () => import('./tools/image-to-text.js' + V),
+  'image-editor': () => import('./tools/image-editor.js' + V),
+  'color-picker-from-image': () => import('./tools/color-picker-from-image.js' + V),
+  'online-notepad': () => import('./tools/online-notepad.js' + V),
+  'text-compare': () => import('./tools/text-compare.js' + V),
+  'unit-converter': () => import('./tools/unit-converter.js' + V),
+  'number-base-converter': () => import('./tools/number-base-converter.js' + V),
+  'bulk-file-renamer': () => import('./tools/bulk-file-renamer.js' + V),
+  'audio-converter': () => import('./tools/audio-converter.js' + V),
+  'mov-to-mp4': () => import('./tools/mov-to-mp4.js' + V)
 };
 
 const ROUTES = window.__ROUTES__ || {};
