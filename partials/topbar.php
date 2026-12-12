@@ -1,44 +1,89 @@
 <?php
 /**
- * partials/topbar.php - menu button, logo (mobile), breadcrumb, main
- * navigation (Tools, Blog, About, Contact) and theme toggle.
- * A visible top menu helps visitors, crawlers and AdSense reviewers find
- * the important pages from anywhere on the site.
- * Expects: $route
+ * partials/topbar.php - site header used on every page.
+ * ---------------------------------------------------------------------------
+ *   - logo, the "All tools" mega menu, quick links to the busiest category
+ *     hubs, Blog, search and the theme toggle
+ *   - the mega menu is server rendered (real <a href> links to every tool
+ *     and every category hub), so crawlers and AdSense reviewers can reach
+ *     the whole site from any page; on phones the same panel is the menu
+ *   - search uses window.__TOOLS__ (see partials/scripts.php)
+ *
+ * Expects: $toolGroups (category => tools, ordered), $route, $siteName
  */
+$cats = wus_categories();
+$quick = ['Image Tools', 'Document Converters', 'Calculators', 'Developer Utilities'];
 ?>
-<header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8 dark:border-slate-800 dark:bg-slate-900/90">
+<header class="site-header" data-site-header>
+  <div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
 
-  <button type="button" data-sidebar-open
-          class="rounded p-2 text-slate-600 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-slate-800"
-          aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
-    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
-  </button>
+    <a href="/" class="mr-2 flex flex-none items-center gap-2 font-bold text-slate-900 dark:text-white" aria-label="<?= e($siteName) ?> home">
+      <span class="logo-mark">SH</span>
+      <span class="text-lg tracking-tight"><?= e($siteName) ?></span>
+    </a>
 
-  <a href="/" class="topbar-logo lg:hidden" aria-label="Shehanly home">
-    <span class="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 text-sm font-bold text-white">SH</span>
-  </a>
+    <nav aria-label="Main" class="hidden items-center gap-1 lg:flex">
+      <button type="button" class="topnav-link" data-mega-toggle aria-expanded="false" aria-controls="mega">
+        All tools
+        <svg class="h-4 w-4 transition-transform" data-mega-caret viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg>
+      </button>
+      <?php foreach ($quick as $q): if (empty($cats[$q])) continue; ?>
+      <a class="topnav-link" href="/<?= e($cats[$q]['slug']) ?>"><?= e($cats[$q]['nav']) ?></a>
+      <?php endforeach; ?>
+      <a class="topnav-link" href="/blog">Blog</a>
+    </nav>
 
-  <nav aria-label="Breadcrumb" class="min-w-0 flex-1 truncate text-sm text-slate-500 dark:text-slate-400">
-    <a href="/" data-spa class="hover:text-brand-600">Home</a>
-    <?php if (!empty($route['category'])): ?>
-      <?php $crumbHref = $route['category'] === 'Guides' ? '/blog' : '/#tools'; ?>
-      <span class="mx-1.5">/</span><a href="<?= e($crumbHref) ?>" data-seo="crumb-category" class="hover:text-brand-600"><?= e($route['category']) ?></a>
-      <span class="mx-1.5">/</span><span data-seo="crumb-tool" class="text-slate-700 dark:text-slate-200"><?= e($route['nav']) ?></span>
-    <?php endif; ?>
-  </nav>
+    <div class="ml-auto flex items-center gap-1">
+      <div class="site-search hidden md:block" data-search>
+        <label for="site-search" class="sr-only">Search tools</label>
+        <?= wus_icon('search', 'pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400') ?>
+        <input id="site-search" type="search" autocomplete="off" placeholder="Search tools..." class="site-search-input" data-search-input>
+        <kbd class="site-search-kbd" aria-hidden="true">/</kbd>
+        <div class="search-results hidden" data-search-results role="listbox"></div>
+      </div>
 
-  <nav aria-label="Main" class="topnav">
-    <a href="/#tools">Tools</a>
-    <a href="/blog">Blog</a>
-    <a href="/about">About</a>
-    <a href="/contact">Contact</a>
-  </nav>
+      <button type="button" data-theme-toggle class="icon-btn" aria-label="Toggle dark mode">
+        <svg class="h-5 w-5 dark:hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+        <svg class="hidden h-5 w-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
 
-  <button type="button" data-theme-toggle
-          class="rounded p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-          aria-label="Toggle dark mode">
-    <svg class="h-5 w-5 dark:hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
-    <svg class="hidden h-5 w-5 dark:block" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4a1 1 0 011 1v1a1 1 0 11-2 0V5a1 1 0 011-1zm0 12a4 4 0 100-8 4 4 0 000 8zm7-4a1 1 0 011 1h1a1 1 0 110 2h-1a1 1 0 01-1-1zm-14 0a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zm11.7 5.3a1 1 0 011.4 0l.7.7a1 1 0 01-1.4 1.4l-.7-.7a1 1 0 010-1.4zM5.2 5.2a1 1 0 011.4 0l.7.7A1 1 0 015.9 7.3l-.7-.7a1 1 0 010-1.4zM12 18a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zm6.8-12.8a1 1 0 010 1.4l-.7.7a1 1 0 01-1.4-1.4l.7-.7a1 1 0 011.4 0zM6.6 17.3a1 1 0 010 1.4l-.7.7a1 1 0 01-1.4-1.4l.7-.7a1 1 0 011.4 0z"/></svg>
-  </button>
+      <button type="button" class="icon-btn lg:hidden" data-mega-toggle aria-expanded="false" aria-controls="mega" aria-label="Open menu">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mega menu: every category hub and every tool, rendered on the server -->
+  <div id="mega" class="mega hidden" data-mega>
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <div class="site-search mb-5 md:hidden" data-search>
+        <label for="site-search-m" class="sr-only">Search tools</label>
+        <?= wus_icon('search', 'pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400') ?>
+        <input id="site-search-m" type="search" autocomplete="off" placeholder="Search tools..." class="site-search-input" data-search-input>
+        <div class="search-results hidden" data-search-results role="listbox"></div>
+      </div>
+      <div class="grid gap-x-6 gap-y-6 sm:grid-cols-2 lg:grid-cols-5">
+        <?php foreach ($toolGroups as $category => $items): $c = $cats[$category] ?? null; ?>
+        <div>
+          <a href="<?= e(wus_category_url($category)) ?>" class="mega-head">
+            <span class="tool-icon tool-icon-sm tool-icon-<?= e($c['icon'] ?? 'spark') ?>"><?= wus_icon($c['icon'] ?? 'spark', 'h-4 w-4') ?></span>
+            <?= e($c['nav'] ?? $category) ?>
+          </a>
+          <ul class="mt-2 space-y-0.5">
+            <?php foreach ($items as $item): $active = ($item['slug'] === ($route['slug'] ?? null)); ?>
+            <li><a href="/<?= e($item['slug']) ?>" class="mega-link<?= $active ? ' is-active' : '' ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= e($item['nav']) ?></a></li>
+            <?php endforeach; ?>
+          </ul>
+        </div>
+        <?php endforeach; ?>
+      </div>
+      <div class="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-200 pt-4 text-sm dark:border-slate-800">
+        <a class="mega-link" href="/blog">Blog</a>
+        <a class="mega-link" href="/education-guides">Education guides</a>
+        <a class="mega-link" href="/about">About</a>
+        <a class="mega-link" href="/contact">Contact</a>
+      </div>
+    </div>
+  </div>
 </header>
+<div class="mega-backdrop hidden" data-mega-backdrop></div>

@@ -6,11 +6,12 @@
 
 declare(strict_types=1);
 require_once __DIR__ . '/config/bootstrap.php';
+require_once __DIR__ . '/config/layout.php';
 
-$routes = wus_all_routes();
+$routes = array_replace(wus_all_routes(), wus_hub_routes()); // tools, pages, posts + category hubs
 $siteUrl = rtrim((string) env('SITE_URL', 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost')), '/');
 $today = gmdate('Y-m-d');
-$contentUpdated = '2026-12-11'; // bump when tool pages get new content
+$contentUpdated = '2026-12-12'; // bump when tool pages get new content
 
 function e_xml(string $v): string { return htmlspecialchars($v, ENT_XML1); }
 
@@ -25,7 +26,7 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     <loc><?= htmlspecialchars($siteUrl . ($route['slug'] === '' ? '/' : '/' . $route['slug']), ENT_XML1) ?></loc>
     <lastmod><?= e_xml((string) ($route['updated'] ?? $route['published'] ?? $contentUpdated)) ?></lastmod>
     <changefreq><?= $route['slug'] === '' ? 'daily' : 'weekly' ?></changefreq>
-    <priority><?= $route['slug'] === '' ? '1.0' : '0.8' ?></priority>
+    <priority><?= $route['slug'] === '' ? '1.0' : ((($route['type'] ?? '') === 'hub') ? '0.9' : '0.8') ?></priority>
   </url>
 <?php endforeach; ?>
 </urlset>

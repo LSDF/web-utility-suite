@@ -1,21 +1,29 @@
 <?php
 /**
- * index.php - SEO shell for the Web Utility Suite SPA
+ * index.php - SEO shell for every tool, category hub, the homepage and the
+ * Company pages. (Blog posts and guides are rendered by article.php.)
  * ---------------------------------------------------------------------------
- * .htaccess routes every non-file request here. We resolve the requested slug
- * server side and emit the correct <title>, meta description, canonical URL,
- * Open Graph / Twitter tags and JSON-LD BEFORE a single byte of JavaScript
- * runs, so Googlebot, Bingbot, Slack, WhatsApp and X all read real metadata.
+ * .htaccess routes every non-file request here. The requested slug is
+ * resolved on the server and the page is emitted with its own <title>, meta
+ * description, canonical URL, Open Graph / Twitter tags, JSON-LD and the full
+ * crawlable content BEFORE any JavaScript runs. assets/js/app.js then mounts
+ * the interactive tool into #tool-root.
  *
- * The browser then boots assets/js/app.js which takes over navigation with
- * history.pushState() - no reloads, but every tool keeps its own indexable URL.
+ * Page types
+ *   home   the landing page: search, popular tools, one section per category
+ *   tool   a tool page: tool, how-to, tips, uses, related tools, FAQ, rail
+ *   hub    a category page such as /image-tools (config/categories.php)
+ *   page   About, Contact, Privacy Policy, Terms, Disclaimer
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/config/bootstrap.php';
+require_once __DIR__ . '/config/layout.php';
 
 $routes = require __DIR__ . '/config/routes.php';
+$routes = array_replace($routes, wus_hub_routes());
+$routes['home'] = wus_fill_tokens($routes['home'], wus_tool_counts($routes));
 
 /* ---------------------------------------------------------------- routing */
 
@@ -27,6 +35,7 @@ $isHome = ($slug === '');
 $is404 = false;
 $routeKey = $isHome ? 'home' : $slug;
 
+if ($routeKey === 'home' && !$isHome) { $routeKey = 'not-found'; }
 if (!isset($routes[$routeKey])) {
     $is404 = true;
     $routeKey = 'home';
@@ -34,7 +43,10 @@ if (!isset($routes[$routeKey])) {
 }
 
 $route = $routes[$routeKey];
-$isStaticPage = ($route['type'] ?? 'tool') === 'page';
+$type = $isHome || $is404 ? 'home' : ($route['type'] ?? 'tool');
+$isTool = $type === 'tool';
+$isHub = $type === 'hub';
+$isStaticPage = $type === 'page';
 
 /* ------------------------------------------------------------ SEO values */
 
@@ -42,109 +54,123 @@ $siteName = 'Shehanly';
 $siteUrl = rtrim((string) env('SITE_URL', 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost')), '/');
 $canonical = $siteUrl . ($route['slug'] === '' ? '/' : '/' . $route['slug']);
 
-$title = $is404
-    ? 'Page not found (404) | ' . $siteName
-    : $route['title'];
-
+$title = $is404 ? 'Page not found (404) | ' . $siteName : $route['title'];
 $description = $is404
-    ? 'That tool does not exist. Browse the full catalogue of free developer, security and business utilities instead.'
+    ? 'That page does not exist. Browse the full catalogue of free PDF, image, calculator, developer and business tools instead.'
     : $route['description'];
 
-$ogImage = $siteUrl . '/assets/img/og/' . ($route['slug'] === '' || $is404 ? 'home' : $route['slug']) . '.png';
+$ogSlug = ($route['slug'] === '' || $is404) ? 'home' : $route['slug'];
+if (!is_file(__DIR__ . '/assets/img/og/' . $ogSlug . '.png')) { $ogSlug = 'home'; }
+$ogImage = $siteUrl . '/assets/img/og/' . $ogSlug . '.png';
 
-if (!function_exists('e')) {
-    function e(?string $value): string
-    {
-        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    }
-}
-
-/* --------------------------------------------------------- sidebar groups */
+/* ------------------------------------------------------- navigation data */
 
 $allRoutes = wus_all_routes();
-$groups = wus_nav_groups($allRoutes);
+$toolGroups = wus_tool_groups($routes);
+$cats = wus_categories();
 $latestPosts = wus_posts($allRoutes, 6);
-
-/* Tool cards: only interactive tools (static pages and guides excluded). */
-$toolOnlyGroups = [];
-foreach ($routes as $item) {
-    if (empty($item['category']) || ($item['type'] ?? 'tool') === 'page' || $item['category'] === 'Guides') {
-        continue;
-    }
-    $toolOnlyGroups[$item['category']][] = $item;
+$popular = [];
+foreach (wus_popular_slugs() as $p) {
+    if (isset($routes[$p])) { $popular[] = $routes[$p]; }
 }
+$catMeta = $isTool ? ($cats[$route['category']] ?? null) : null;
 
-/* Tool cards on the homepage should not include Company pages like About
-   or Contact - those are reached from the sidebar and footer instead. */
-$toolGroups = $toolOnlyGroups;
 require __DIR__ . '/partials/ad.php';
-$showAds = !$is404 && ($route['category'] ?? '') !== 'Company';
-
-/* ------------------------------------------------------------- structured */
-
-$breadcrumb = [
-    '@context' => 'https://schema.org',
-    '@type' => 'BreadcrumbList',
-    'itemListElement' => [
-        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $siteUrl . '/'],
-    ],
-];
-if (!$isHome && !$is404) {
-    $breadcrumb['itemListElement'][] = [
-        '@type' => 'ListItem',
-        'position' => 2,
-        'name' => $route['category'],
-        'item' => $siteUrl . (($route['category'] ?? '') === 'Guides' ? '/blog' : '/#tools'),
-    ];
-    $breadcrumb['itemListElement'][] = [
-        '@type' => 'ListItem',
-        'position' => 3,
-        'name' => $route['nav'],
-        'item' => $canonical,
-    ];
-}
-
-$appSchema = [
-    '@context' => 'https://schema.org',
-    '@type' => $isHome ? 'WebSite' : 'SoftwareApplication',
-    'name' => $isHome ? $siteName : $route['h1'],
-    'url' => $canonical,
-    'description' => $description,
-    'applicationCategory' => 'UtilitiesApplication',
-    'operatingSystem' => 'Any (web browser)',
-    'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
-];
-if (!$isHome) {
-    $appSchema['author'] = ['@type' => 'Person', 'name' => 'Shehan Dinushan', 'url' => $siteUrl . '/about'];
-    $appSchema['publisher'] = ['@type' => 'Organization', 'name' => $siteName, 'url' => $siteUrl . '/'];
-    if (!empty($route['updated'])) { $appSchema['dateModified'] = $route['updated']; }
-}
+$showAds = !$is404 && !$isStaticPage;
 
 /* Long-form tool content (how to, uses, tips, extra FAQ) */
 $toolContent = [];
-if (!$is404 && !$isHome) {
-    $allContent = require __DIR__ . '/config/tool-content.php';
+if ($isTool) {
+    $allContent = array_replace(require __DIR__ . '/config/tool-content.php', require __DIR__ . '/config/tool-content-more.php');
     $toolContent = $allContent[$route['slug']] ?? [];
     if (!empty($toolContent['faq'])) {
         $route['faq'] = array_merge($route['faq'] ?? [], $toolContent['faq']);
     }
 }
 
-$faqSchema = null;
-if (!empty($route['faq'])) {
-    $faqSchema = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => []];
-    foreach ($route['faq'] as $qa) {
-        $faqSchema['mainEntity'][] = [
-            '@type' => 'Question',
-            'name' => $qa[0],
-            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $qa[1]],
-        ];
+/* Hub page tools */
+$hubTools = [];
+if ($isHub) {
+    $hubTools = $toolGroups[$route['hub']] ?? [];
+    foreach ($route['extra'] ?? [] as $x) {
+        if (isset($routes[$x])) { $hubTools[] = $routes[$x]; }
     }
+}
+
+/* Visible breadcrumb + BreadcrumbList */
+$crumbs = [];
+if ($isTool) {
+    $crumbs = [[$catMeta['nav'] ?? $route['category'], wus_category_url($route['category'])], [$route['nav'], null]];
+} elseif (!$isHome && !$is404) {
+    $crumbs = [[$route['nav'], null]];
+}
+
+/* ------------------------------------------------------------- structured */
+
+$breadcrumb = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
+    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $siteUrl . '/'],
+]];
+foreach ($crumbs as $i => [$label, $href]) {
+    $breadcrumb['itemListElement'][] = ['@type' => 'ListItem', 'position' => $i + 2, 'name' => $label, 'item' => $href ? $siteUrl . $href : $canonical];
+}
+
+$schemas = [];
+if ($isHome && !$is404) {
+    $allTools = array_merge(...array_values($toolGroups));
+    $schemas[] = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            ['@type' => 'Organization', '@id' => $siteUrl . '/#org', 'name' => $siteName, 'url' => $siteUrl . '/',
+             'logo' => $siteUrl . '/assets/img/icon-512.png', 'email' => 'shehandinushan7@gmail.com',
+             'founder' => ['@type' => 'Person', 'name' => 'Shehan Dinushan']],
+            ['@type' => 'WebSite', '@id' => $siteUrl . '/#website', 'name' => $siteName, 'url' => $siteUrl . '/',
+             'publisher' => ['@id' => $siteUrl . '/#org'], 'inLanguage' => 'en'],
+            ['@type' => 'ItemList', 'name' => 'Free online tools', 'itemListElement' => array_map(
+                static fn ($t, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => $siteUrl . '/' . $t['slug'], 'name' => $t['nav']],
+                $allTools, array_keys($allTools)
+            )],
+        ],
+    ];
+} elseif ($isTool) {
+    $app = [
+        '@context' => 'https://schema.org',
+        '@type' => 'SoftwareApplication',
+        'name' => $route['h1'],
+        'url' => $canonical,
+        'description' => $description,
+        'applicationCategory' => 'UtilitiesApplication',
+        'operatingSystem' => 'Any (web browser)',
+        'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
+        'author' => ['@type' => 'Person', 'name' => 'Shehan Dinushan', 'url' => $siteUrl . '/about'],
+        'publisher' => ['@type' => 'Organization', 'name' => $siteName, 'url' => $siteUrl . '/'],
+    ];
+    if (!empty($route['updated'])) { $app['dateModified'] = $route['updated']; }
+    $schemas[] = $app;
+} elseif ($isHub) {
+    $schemas[] = [
+        '@context' => 'https://schema.org',
+        '@type' => 'CollectionPage',
+        'name' => $route['h1'],
+        'url' => $canonical,
+        'description' => $description,
+        'isPartOf' => ['@type' => 'WebSite', 'name' => $siteName, 'url' => $siteUrl . '/'],
+        'mainEntity' => ['@type' => 'ItemList', 'itemListElement' => array_map(
+            static fn ($t, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => $siteUrl . '/' . $t['slug'], 'name' => $t['nav']],
+            $hubTools, array_keys($hubTools)
+        )],
+    ];
+}
+if (!$isHome && !$is404) { $schemas[] = $breadcrumb; }
+if (!empty($route['faq']) && !$is404) {
+    $schemas[] = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(
+        static fn ($qa) => ['@type' => 'Question', 'name' => $qa[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $qa[1]]],
+        $route['faq']
+    )];
 }
 
 /* ------------------------------------------------ right rail + contents */
 
-$showRail = !$isHome && !$isStaticPage && !$is404;
+$showRail = $isTool;
 $toc = [];
 if ($showRail) {
     $toc[] = ['tool', $route['nav']];
@@ -155,21 +181,61 @@ if ($showRail) {
     if (!empty($route['faq']))         { $toc[] = ['faq', 'FAQ']; }
 }
 
+/* Related tools: same category first, then popular ones */
+$relatedTools = [];
+if ($isTool) {
+    foreach ($toolGroups[$route['category']] ?? [] as $r) {
+        if ($r['slug'] !== $route['slug']) { $relatedTools[] = $r; }
+    }
+    foreach ($popular as $p) {
+        if (count($relatedTools) >= 6) { break; }
+        if ($p['slug'] !== $route['slug'] && !in_array($p, $relatedTools, true)) { $relatedTools[] = $p; }
+    }
+    $relatedTools = array_slice($relatedTools, 0, 6);
+}
+
+/* Guides written for this tool (slug starts with the tool slug) */
+$toolGuides = [];
+if ($isTool) {
+    foreach ($allRoutes as $r) {
+        if (!empty($r['published']) && strpos((string) $r['slug'], (string) $route['slug']) === 0) { $toolGuides[] = $r; }
+    }
+}
+
 /* ---------------------------------------------- metadata handed to the SPA */
 
-$routes[$routeKey]['faq'] = $route['faq'] ?? [];
 $clientRoutes = [];
-foreach ($routes as $key => $item) {
+foreach ($routes as $item) {
     $clientRoutes[$item['slug']] = [
         'slug' => $item['slug'],
+        'type' => $item['type'] ?? 'tool',
         'nav' => $item['nav'],
         'category' => $item['category'],
         'title' => $item['title'],
         'h1' => $item['h1'],
         'description' => $item['description'],
         'intro' => $item['intro'],
-        'faq' => $item['faq'],
+        'faq' => $item['slug'] === $route['slug'] ? ($route['faq'] ?? []) : ($item['faq'] ?? []),
     ];
+}
+
+/** FAQ block shared by every page type. */
+function wus_faq(array $faq): void
+{
+    if (!$faq) { return; }
+    ?>
+<section id="faq" data-seo="faq" class="section scroll-mt-24">
+  <h2 class="section-title">Frequently asked questions</h2>
+  <div class="mt-4 space-y-3">
+    <?php foreach ($faq as $i => $qa): ?>
+    <details class="faq-item"<?= $i < 2 ? ' open' : '' ?>>
+      <summary><?= e($qa[0]) ?></summary>
+      <p><?= e($qa[1]) ?></p>
+    </details>
+    <?php endforeach; ?>
+  </div>
+</section>
+    <?php
 }
 ?>
 <!DOCTYPE html>
@@ -206,342 +272,311 @@ foreach ($routes as $key => $item) {
 <meta name="twitter:image" content="<?= e($ogImage) ?>">
 
 <link rel="alternate" type="application/xml" href="/sitemap.xml">
-
-<?php if (!$isHome): ?>
-<script type="application/ld+json"><?= json_encode($appSchema, JSON_UNESCAPED_SLASHES) ?></script>
-<?php endif; ?>
-<?php if (!$isHome): ?>
-<script type="application/ld+json"><?= json_encode($breadcrumb, JSON_UNESCAPED_SLASHES) ?></script>
-<?php endif; ?>
-<?php if ($isHome && !$is404): ?>
-<script type="application/ld+json"><?= json_encode([
-    '@context' => 'https://schema.org',
-    '@graph' => [
-        ['@type' => 'Organization', '@id' => $siteUrl . '/#org', 'name' => $siteName, 'url' => $siteUrl . '/',
-         'logo' => $siteUrl . '/assets/img/og/home.png', 'email' => 'shehandinushan7@gmail.com',
-         'founder' => ['@type' => 'Person', 'name' => 'Shehan Dinushan']],
-        ['@type' => 'WebSite', '@id' => $siteUrl . '/#website', 'name' => $siteName, 'url' => $siteUrl . '/',
-         'publisher' => ['@id' => $siteUrl . '/#org'], 'inLanguage' => 'en'],
-        ['@type' => 'ItemList', 'name' => 'Free online tools', 'itemListElement' => array_values(array_map(
-            static fn ($t, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => $siteUrl . '/' . $t['slug'], 'name' => $t['nav']],
-            array_merge(...array_values($toolGroups)), array_keys(array_merge(...array_values($toolGroups)))
-        ))],
-    ],
-], JSON_UNESCAPED_SLASHES) ?></script>
-<?php endif; ?>
-<?php if ($faqSchema): ?>
-<script type="application/ld+json"><?= json_encode($faqSchema, JSON_UNESCAPED_SLASHES) ?></script>
-<?php endif; ?>
+<?php foreach ($schemas as $schema): ?>
+<script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
+<?php endforeach; ?>
 
 <?php include __DIR__ . '/partials/head-common.php'; ?>
 </head>
 
-<body class="h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200">
+<body class="min-h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200"<?= $isTool ? ' data-tool="' . e($route['slug']) . '"' : '' ?>>
 
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-3 focus:rounded focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
 
-<div class="relative z-10 flex min-h-full">
-
-<?php include __DIR__ . '/partials/sidebar.php'; ?>
-
-<div class="flex min-w-0 flex-1 flex-col">
-
 <?php include __DIR__ . '/partials/topbar.php'; ?>
 
-<main id="main" class="mx-auto w-full <?= $showRail ? 'max-w-7xl' : 'max-w-5xl' ?> flex-1 px-4 py-8 sm:px-6 lg:px-8">
-<?php if ($showRail): ?><div class="page-grid"><div class="page-content"><?php endif; ?>
+<main id="main" class="mx-auto w-full max-w-7xl flex-1 px-4 pb-12 pt-5 sm:px-6 lg:px-8">
 
-<!-- Server rendered, crawlable content. app.js updates it on pushState. -->
-<header class="mb-6">
-<p data-seo="category" class="text-sm font-medium text-brand-600 dark:text-brand-400"><?= e($route['category'] ?? 'All tools') ?></p>
-<h1 data-seo="h1" class="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl"><?= e($is404 ? 'Page not found' : $route['h1']) ?></h1>
-<p data-seo="intro" class="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 dark:text-slate-400"><?= e($is404 ? 'The URL you followed does not match any tool in this suite. Pick one from the sidebar to continue.' : $route['intro']) ?></p>
-<?php if ($showRail): ?>
-<p class="byline">By <a href="/about">Shehan Dinushan</a><?php if (!empty($route['updated'])): ?> &middot; Updated <time datetime="<?= e($route['updated']) ?>"><?= e(date('j M Y', strtotime((string) $route['updated']))) ?></time><?php endif; ?> &middot; Free, no sign-up</p>
-<?php endif; ?>
-</header>
+<?php include __DIR__ . '/partials/breadcrumb.php'; ?>
 
+<?php if ($isHome): /* ================================================ HOME */ ?>
 
-<?php if ($isHome && !$is404): ?>
-<!-- Hero: quick visual intro with an illustration -->
-<section class="relative mb-8 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-brand-50 via-white to-white shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950">
-<div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-200/40 blur-3xl dark:bg-brand-500/10" aria-hidden="true"></div>
-<div class="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-brand-100/50 blur-3xl dark:bg-brand-700/10" aria-hidden="true"></div>
-<div class="relative grid items-center gap-8 p-6 sm:grid-cols-2 sm:p-10">
-<div>
-<span class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 dark:border-brand-800 dark:bg-brand-900/40 dark:text-brand-300">
-<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z"></path></svg>
-17 free tools, no sign-up required
-</span>
-<h2 class="mt-4 text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">What do you need to do?</h2>
-<p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Search the tools or pick a category below. Everything is free and works instantly.</p>
-<form class="mt-5" role="search" onsubmit="return false">
-<label for="home-search" class="sr-only">Search tools</label>
-<div class="relative">
-<svg class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5" stroke-linecap="round"></path></svg>
-<input id="home-search" type="search" autocomplete="off" placeholder="Try &ldquo;pdf&rdquo;, &ldquo;qr code&rdquo;, &ldquo;password&rdquo;..." class="w-full rounded-xl border-slate-300 bg-white py-3 pl-11 pr-4 text-base shadow-sm focus:border-brand-500 focus:ring-brand-500 dark:border-slate-700 dark:bg-slate-900">
-</div>
-</form>
-</div>
-<img src="/assets/img/home/hero.svg" alt="Illustration of Shehanly tool categories" class="mx-auto hidden w-full max-w-sm drop-shadow-lg sm:block" loading="eager" width="480" height="360">
-</div>
+<section class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="relative mx-auto max-w-3xl text-center">
+    <p class="hero-badge"><?= wus_icon('bolt', 'h-3.5 w-3.5') ?> <?= e(wus_tool_counts($routes)['{n}']) ?> free tools &middot; no sign-up &middot; private</p>
+    <h1 data-seo="h1" class="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white"><?= e($is404 ? 'Page not found' : $route['h1']) ?></h1>
+    <p data-seo="intro" class="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-400"><?= e($is404 ? 'The link you followed does not match any page on this site. Search for a tool below or pick one from the list.' : $route['intro']) ?></p>
+    <div class="site-search site-search-lg mx-auto mt-7 max-w-xl text-left" data-search>
+      <label for="home-search" class="sr-only">Search tools</label>
+      <?= wus_icon('search', 'pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400') ?>
+      <input id="home-search" type="search" autocomplete="off" placeholder="What do you need? Try &ldquo;compress image&rdquo; or &ldquo;pdf to word&rdquo;" class="site-search-input" data-search-input>
+      <div class="search-results hidden" data-search-results role="listbox"></div>
+    </div>
+    <div class="mt-5 flex flex-wrap justify-center gap-2">
+      <?php foreach (array_slice($popular, 0, 5) as $p): ?>
+      <a class="chip" href="/<?= e($p['slug']) ?>"><?= e($p['nav']) ?></a>
+      <?php endforeach; ?>
+    </div>
+  </div>
 </section>
 
+<section class="section hidden" data-recent aria-label="Recently used tools">
+  <h2 class="section-kicker">Recently used</h2>
+  <div class="mt-2 flex flex-wrap gap-2" data-recent-list></div>
+</section>
 
-<!-- Tool finder: search + category chips + cards -->
-<section id="tools" class="mb-10" aria-label="All tools">
-<div class="flex flex-wrap gap-2" role="toolbar" aria-label="Filter by category">
-<button type="button" class="chip chip-active" data-chip="">All</button>
-<?php foreach (array_keys($toolGroups) as $category): ?>
-<button type="button" class="chip" data-chip="<?= e($category) ?>"><?= e($category) ?></button>
-<?php endforeach; ?>
-</div>
-<div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-<?php foreach ($toolGroups as $category => $items): ?>
-<?php foreach ($items as $item): ?>
-<a href="/<?= e($item['slug']) ?>" data-tool-card data-cat="<?= e($category) ?>" data-text="<?= e(strtolower($item['nav'] . ' ' . $category . ' ' . ($item['keywords'] ?? '') . ' ' . $item['description'])) ?>" class="card group block transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lg dark:hover:border-brand-700">
-<p class="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400"><?= e($category) ?></p>
-<h2 class="mt-1 text-lg font-semibold text-slate-900 group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-400"><?= e($item['nav']) ?> <span aria-hidden="true" class="inline-block transition group-hover:translate-x-0.5">&rarr;</span></h2>
-<p class="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-slate-400"><?= e($item['description']) ?></p>
-</a>
-<?php endforeach; ?>
-<?php endforeach; ?>
-</div>
-<p id="no-results" class="mt-6 hidden text-sm text-slate-600 dark:text-slate-400">No tool matches that search. <a href="/contact" class="font-medium text-brand-600 hover:underline">Suggest one</a> and it may be built next.</p>
+<section class="section" aria-labelledby="popular-title">
+  <div class="section-head">
+    <h2 id="popular-title" class="section-title">Popular tools</h2>
+  </div>
+  <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <?php foreach (array_slice($popular, 0, 6) as $p) { wus_tool_card($p, true); } ?>
+  </div>
 </section>
 
 <?php if ($showAds) { wus_ad('top'); } ?>
 
-<!-- Quick trust signals, each with a small original inline icon -->
-<section class="mb-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-<div class="card transition hover:-translate-y-0.5 hover:shadow-md">
-<span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-100 text-brand-600 dark:bg-brand-900/50 dark:text-brand-400">
-<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-<circle cx="12" cy="12" r="9"></circle>
-<path d="M8.5 12.5l2.5 2.5 5-5"></path>
-</svg>
-</span>
-<h2 class="mt-3 text-base font-semibold text-slate-900 dark:text-white">No sign-up, ever</h2>
-<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Every tool works the moment the page loads. There is no account to create and nothing to remember a password for.</p>
-</div>
-<div class="card transition hover:-translate-y-0.5 hover:shadow-md">
-<span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-100 text-brand-600 dark:bg-brand-900/50 dark:text-brand-400">
-<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-<rect x="5" y="11" width="14" height="9" rx="2"></rect>
-<path d="M8 11V7a4 4 0 018 0v4"></path>
-</svg>
-</span>
-<h2 class="mt-3 text-base font-semibold text-slate-900 dark:text-white">Privacy by design</h2>
-<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Eleven of the seventeen tools run entirely in your browser. The rest proxy through this domain so a provider key never reaches client-side code.</p>
-</div>
-<div class="card transition hover:-translate-y-0.5 hover:shadow-md">
-<span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-100 text-brand-600 dark:bg-brand-900/50 dark:text-brand-400">
-<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-<path d="M12 4l1.8 4.6L18 10l-4.2 1.4L12 16l-1.8-4.6L6 10l4.2-1.4z"></path>
-</svg>
-</span>
-<h2 class="mt-3 text-base font-semibold text-slate-900 dark:text-white">Free, funded by light ads</h2>
-<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">No subscriptions or paywalls. Clearly labelled advertising covers hosting so every tool stays free to use.</p>
-</div>
-<div class="card transition hover:-translate-y-0.5 hover:shadow-md">
-<span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-100 text-brand-600 dark:bg-brand-900/50 dark:text-brand-400">
-<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-<rect x="3" y="4" width="18" height="12" rx="1.5"></rect>
-<path d="M8 20h8M12 16v4"></path>
-</svg>
-</span>
-<h2 class="mt-3 text-base font-semibold text-slate-900 dark:text-white">Works on any device</h2>
-<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Every tool is a normal web page with a real URL, so it works the same on a phone, a locked-down work laptop or a tablet.</p>
-</div>
+<section id="tools" class="section scroll-mt-24" aria-labelledby="all-tools-title">
+  <h2 id="all-tools-title" class="section-title">All tools by category</h2>
+  <nav class="mt-3 flex flex-wrap gap-2" aria-label="Categories">
+    <?php foreach ($toolGroups as $category => $items): ?>
+    <a class="chip" href="#cat-<?= e($cats[$category]['slug']) ?>"><?= e($cats[$category]['nav']) ?> <span class="chip-count"><?= count($items) ?></span></a>
+    <?php endforeach; ?>
+  </nav>
 </section>
-<?php endif; ?>
+
+<?php $ci = 0; foreach ($toolGroups as $category => $items): $c = $cats[$category]; $ci++; ?>
+<section id="cat-<?= e($c['slug']) ?>" class="section scroll-mt-24" aria-labelledby="h-<?= e($c['slug']) ?>">
+  <div class="section-head">
+    <div class="flex items-center gap-3">
+      <span class="tool-icon tool-icon-<?= e($c['icon']) ?>"><?= wus_icon($c['icon']) ?></span>
+      <div>
+        <h2 id="h-<?= e($c['slug']) ?>" class="section-title"><a href="/<?= e($c['slug']) ?>" class="hover:text-brand-600"><?= e($c['nav']) ?></a></h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400"><?= e($c['intro']) ?></p>
+      </div>
+    </div>
+    <a href="/<?= e($c['slug']) ?>" class="see-all">View all <?= wus_icon('arrow', 'h-4 w-4') ?></a>
+  </div>
+  <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <?php foreach ($items as $item) { wus_tool_card($item); } ?>
+  </div>
+</section>
+<?php if ($ci === 4 && $showAds) { wus_ad('after_tool'); } ?>
+<?php endforeach; ?>
+
+<?php if (!$is404): ?>
+<section class="section grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Why Shehanly">
+  <?php foreach ([
+      ['check', 'No sign-up, ever', 'Every tool works the moment the page loads. No account, no email, no password.'],
+      ['lock', 'Private by design', wus_tool_counts($routes)['{client}'] . ' tools run entirely in your browser. The rest use a secure proxy and never expose an API key.'],
+      ['bolt', 'Fast and light', 'Compiled CSS, small scripts and no pop-ups, so tools open instantly even on mobile data.'],
+      ['device', 'Works on any device', 'Phone, tablet, locked-down work laptop: every tool is a normal web page with its own link.'],
+  ] as [$ic, $h, $p]): ?>
+  <div class="feature">
+    <span class="tool-icon tool-icon-spark"><?= wus_icon($ic) ?></span>
+    <h3 class="mt-3 font-semibold text-slate-900 dark:text-white"><?= e($h) ?></h3>
+    <p class="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400"><?= e($p) ?></p>
+  </div>
+  <?php endforeach; ?>
+</section>
 
 <?php if (!empty($route['body'])): ?>
-<section class="mb-8 space-y-4">
-<?php foreach ($route['body'] as $para): ?>
-<p class="text-sm leading-relaxed text-slate-600 dark:text-slate-400"><?= e($para) ?></p>
-<?php endforeach; ?>
-<?php if ($route['slug'] === 'contact'): ?>
-<p class="text-sm">
-<a href="mailto:shehandinushan7@gmail.com" class="font-medium text-brand-600 hover:underline">shehandinushan7@gmail.com</a>
-</p>
-<?php endif; ?>
+<section class="section prose-block">
+  <h2 class="section-title">About Shehanly</h2>
+  <?php foreach ($route['body'] as $para): ?><p><?= e($para) ?></p><?php endforeach; ?>
 </section>
 <?php endif; ?>
-
-<?php if (!$isStaticPage && !$isHome): ?>
-<!-- The interactive tool is mounted here by the matching JS module -->
-<div id="tool" class="scroll-mt-20"></div>
-<section id="tool-root" data-slug="<?= e($route['slug']) ?>" class="card">
-<noscript>
-<p class="text-sm text-amber-700 dark:text-amber-400">
-This tool needs JavaScript. The description above is served without it so the page stays indexable.
-</p>
-</noscript>
-</section>
-<?php if ($showAds) { wus_ad('after_tool'); } ?>
-<?php endif; ?>
-
-<?php if ($isHome && !$is404): ?>
 
 <?php if ($latestPosts): ?>
-<section class="mt-12">
-<div class="flex items-baseline justify-between gap-4">
-<h2 class="text-xl font-semibold text-slate-900 dark:text-white">Latest guides</h2>
-<a href="/blog" class="text-sm font-medium text-brand-600 hover:underline dark:text-brand-400">All guides &rarr;</a>
-</div>
-<div class="mt-4 grid gap-4 sm:grid-cols-2">
-<?php foreach ($latestPosts as $post): ?>
-<a href="/<?= e($post['slug']) ?>" class="card block transition hover:-translate-y-0.5 hover:shadow-md">
-<p class="text-xs text-slate-500 dark:text-slate-400"><?= e(date('j M Y', strtotime((string) $post['published']))) ?></p>
-<h3 class="mt-1 font-semibold text-slate-900 dark:text-white"><?= e($post['h1']) ?></h3>
-<p class="mt-1 line-clamp-2 text-sm text-slate-600 dark:text-slate-400"><?= e($post['description']) ?></p>
-</a>
-<?php endforeach; ?>
-</div>
-</section>
-<?php endif; ?>
-<?php endif; ?>
-
-<?php if ($toolContent): ?>
-<div class="mt-10 grid gap-8 lg:grid-cols-5">
-<section id="how-to" class="scroll-mt-20 lg:col-span-3">
-<h2 class="text-xl font-semibold text-slate-900 dark:text-white">How to use the <?= e($route['nav']) ?></h2>
-<ol class="steps mt-4 space-y-3">
-<?php foreach ($toolContent['steps'] as $n => $step): ?>
-<li class="flex gap-3"><span class="step-num"><?= $n + 1 ?></span><span class="text-sm leading-relaxed text-slate-700 dark:text-slate-300"><?= e($step) ?></span></li>
-<?php endforeach; ?>
-</ol>
-</section>
-<section id="tips" class="scroll-mt-20 lg:col-span-2">
-<h2 class="text-xl font-semibold text-slate-900 dark:text-white">Tips</h2>
-<ul class="mt-4 space-y-3">
-<?php foreach ($toolContent['tips'] as $tip): ?>
-<li class="tip text-sm leading-relaxed text-slate-700 dark:text-slate-300"><?= e($tip) ?></li>
-<?php endforeach; ?>
-</ul>
-</section>
-</div>
-<?php if ($showAds) { wus_ad('in_article'); } ?>
-<section id="uses" class="mt-10 scroll-mt-20">
-<h2 class="text-xl font-semibold text-slate-900 dark:text-white">What people use it for</h2>
-<ul class="mt-4 grid gap-3 sm:grid-cols-2">
-<?php foreach ($toolContent['uses'] as $use): ?>
-<li class="card flex gap-2 text-sm text-slate-700 dark:text-slate-300"><span aria-hidden="true" class="text-brand-600 dark:text-brand-400">&#10003;</span><span><?= e($use) ?></span></li>
-<?php endforeach; ?>
-</ul>
+<section class="section">
+  <div class="section-head">
+    <h2 class="section-title">Latest guides</h2>
+    <a href="/blog" class="see-all">All guides <?= wus_icon('arrow', 'h-4 w-4') ?></a>
+  </div>
+  <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <?php foreach ($latestPosts as $post): ?>
+    <a href="/<?= e($post['slug']) ?>" class="post-card">
+      <time datetime="<?= e($post['published']) ?>"><?= e(date('j M Y', strtotime((string) $post['published']))) ?></time>
+      <h3><?= e($post['h1']) ?></h3>
+      <p><?= e($post['description']) ?></p>
+    </a>
+    <?php endforeach; ?>
+  </div>
 </section>
 <?php endif; ?>
 
-<?php if (!$isHome && !$isStaticPage && !$is404): ?>
-<?php
-  // Related tools: same category first, then a few popular ones
-  $relatedTools = [];
-  foreach ($routes as $r) {
-      if (($r['type'] ?? 'tool') === 'page' || empty($r['category']) || $r['category'] === 'Guides' || $r['slug'] === $route['slug']) { continue; }
-      if ($r['category'] === $route['category']) { $relatedTools[] = $r; }
-  }
-  foreach (['qr-generator', 'pdf-to-word', 'password-generator', 'json-formatter', 'word-counter'] as $pop) {
-      if (count($relatedTools) >= 4) { break; }
-      if (isset($routes[$pop]) && $pop !== $route['slug'] && !in_array($routes[$pop], $relatedTools, true)) { $relatedTools[] = $routes[$pop]; }
-  }
-  $relatedTools = array_slice($relatedTools, 0, 4);
-?>
-<section id="related" class="mt-10 scroll-mt-20">
-<h2 class="text-xl font-semibold text-slate-900 dark:text-white">Related tools</h2>
-<div class="mt-4 grid gap-4 sm:grid-cols-2">
-<?php foreach ($relatedTools as $rt): ?>
-<a href="/<?= e($rt['slug']) ?>" class="card block transition hover:-translate-y-0.5 hover:shadow-md">
-<p class="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400"><?= e($rt['category']) ?></p>
-<h3 class="mt-1 font-semibold text-slate-900 dark:text-white"><?= e($rt['nav']) ?></h3>
-</a>
-<?php endforeach; ?>
-</div>
-</section>
-<?php
-  $related = [];
-  foreach ($allRoutes as $r) {
-      if (!empty($r['published']) && strpos((string) $r['slug'], (string) $route['slug']) === 0) { $related[] = $r; }
-  }
-?>
-<?php if ($related): ?>
-<section class="mt-10">
-<h2 class="text-xl font-semibold text-slate-900 dark:text-white">Guide for this tool</h2>
-<ul class="mt-3 space-y-2">
-<?php foreach ($related as $r): ?>
-<li><a href="/<?= e($r['slug']) ?>" class="font-medium text-brand-600 hover:underline dark:text-brand-400"><?= e($r['h1']) ?></a></li>
-<?php endforeach; ?>
-</ul>
-</section>
+<div class="mx-auto max-w-3xl"><?php wus_faq($route['faq'] ?? []); ?></div>
 <?php endif; ?>
-<?php endif; ?>
-
-<!-- FAQ: rendered server side for the FAQPage rich result -->
-<section id="faq" data-seo="faq" class="mt-10 scroll-mt-20 <?= empty($route['faq']) ? 'hidden' : '' ?>">
-<h2 class="text-xl font-semibold text-slate-900 dark:text-white">Frequently asked questions</h2>
-<dl class="mt-4 space-y-4">
-<?php foreach (($route['faq'] ?? []) as $qa): ?>
-<div class="card">
-<dt class="font-medium text-slate-900 dark:text-white"><?= e($qa[0]) ?></dt>
-<dd class="mt-1 text-sm text-slate-600 dark:text-slate-400"><?= e($qa[1]) ?></dd>
-</div>
-<?php endforeach; ?>
-</dl>
-</section>
 
 <?php if ($showAds) { wus_ad('bottom'); } ?>
 
-<?php if ($showRail): ?></div><?php include __DIR__ . '/partials/rail.php'; ?></div><?php endif; ?>
+<?php elseif ($isHub): /* ============================================= HUB */ ?>
+
+<header class="page-head">
+  <div class="flex items-start gap-4">
+    <span class="tool-icon tool-icon-lg tool-icon-<?= e($cats[$route['hub']]['icon']) ?>"><?= wus_icon($cats[$route['hub']]['icon'], 'h-7 w-7') ?></span>
+    <div>
+      <p class="page-kicker"><?= count($hubTools) ?> free tools</p>
+      <h1 data-seo="h1" class="page-title"><?= e($route['h1']) ?></h1>
+      <p data-seo="intro" class="page-intro"><?= e($route['intro']) ?></p>
+    </div>
+  </div>
+</header>
+
+<section class="section" aria-label="<?= e($route['nav']) ?>">
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <?php foreach ($hubTools as $t) { wus_tool_card($t); } ?>
+  </div>
+</section>
+
+<?php if ($showAds) { wus_ad('top'); } ?>
+
+<?php if (!empty($route['body'])): ?>
+<section class="section prose-block max-w-3xl">
+  <?php foreach ($route['body'] as $para): ?><p><?= e($para) ?></p><?php endforeach; ?>
+</section>
+<?php endif; ?>
+
+<section class="section">
+  <h2 class="section-title">More free tools</h2>
+  <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <?php foreach ($toolGroups as $category => $items): if ($category === $route['hub']) continue; $c = $cats[$category]; ?>
+    <a href="/<?= e($c['slug']) ?>" class="tool-card">
+      <span class="tool-icon tool-icon-<?= e($c['icon']) ?>"><?= wus_icon($c['icon']) ?></span>
+      <span class="min-w-0"><span class="tool-card-title"><?= e($c['nav']) ?></span><span class="tool-card-desc"><?= e(implode(', ', array_map(static fn ($i) => $i['nav'], $items))) ?></span></span>
+    </a>
+    <?php endforeach; ?>
+  </div>
+</section>
+
+<div class="max-w-3xl"><?php wus_faq($route['faq'] ?? []); ?></div>
+<?php if ($showAds) { wus_ad('bottom'); } ?>
+
+<?php elseif ($isStaticPage): /* ===================================== PAGE */ ?>
+
+<div class="mx-auto max-w-3xl">
+  <header class="page-head">
+    <h1 data-seo="h1" class="page-title"><?= e($route['h1']) ?></h1>
+    <p data-seo="intro" class="page-intro"><?= e($route['intro']) ?></p>
+  </header>
+  <?php if (!empty($route['body'])): ?>
+  <section class="section prose-block" data-seo="body">
+    <?php foreach ($route['body'] as $para): ?>
+      <?php if (is_string($para)): ?><p><?= e($para) ?></p>
+      <?php elseif (!empty($para['h2'])): ?><h2><?= e($para['h2']) ?></h2>
+      <?php elseif (!empty($para['ul'])): ?><ul><?php foreach ($para['ul'] as $li): ?><li><?= e($li) ?></li><?php endforeach; ?></ul>
+      <?php endif; ?>
+    <?php endforeach; ?>
+    <?php if ($route['slug'] === 'contact'): ?>
+    <p><a href="mailto:shehandinushan7@gmail.com" class="font-semibold text-brand-600 hover:underline">shehandinushan7@gmail.com</a></p>
+    <?php endif; ?>
+  </section>
+  <?php endif; ?>
+  <?php wus_faq($route['faq'] ?? []); ?>
+</div>
+
+<?php else: /* ========================================================= TOOL */ ?>
+
+<div class="page-grid">
+<div class="page-content">
+
+<header class="page-head">
+  <a href="<?= e(wus_category_url($route['category'])) ?>" class="cat-pill">
+    <?= wus_icon($catMeta['icon'] ?? 'spark', 'h-3.5 w-3.5') ?> <?= e($catMeta['nav'] ?? $route['category']) ?>
+  </a>
+  <h1 data-seo="h1" class="page-title"><?= e($route['h1']) ?></h1>
+  <p data-seo="intro" class="page-intro"><?= e($route['intro']) ?></p>
+  <div class="byline">
+    <span>By <a href="/about">Shehan Dinushan</a><?php if (!empty($route['updated'])): ?> &middot; Updated <time datetime="<?= e($route['updated']) ?>"><?= e(date('j M Y', strtotime((string) $route['updated']))) ?></time><?php endif; ?></span>
+    <span class="byline-badge"><?= in_array($route['slug'], WUS_SERVER_TOOLS, true) ? 'Secure server proxy' : 'Runs in your browser' ?></span>
+  </div>
+</header>
+
+<div id="tool" class="scroll-mt-24"></div>
+<section id="tool-root" data-slug="<?= e($route['slug']) ?>" class="tool-panel" aria-label="<?= e($route['nav']) ?>">
+  <noscript><p class="text-sm text-amber-700 dark:text-amber-400">This tool needs JavaScript. The description above is served without it so the page stays readable.</p></noscript>
+</section>
+
+<div class="share-row no-print">
+  <span class="text-sm text-slate-500 dark:text-slate-400">Found it useful? Bookmark it or share it:</span>
+  <button type="button" class="btn btn-ghost btn-sm" data-share-copy><?= wus_icon('link', 'h-4 w-4') ?> Copy link</button>
+  <a class="btn btn-ghost btn-sm" rel="nofollow noopener" target="_blank" href="https://wa.me/?text=<?= rawurlencode($route['nav'] . ' - free on Shehanly: ' . $canonical) ?>">WhatsApp</a>
+  <button type="button" class="btn btn-ghost btn-sm" data-share-native><?= wus_icon('share', 'h-4 w-4') ?> Share</button>
+</div>
+
+<?php if ($showAds) { wus_ad('after_tool'); } ?>
+
+<?php if ($toolContent): ?>
+<div class="section grid gap-8 lg:grid-cols-5">
+  <section id="how-to" class="scroll-mt-24 lg:col-span-3">
+    <h2 class="section-title">How to use the <?= e($route['nav']) ?></h2>
+    <ol class="mt-4 space-y-3">
+      <?php foreach ($toolContent['steps'] as $n => $step): ?>
+      <li class="flex gap-3"><span class="step-num"><?= $n + 1 ?></span><span class="text-sm leading-relaxed text-slate-700 dark:text-slate-300"><?= e($step) ?></span></li>
+      <?php endforeach; ?>
+    </ol>
+  </section>
+  <section id="tips" class="scroll-mt-24 lg:col-span-2">
+    <h2 class="section-title">Tips</h2>
+    <ul class="mt-4 space-y-3">
+      <?php foreach ($toolContent['tips'] as $tip): ?>
+      <li class="tip text-sm leading-relaxed text-slate-700 dark:text-slate-300"><?= e($tip) ?></li>
+      <?php endforeach; ?>
+    </ul>
+  </section>
+</div>
+
+<?php if ($showAds) { wus_ad('in_article'); } ?>
+
+<section id="uses" class="section scroll-mt-24">
+  <h2 class="section-title">What people use it for</h2>
+  <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+    <?php foreach ($toolContent['uses'] as $use): ?>
+    <li class="use-item"><?= wus_icon('check', 'h-5 w-5 flex-none text-brand-600 dark:text-brand-400') ?><span><?= e($use) ?></span></li>
+    <?php endforeach; ?>
+  </ul>
+</section>
+<?php endif; ?>
+
+<section id="related" class="section scroll-mt-24">
+  <div class="section-head">
+    <h2 class="section-title">Related tools</h2>
+    <a href="<?= e(wus_category_url($route['category'])) ?>" class="see-all">All <?= e($catMeta['nav'] ?? $route['category']) ?> <?= wus_icon('arrow', 'h-4 w-4') ?></a>
+  </div>
+  <div class="mt-4 grid gap-3 sm:grid-cols-2">
+    <?php foreach ($relatedTools as $rt) { wus_tool_card($rt); } ?>
+  </div>
+</section>
+
+<?php if ($toolGuides): ?>
+<section class="section">
+  <h2 class="section-title">Guides for this tool</h2>
+  <div class="mt-4 grid gap-3 sm:grid-cols-2">
+    <?php foreach ($toolGuides as $g): ?>
+    <a href="/<?= e($g['slug']) ?>" class="post-card"><h3><?= e($g['h1']) ?></h3><p><?= e($g['description']) ?></p></a>
+    <?php endforeach; ?>
+  </div>
+</section>
+<?php endif; ?>
+
+<?php wus_faq($route['faq'] ?? []); ?>
+
+<?php if ($showAds) { wus_ad('bottom'); } ?>
+
+</div>
+<?php include __DIR__ . '/partials/rail.php'; ?>
+</div>
+
+<?php endif; ?>
 </main>
 
 <?php include __DIR__ . '/partials/footer.php'; ?>
-</div>
-</div>
 
 <script>
   window.__SITE__ = <?= json_encode(['name' => $siteName, 'url' => $siteUrl], JSON_UNESCAPED_SLASHES) ?>;
   window.__ROUTES__ = <?= json_encode($clientRoutes, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
   window.__SLUG__ = <?= json_encode($route['slug']) ?>;
 </script>
-
-<!-- Third party generators, loaded once, zero server cost -->
+<?php include __DIR__ . '/partials/scripts.php'; ?>
+<?php if ($isTool): ?>
+<?php if (in_array($route['slug'], ['qr-generator'], true)): ?>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js" defer></script>
+<?php endif; ?>
+<?php if (in_array($route['slug'], ['barcode-generator'], true)): ?>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
+<?php endif; ?>
 <script type="module" src="/assets/js/app.js?v=<?= (int) (@filemtime(__DIR__ . '/assets/js/app.js') ?: 1) ?>"></script>
-<?php if ($isHome && !$is404): ?>
-<script>
-(function () {
-  var input = document.getElementById('home-search');
-  var cards = [].slice.call(document.querySelectorAll('[data-tool-card]'));
-  var chips = [].slice.call(document.querySelectorAll('[data-chip]'));
-  var empty = document.getElementById('no-results');
-  var cat = '';
-  function apply() {
-    var q = (input.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
-    var shown = 0;
-    cards.forEach(function (c) {
-      var t = c.getAttribute('data-text');
-      var ok = (!cat || c.getAttribute('data-cat') === cat) && q.every(function (w) { return t.indexOf(w) !== -1; });
-      c.classList.toggle('hidden', !ok); if (ok) shown++;
-    });
-    empty.classList.toggle('hidden', shown > 0);
-  }
-  input.addEventListener('input', function () {
-    if (input.value && cat) { cat = ''; chips.forEach(function (b) { b.classList.toggle('chip-active', b.getAttribute('data-chip') === ''); }); }
-    apply();
-  });
-  input.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { var first = cards.filter(function (c) { return !c.classList.contains('hidden'); })[0]; if (first) location.href = first.href; }
-  });
-  chips.forEach(function (b) {
-    b.addEventListener('click', function () {
-      cat = b.getAttribute('data-chip');
-      chips.forEach(function (x) { x.classList.toggle('chip-active', x === b); });
-      apply();
-    });
-  });
-})();
-</script>
 <?php endif; ?>
 </body>
 </html>
