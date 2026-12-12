@@ -4,7 +4,8 @@
  *   reading:  libarchive.js (WebAssembly) - ZIP, RAR 4/5, 7Z, TAR, GZ, BZ2, XZ, ISO, CAB...
  *   writing:  the ZIP writer in shared/docx-writer.js (deflate via CompressionStream)
  *
- *   mountArchiveTool(root, { mode: 'convert' | 'extract' | 'create', from, accept })
+ *   mountArchiveTool(root, { mode: 'convert' | 'extract' | 'create' | 'clean', from, accept })
+ *   'clean' removes macOS junk (__MACOSX, .DS_Store, ._ files) and writes a tidy ZIP.
  */
 import { h, btn, ghost, bytes, download, alertBox, toast } from '../../core/dom.js';
 import { zip } from './docx-writer.js';
@@ -24,6 +25,10 @@ function loadLib() {
 const ALREADY_COMPRESSED = /\.(zip|rar|7z|gz|tgz|bz2|xz|zst|jpe?g|png|gif|webp|avif|heic|mp3|m4a|aac|ogg|opus|mp4|m4v|mov|mkv|webm|avi|docx|xlsx|pptx|odt|apk|jar|woff2?)$/i;
 const MULTIPART = /\.(part0*[2-9]\d*\.rar|r\d\d|z\d\d|7z\.0*[2-9]\d*)$/i;
 const MAX_MB = 1024;
+
+/** Files macOS adds to ZIPs that only clutter them on Windows and Linux. */
+const MAC_JUNK = /(^|\/)(__MACOSX\/|\.DS_Store$|\._[^/]*$|Icon\r$|\.Spotlight-V100\/|\.Trashes\/|\.fseventsd\/|\.TemporaryItems\/|\.AppleDouble\/|\.localized$)/;
+export function isMacJunk(path) { return MAC_JUNK.test(path); }
 
 function stripRoot(name) { return name.replace(/^\.\//, '').replace(/^\/+/, ''); }
 
@@ -183,7 +188,22 @@ export function mountArchiveTool(root, cfg) {
       const total = entries.reduce((s, e) => s + e.file.size, 0);
       const base = file.name.replace(/\.(tar\.(gz|bz2|xz)|tgz|tbz2?|txz|zip|rar|7z|gz|bz2|xz|tar|iso|cab)$/i, '') || 'archive';
 
-      if (mode === 'convert') {
+      if (mode === 'clean') {
+        const junk = entries.filter((e) => isMacJunk(e.path));
+        const keep = entries.filter((e) => !isMacJunk(e.path));
+        if (!keep.length) { result.append(alertBox('error', 'Every file in this archive is macOS system clutter, so there is nothing left to keep.')); return; }
+        setProgress(0.5, 'Writing the clean ZIP...');
+        const blob = await toZip(keep, (f) => setProgress(0.5 + f * 0.48, 'Writing the clean ZIP...'));
+        setProgress(1, 'Done');
+        const name = base + (junk.length ? '-clean' : '') + '.zip';
+        download(name, blob);
+        result.append(
+          alertBox(junk.length ? 'success' : 'info', junk.length
+            ? 'Removed ' + junk.length.toLocaleString() + ' macOS file' + (junk.length === 1 ? '' : 's') + ' (' + bytes(junk.reduce((s2, e) => s2 + e.file.size, 0)) + ') and kept ' + keep.length.toLocaleString() + '. ' + name + ' is downloading.'
+            : 'This archive had no macOS clutter, so nothing was removed. A fresh copy (' + name + ') is downloading anyway.'),
+          h('div', { class: 'mt-3 flex flex-wrap gap-2' }, btn('Download ' + name + ' again', { onclick: () => download(name, blob) }), ghost('Clean another file', { onclick: reset })),
+          junk.length ? h('details', { class: 'mt-4' }, h('summary', { class: 'cursor-pointer text-sm font-semibold', text: 'See what was removed' }), h('div', { class: 'mt-2' }, fileTable(junk))) : null);
+      } else if (mode === 'convert') {
         setProgress(0.5, 'Writing the ZIP...');
         const blob = await toZip(entries, (f) => setProgress(0.5 + f * 0.48, 'Writing the ZIP...'));
         setProgress(1, 'Done');

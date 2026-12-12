@@ -115,7 +115,7 @@ function wus_hub_routes(): array
 /** The most useful tools, shown first on the homepage and in the rail. */
 function wus_popular_slugs(): array
 {
-    return ['image-compressor', 'pdf-to-word', 'rar-to-zip', 'qr-generator', 'loan-calculator', 'uae-vat-calculator', 'percentage-calculator', 'json-formatter', 'password-generator', 'uae-gratuity-calculator', 'word-counter'];
+    return ['image-compressor', 'pdf-to-word', 'heic-to-jpg', 'rar-to-zip', 'qr-generator', 'loan-calculator', 'uae-vat-calculator', 'percentage-calculator', 'json-formatter', 'password-generator', 'uae-gratuity-calculator', 'word-counter'];
 }
 
 /** Small list for the client-side search box. */
@@ -158,6 +158,7 @@ function wus_icon(string $name, string $class = 'h-5 w-5'): string
         'clock'  => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
         'share'  => '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
         'archive' => '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 002 2h10a2 2 0 002-2V9M10 13h4"/>',
+        'laptop' => '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20M9.5 19l.5-1.5h4l.5 1.5"/>',
         'link'   => '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
     ];
     $p = $paths[$name] ?? $paths['spark'];
