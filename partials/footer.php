@@ -31,6 +31,7 @@ $cats = wus_categories();
             <li><a href="/about">About</a></li>
             <li><a href="/contact">Contact</a></li>
             <li><a href="/blog">Blog</a></li>
+            <li><a href="https://blog.shehanly.com/">Tool guides blog</a></li>
             <li><a href="/education-guides">Education guides</a></li>
           </ul>
         </div>
