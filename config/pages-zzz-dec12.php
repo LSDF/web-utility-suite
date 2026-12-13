@@ -43,9 +43,6 @@ return [
             ['link' => ['href' => '/strong-password-guide', 'text' => 'How to generate a strong password in your browser (27 Aug 2026)']],
             ['link' => ['href' => '/private-online-tools-guide', 'text' => 'How to use free online tools without giving away your data (26 Aug 2026)']],
             ['link' => ['href' => '/education-guides', 'text' => 'Education guides: Excel, Word, PowerPoint and defensive security literacy']],
-            ['h2' => 'More step-by-step tool guides'],
-            'Beginner-friendly walkthroughs for converting photos, shrinking PDFs and opening archives live on the Shehanly tool guides blog.',
-            ['link' => ['href' => 'https://blog.shehanly.com/', 'text' => 'Visit the Shehanly tool guides blog']],
             'Want a topic covered next? Use the Contact page and say exactly what you were trying to do when a random tool site made you hesitate.',
         ],
         'faq' => [

@@ -158,6 +158,11 @@ $breadcrumb = [
 <h2>Education guides: Excel, Word, PowerPoint and staying safe online</h2>
 <p>Everyday software skills plus how to spot phishing and protect your accounts.</p>
 </a>
+<a href="https://blog.shehanly.com/" class="post-card">
+<time>Tool guides blog</time>
+<h2>Step-by-step guides for every Shehanly tool</h2>
+<p>Beginner-friendly walkthroughs: convert HEIC photos to JPG, shrink a PDF for email, open RAR files without WinRAR and more.</p>
+</a>
 </section>
 <?php else: ?>
 <?php
