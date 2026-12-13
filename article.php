@@ -18,6 +18,8 @@ $route = $routes[$slug];
 $siteName = 'Shehanly';
 $siteUrl = rtrim((string) env('SITE_URL', 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost')), '/');
 $canonical = $siteUrl . '/' . $route['slug'];
+$ogSlug = is_file(__DIR__ . '/assets/img/og/' . $route['slug'] . '.png') ? $route['slug'] : 'home';
+$ogImage = $siteUrl . '/assets/img/og/' . $ogSlug . '.png';
 
 if (!function_exists('e')) {
     function e(?string $value): string
@@ -82,7 +84,7 @@ if ($isArticle) {
     $schema['publisher'] = ['@type' => 'Organization', 'name' => $siteName, 'url' => $siteUrl . '/'];
     $schema['mainEntityOfPage'] = $canonical;
     $schema['dateModified'] = $route['updated'] ?? $route['published'];
-    $schema['image'] = $siteUrl . '/assets/img/og/' . $route['slug'] . '.png';
+    $schema['image'] = $ogImage;
     $schema['author']['url'] = $siteUrl . '/about';
 }
 $breadcrumb = [
@@ -112,10 +114,10 @@ $breadcrumb = [
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?= e($route['title']) ?>">
 <meta name="twitter:description" content="<?= e($route['description']) ?>">
-<meta property="og:image" content="<?= e($siteUrl . '/assets/img/og/' . $route['slug'] . '.png') ?>">
+<meta property="og:image" content="<?= e($ogImage) ?>">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:image" content="<?= e($siteUrl . '/assets/img/og/' . $route['slug'] . '.png') ?>">
+<meta name="twitter:image" content="<?= e($ogImage) ?>">
 <?php if ($isArticle): ?>
 <meta property="article:published_time" content="<?= e((string) $route['published']) ?>">
 <meta property="article:author" content="Shehan Dinushan">
