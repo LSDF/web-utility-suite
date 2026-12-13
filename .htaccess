@@ -26,6 +26,10 @@ DirectoryIndex index.php
 
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
+    # Retired duplicate posts: send visitors and search engines to the original guide.
+    RewriteRule ^jwt-token-hygiene-guide/?$ /jwt-decoder-guide [R=301,L]
+    RewriteRule ^explain-code-without-leaking-guide/?$ /code-explainer-guide [R=301,L]
+
     RewriteRule ^(blog|education-guides|[a-z0-9-]+-guide)/?$ article.php [L]
 
     RewriteRule ^ index.php [L]

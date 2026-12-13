@@ -1,5 +1,6 @@
 <?php
-/** 12 Dec 2026 post. Named pages-zzz- so it loads after pages-oct03.php and owns the blog index. */
+/** Blog index. Named pages-zzz- so it loads last and owns the blog index.
+ *  The 12 Dec 2026 post (jwt-token-hygiene-guide) repeated jwt-decoder-guide and now 301s to it (.htaccess). */
 return [
     'blog' => [
         'slug' => 'blog',
@@ -13,8 +14,7 @@ return [
         'intro' => 'Short, practical articles from the builder of Shehanly. No fluff. Each post solves one problem and points you at the free tool that does the work.',
         'body' => [
             ['h2' => 'Latest posts'],
-            'New writing ships here first. Every article is written to rank, to teach, and to send you back into a tool you can actually use.',
-            ['link' => ['href' => '/jwt-token-hygiene-guide', 'text' => 'How to decode a JWT or trading token in your browser without leaving a trace (12 Dec 2026)']],
+            'New writing ships here first. Each article explains one task in plain steps and links to the free tool that does it.',
             ['link' => ['href' => '/redact-before-convert-guide', 'text' => 'How to redact a PDF or Word file before you convert it online (3 Oct 2026)']],
             ['link' => ['href' => '/shared-laptop-hygiene-guide', 'text' => 'How to leave no files, no history and no secrets on a shared laptop after you use a tool (21 Sep 2026)']],
             ['link' => ['href' => '/clipboard-hygiene-guide', 'text' => 'How to keep tokens and passwords out of clipboard history after you use a tool (20 Sep 2026)']],
@@ -48,72 +48,6 @@ return [
         'faq' => [
             ['How often is the blog updated?', 'New posts go up when there is a real problem worth solving, not on a fake daily calendar.'],
             ['Are these posts sales pages?', 'No. The tools stay free. The writing exists to teach and to earn search traffic the honest way.'],
-        ],
-    ],
-    'jwt-token-hygiene-guide' => [
-        'slug' => 'jwt-token-hygiene-guide',
-        'category' => 'Guides',
-        'type' => 'page',
-        'nav' => 'JWT Token Hygiene',
-        'published' => '2026-12-12',
-        'title' => 'How to Decode a JWT or Trading Token in Your Browser Without Leaving a Trace (2026)',
-        'h1' => 'How to decode a JWT or trading token in your browser without leaving a trace',
-        'description' => 'A 2026 checklist for traders, freelancers and developers: decode a JWT, API key or webhook secret in the browser, prove nothing left the tab, then wipe clipboard and history so the token does not survive the session.',
-        'keywords' => 'jwt decoder privacy, decode jwt without uploading, trading api key safety, clipboard hygiene jwt, client side jwt decoder, shehanly jwt hygiene, browser only token decode, api key never leaves tab',
-        'intro' => 'The token is the secret. The moment you paste it into a tool that phones home, you just handed a copy to whoever runs the server. Decode it in the tab, prove the network stayed quiet, then overwrite the clipboard so the key dies with the session.',
-        'body' => [
-            'Last updated: 12 December 2026. Written for traders who need to inspect an exchange JWT, freelancers debugging a client webhook, and developers who refuse to paste a live API key into a random website. This is defensive hygiene only. It is not a guide to forging tokens or attacking systems.',
-            ['h2' => 'Why the random "JWT debugger" is a self-own'],
-            'Most online JWT tools look innocent until you open DevTools and watch the POST. The payload leaves your machine, hits their server, and may be logged, cached, or worse. A trading API key, a signed webhook secret, or a client auth token is not test data.',
-            'Shehanly\'s JWT Decoder runs entirely in the browser with the Web Crypto API and plain JavaScript. No upload. No account. The token never leaves the tab unless you copy it yourself.',
-            ['link' => ['href' => '/jwt-decoder', 'text' => 'Open the browser-only JWT Decoder']],
-            ['link' => ['href' => '/browser-only-tools-guide', 'text' => 'Which tools stay in your browser']],
-            ['h2' => 'The 3-second proof it stayed local'],
-            ['ul' => [
-                'Open DevTools (F12 or Cmd+Option+I).',
-                'Go to the Network tab and clear it.',
-                'Paste the token into the decoder and hit Decode.',
-                'Zero new requests. That is the proof. If anything appears, close the tab and use a different tool.',
-            ]],
-            'Most Shehanly tools work the same way. Use them first when the data is sensitive.',
-            ['h2' => 'Clipboard and history wipe after the decode'],
-            'Even a local tool can leave the secret in clipboard history or the browser\'s recent pastes.',
-            ['ul' => [
-                'Copy only the fields you need (exp, sub, roles). Never copy the full token back out.',
-                'Immediately overwrite the clipboard with something useless (type "cleared" and copy it).',
-                'On macOS: clear the clipboard history if you use a manager. On Windows: Win+V and delete the entry.',
-                'Close the tab. Do not leave the decoded payload sitting in the DOM.',
-            ]],
-            ['link' => ['href' => '/clipboard-hygiene-guide', 'text' => 'Full clipboard hygiene checklist']],
-            ['h2' => 'What this covers and what it does not'],
-            ['ul' => [
-                'Inspecting expiry, issuer, audience and custom claims on a token you already possess.',
-                'Confirming a webhook signature format before you wire it into a test.',
-                'Never: forging a signature, attacking an endpoint, or decoding tokens you are not authorized to hold.',
-            ]],
-            'If the token belongs to a live production system and your NDA or role forbids local inspection, do not paste it anywhere. Talk to the owner first.',
-            ['h2' => 'The full zero-trace workflow'],
-            ['ul' => [
-                'Open the JWT Decoder in a private/incognito window.',
-                'Paste, decode, read the claims.',
-                'Copy only the non-secret fields you need.',
-                'Overwrite clipboard.',
-                'Close the private window.',
-                'Hash the original token file (if you have one) so you can prove which bytes you inspected.',
-            ]],
-            ['link' => ['href' => '/hash-generator', 'text' => 'Hash the token file in the browser']],
-            ['link' => ['href' => '/password-generator', 'text' => 'Generate a strong replacement passphrase locally']],
-            ['h2' => 'Why this post exists'],
-            'People search "jwt decoder" because they need to see the claims right now. The useful page does not pretend the token is harmless. It shows the local path, the proof, and the wipe. That is the Shehanly pattern: rank for the task, keep the data on the machine, leave less behind than you started with.',
-            ['link' => ['href' => '/', 'text' => 'Open the free tools']],
-            ['link' => ['href' => '/blog', 'text' => 'Back to the blog index']],
-        ],
-        'faq' => [
-            ['Does the Shehanly JWT Decoder upload the token?', 'No. It runs entirely in the browser. Open DevTools Network tab to confirm zero requests leave the tab.'],
-            ['Is it safe for exchange API keys or webhook secrets?', 'Only if you already have authorization to inspect them. Treat them as production secrets: decode locally, copy only claims, overwrite the clipboard, close the tab.'],
-            ['What if I need to share a claim with a teammate?', 'Copy the non-secret fields (exp, sub, roles) after decoding. Never forward the full token.'],
-            ['Can I decode a token from a file?', 'Yes. Paste the contents. Then hash the file with the browser Hash Generator so you have a checksum of what you inspected.'],
-            ['Does this work on a shared laptop?', 'Yes, but finish with the shared-laptop hygiene steps: close the private window, clear history if needed, and overwrite the clipboard.'],
         ],
     ],
 ];
