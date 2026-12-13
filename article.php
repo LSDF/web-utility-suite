@@ -101,7 +101,7 @@ $breadcrumb = [
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($route['title']) ?></title>
-<meta name="description" content="<?= e($route['description']) ?>">
+<meta name="description" content="<?= e(wus_meta_description($route['description'])) ?>">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="<?= e($canonical) ?>">
 <meta property="og:type" content="article">

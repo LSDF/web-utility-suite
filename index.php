@@ -246,7 +246,7 @@ function wus_faq(array $faq): void
 <meta name="theme-color" content="#0b1220">
 
 <title><?= e($title) ?></title>
-<meta name="description" content="<?= e($description) ?>">
+<meta name="description" content="<?= e(wus_meta_description($description)) ?>">
 <?php if (!empty($route['keywords'])): ?>
 <meta name="keywords" content="<?= e($route['keywords']) ?>">
 <?php endif; ?>

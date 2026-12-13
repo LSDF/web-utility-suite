@@ -13,6 +13,26 @@ if (!function_exists('e')) {
     }
 }
 
+/**
+ * Meta description for search results: Google cuts snippets at about 160
+ * characters, so trim longer copy at the last full sentence (or word) that
+ * fits. Social tags keep the full description.
+ */
+function wus_meta_description(?string $text, int $max = 160): string
+{
+    $text = trim(preg_replace('/\s+/u', ' ', (string) $text));
+    if (mb_strlen($text) <= $max) {
+        return $text;
+    }
+    $cut = mb_substr($text, 0, $max);
+    $sentenceEnd = max(mb_strrpos($cut, '. ') ?: 0, mb_strrpos($cut, '! ') ?: 0, mb_strrpos($cut, '? ') ?: 0);
+    if ($sentenceEnd >= 90) {
+        return mb_substr($cut, 0, $sentenceEnd + 1);
+    }
+    $space = mb_strrpos(mb_substr($text, 0, $max - 1), ' ');
+    return rtrim(mb_substr($text, 0, $space ?: $max - 1), ' ,;:-') . '…';
+}
+
 /** Ordered category metadata from config/categories.php. */
 function wus_categories(): array
 {
