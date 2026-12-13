@@ -88,6 +88,13 @@ if ($isTool) {
     }
 }
 
+/* In-depth guide written for the most used tools (config/tool-guides.php) */
+$toolGuide = [];
+if ($isTool) {
+    $toolGuide = (require __DIR__ . '/config/tool-guides.php')[$route['slug']] ?? [];
+    if (!empty($toolGuide['updated'])) { $route['updated'] = $toolGuide['updated']; }
+}
+
 /* Hub page tools */
 $hubTools = [];
 if ($isHub) {
@@ -177,6 +184,7 @@ if ($showRail) {
     if (!empty($toolContent['steps'])) { $toc[] = ['how-to', 'How to use it']; }
     if (!empty($toolContent['tips']))  { $toc[] = ['tips', 'Tips']; }
     if (!empty($toolContent['uses']))  { $toc[] = ['uses', 'What people use it for']; }
+    if (!empty($toolGuide['sections'])) { $toc[] = ['guide', 'In-depth guide']; }
     $toc[] = ['related', 'Related tools'];
     if (!empty($route['faq']))         { $toc[] = ['faq', 'FAQ']; }
 }
@@ -566,6 +574,27 @@ function wus_faq(array $faq): void
     <?php endforeach; ?>
   </ul>
 </section>
+<?php endif; ?>
+
+<?php if (!empty($toolGuide['sections'])): ?>
+<article id="guide" class="section tool-guide scroll-mt-24">
+  <h2 class="section-title"><?= e($toolGuide['title']) ?></h2>
+  <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Written by <a href="/about">Shehan Dinushan</a> &middot; Updated <time datetime="<?= e($toolGuide['updated']) ?>"><?= e(date('j M Y', strtotime((string) $toolGuide['updated']))) ?></time></p>
+  <?php foreach ($toolGuide['sections'] as $sec): ?>
+  <h3 class="mt-6 text-base font-semibold text-slate-900 dark:text-white"><?= e($sec['h']) ?></h3>
+  <?php foreach ($sec['p'] ?? [] as $para): ?>
+  <p class="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300"><?= e($para) ?></p>
+  <?php endforeach; ?>
+  <?php if (!empty($sec['ul'])): ?>
+  <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+    <?php foreach ($sec['ul'] as $li): ?><li><?= e($li) ?></li><?php endforeach; ?>
+  </ul>
+  <?php endif; ?>
+  <?php foreach ($sec['after'] ?? [] as $para): ?>
+  <p class="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300"><?= e($para) ?></p>
+  <?php endforeach; ?>
+  <?php endforeach; ?>
+</article>
 <?php endif; ?>
 
 <section id="related" class="section scroll-mt-24">

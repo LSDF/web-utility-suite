@@ -13,6 +13,11 @@ $siteUrl = rtrim((string) env('SITE_URL', 'https://' . ($_SERVER['HTTP_HOST'] ??
 $today = gmdate('Y-m-d');
 $contentUpdated = '2026-12-12'; // bump when tool pages get new content
 
+$toolGuides = require __DIR__ . '/config/tool-guides.php';
+foreach ($routes as $k => $r) {
+    if (!empty($toolGuides[$r['slug'] ?? '']['updated'])) { $routes[$k]['updated'] = $toolGuides[$r['slug']]['updated']; }
+}
+
 function e_xml(string $v): string { return htmlspecialchars($v, ENT_XML1); }
 
 header('Content-Type: application/xml; charset=utf-8');
