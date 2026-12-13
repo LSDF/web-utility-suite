@@ -13,7 +13,7 @@ return [
         'intro' => 'Short, practical articles from the builder of Shehanly. No fluff. Each post solves one problem and points you at the free tool that does the work.',
         'body' => [
             ['h2' => 'Latest posts'],
-            'New writing ships here first. Every article is written to rank, to teach, and to send you back into a tool you can actually use.',
+            'New writing ships here first. Each article explains one task in plain steps and links to the free tool that does it.',
             ['link' => ['href' => '/code-explainer-guide', 'text' => 'How to explain code online without leaking your source (11 Sep 2026)']],
             ['link' => ['href' => '/text-summarizer-guide', 'text' => 'How to summarize an article online without creating an account (10 Sep 2026)']],
             ['link' => ['href' => '/word-counter-guide', 'text' => 'How to count words and reading time without uploading your draft (9 Sep 2026)']],

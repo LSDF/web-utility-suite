@@ -13,7 +13,7 @@ return [
         'intro' => 'Short, practical articles from the builder of Shehanly. No fluff. Each post solves one problem and points you at the free tool that does the work.',
         'body' => [
             ['h2' => 'Latest posts'],
-            'New writing ships here first. Every article is written to rank, to teach, and to send you back into a tool you can actually use.',
+            'New writing ships here first. Each article explains one task in plain steps and links to the free tool that does it.',
             ['link' => ['href' => '/prove-client-side-tool-guide', 'text' => 'How to prove an online tool stayed in your browser before you paste (19 Sep 2026)']],
             ['link' => ['href' => '/paste-audit-guide', 'text' => 'How to audit what you paste into online tools before you hit submit (18 Sep 2026)']],
             ['link' => ['href' => '/wifi-qr-code-guide', 'text' => 'How to generate a Wi-Fi QR code without uploading the network password (17 Sep 2026)']],

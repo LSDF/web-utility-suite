@@ -16,9 +16,13 @@ function waitForLib(name, timeout) {
   });
 }
 
+/* Wi-Fi QR fields must escape \ ; , : and " with a backslash, or a password
+   such as pa;ss breaks the code (phones read the ; as the end of the field). */
+const wifiEsc = (v) => String(v || '').replace(/([\\;,:"])/g, '\\$1');
+
 const PRESETS = {
   text:  { label: 'Plain text / URL', build: (v) => v.text },
-  wifi:  { label: 'WiFi network',     build: (v) => 'WIFI:T:' + v.enc + ';S:' + v.ssid + ';P:' + v.pass + ';;' },
+  wifi:  { label: 'WiFi network',     build: (v) => 'WIFI:T:' + v.enc + ';S:' + wifiEsc(v.ssid) + ';P:' + wifiEsc(v.pass) + ';;' },
   tel:   { label: 'Phone number',     build: (v) => 'tel:' + v.text },
   sms:   { label: 'SMS',              build: (v) => 'SMSTO:' + v.text + ':' + v.body },
   mail:  { label: 'Email',            build: (v) => 'mailto:' + v.text + '?subject=' + encodeURIComponent(v.body || '') },

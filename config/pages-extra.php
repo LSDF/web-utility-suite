@@ -13,7 +13,7 @@ return [
              'intro' => 'Short, practical articles from the builder of Shehanly. No fluff. Each post solves one problem and points you at the free tool that does the work.',
              'body' => [
                  ['h2' => 'Latest posts'],
-                 'New writing ships here first. Every article is written to rank, to teach, and to send you back into a tool you can actually use.',
+                 'New writing ships here first. Each article explains one task in plain steps and links to the free tool that does it.',
                  ['link' => ['href' => '/word-counter-guide', 'text' => 'How to count words and reading time without uploading your draft (9 Sep 2026)']],
                  ['link' => ['href' => '/barcode-generator-guide', 'text' => 'How to generate a barcode without uploading your product data (8 Sep 2026)']],
                  ['link' => ['href' => '/ip-dns-lookup-guide', 'text' => 'How to look up DNS and IP data without leaking the domain you are investigating (7 Sep 2026)']],

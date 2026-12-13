@@ -235,7 +235,7 @@ $wusRoutes = [
             'h1' => 'Word, character and reading time counter',
             'description' => 'Count words, characters with and without spaces, sentences, paragraphs and unique words, plus estimated reading and speaking time. Live, offline and free.',
             'keywords' => 'word counter, character count, reading time calculator, text statistics',
-            'intro' => 'Type or paste your draft to see live statistics, keyword density and an estimated reading time at 200, 250 or 300 words per minute, which is handy for blog posts and conference talks.',
+            'intro' => 'Type or paste your draft to see live statistics, keyword density and an estimated reading and speaking time at a reading speed you can set (230 words per minute by default), which is handy for blog posts and conference talks.',
             'faq' => [
                 ['What reading speed do you assume?', 'Two hundred and thirty words per minute by default, adjustable in the panel.'],
                 ['Does it count in other languages?', 'Yes. Word splitting uses Unicode aware boundaries.'],
@@ -353,7 +353,7 @@ $wusRoutes = [
             'h1' => 'About Shehanly',
             'description' => 'Shehanly is an independently run collection of free browser based and server proxied tools for developers, students and small businesses. Learn who builds it and why.',
             'keywords' => 'about shehanly, shehanly tools',
-            'intro' => 'Shehanly started as a small set of utilities built to solve everyday problems without the clutter most tool sites carry, and has grown into a seventeen tool suite maintained by a single developer.',
+            'intro' => 'Shehanly started as a small set of utilities built to solve everyday problems without the clutter most tool sites carry, and has grown into a suite of more than 50 free tools maintained by a single developer.',
             'body' => [
                 'Shehanly is an independently run website, not a large company. It exists to give people fast access to small, specific tools, like a hash generator or a barcode maker, without asking them to create an account, install anything or dig through pop-ups to find the actual tool.',
                 'Every tool is built and maintained by the site owner directly. Client-side tools run entirely in your browser using standard web APIs such as the Web Crypto API and Canvas. The handful of tools that need a server, the temporary email inbox, the DNS lookup and the AI assistants, talk to a small PHP proxy on this domain so that no third-party API key is ever exposed to your browser.',
