@@ -308,6 +308,21 @@ $wusRoutes = [
             ],
         ],
     
+        'restaurant-caption-generator' => [
+            'slug' => 'restaurant-caption-generator',
+            'category' => 'AI Tools',
+            'nav' => 'Restaurant Caption Generator',
+            'title' => 'Free AI Restaurant Caption Generator for Instagram & TikTok | Shehanly',
+            'h1' => 'AI restaurant caption generator',
+            'description' => 'Write 5 Instagram, TikTok, Facebook or Google captions for your restaurant, cafe or food brand in seconds, with hashtags. Free, no sign-up.',
+            'keywords' => 'restaurant caption generator, instagram captions for restaurants, food captions, cafe captions, restaurant social media captions, ai caption generator',
+            'intro' => 'Describe your restaurant and the dish, offer or moment you want to post, pick a tone and a platform, and get 5 ready-to-post captions plus 10 hashtags.',
+            'faq' => [
+                ['Is the restaurant caption generator free?', 'Yes. There is no sign-up and no watermark. Copy the captions and post them anywhere.'],
+                ['Which platforms does it write for?', 'Instagram posts and Reels, TikTok, Facebook and Google Business Profile updates. Each platform gets captions in the right length and style.'],
+            ],
+        ],
+
         'code-explainer' => [
             'slug' => 'code-explainer',
             'category' => 'AI Tools',

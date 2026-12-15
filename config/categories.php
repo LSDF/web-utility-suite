@@ -228,9 +228,9 @@ return [
         'slug' => 'ai-tools',
         'icon' => 'ai',
         'nav' => 'AI Tools',
-        'title' => 'Free AI Tools - Text Summarizer & Code Explainer | Shehanly',
+        'title' => 'Free AI Tools - Summarizer, Code Explainer & Caption Generator | Shehanly',
         'h1' => 'Free AI tools',
-        'description' => 'Summarise articles and documents in seconds and get plain-English explanations of code with free AI tools. No sign-up and no API key needed.',
+        'description' => 'Summarise articles, get plain-English explanations of code and write restaurant social media captions with free AI tools. No sign-up and no API key needed.',
         'intro' => 'AI helpers for reading faster and understanding code. Requests go through a secure server proxy, so no API key is ever exposed in your browser.',
         'body' => [
             'AI output can be wrong. Use the summaries and explanations as a starting point, and check anything important against the original.',

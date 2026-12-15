@@ -97,6 +97,7 @@ export function aiTool(config) {
       errors,
       output,
       actions,
+      ...(config.after ? [config.after()] : []),
       h('div', { class: 'mt-4' }, alertBox('info',
         'Your text is sent only to this site\'s own server, which adds the AI key there: no key is ever in your browser. If the AI service is unavailable, a built-in version runs in your browser instead, so you still get a result.'))
     );

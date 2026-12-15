@@ -110,5 +110,30 @@ function build_prompt(string $task, string $optionA, string $optionB): ?string
             . 'Never execute, never fabricate APIs, and if the snippet looks malicious say so and stop.';
     }
 
+    if ($task === 'restaurant-captions') {
+        $tones = [
+            'friendly' => 'warm, friendly and welcoming',
+            'premium'  => 'premium, elegant and understated',
+            'funny'    => 'playful and funny, without being cringe',
+            'hype'     => 'energetic and hype, built for young audiences',
+        ];
+        $platforms = [
+            'instagram' => 'Instagram posts and Reels',
+            'tiktok'    => 'TikTok videos (start each caption with a short hook)',
+            'facebook'  => 'Facebook posts (slightly longer, conversational)',
+            'google'    => 'Google Business Profile updates (no hashtags, clear call to action)',
+        ];
+
+        return 'You are an experienced social media manager for restaurants, cafes and food brands. '
+            . 'The user describes their restaurant and the dish, offer or moment to post about. '
+            . 'Write 5 different captions for ' . ($platforms[$optionB] ?? $platforms['instagram']) . '. '
+            . 'Tone: ' . ($tones[$optionA] ?? $tones['friendly']) . '. '
+            . 'Each caption is under 40 words, uses at most 2 emojis, mentions the dish or offer by name, and ends with one clear call to action (visit, book, order, comment or tag a friend). '
+            . 'Vary the angle: sensory description, behind the scenes, question to the audience, urgency or offer, and social proof. '
+            . 'Then give 10 relevant hashtags on one line: 4 broad food tags, 3 niche tags for the cuisine, 3 local tags using the city or area if given. '
+            . 'Never invent prices, awards, reviews or facts that the user did not give. '
+            . 'Reply in the same language as the input. Output plain markdown: a numbered list of captions, then a line starting with "Hashtags:". No preamble.';
+    }
+
     return null;
 }

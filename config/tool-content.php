@@ -427,6 +427,32 @@ return [
         ],
     ],
 
+    'restaurant-caption-generator' => [
+        'steps' => [
+            'Describe your restaurant and what you want to post: the dish, offer, event or moment.',
+            'Add the city or area for local hashtags.',
+            'Choose a tone and the platform you are posting on.',
+            'Press Write 5 captions, pick your favourite and fill in any details.',
+        ],
+        'uses' => [
+            'Daily Instagram and TikTok posts for a restaurant, cafe or cloud kitchen.',
+            'Announcing a new dish, a weekend special or an event.',
+            'Google Business Profile updates that bring in local customers.',
+            'Social media managers writing for several food clients.',
+        ],
+        'tips' => [
+            'Give real details: the dish name, the main ingredients, the price or offer and the area. Better input means better captions.',
+            'Post when people get hungry: around lunch and early evening local time.',
+            'Pair every caption with a close-up photo or a short video in natural light.',
+        ],
+        'faq' => [
+            ['Do I need an account?', 'No. Describe your post and generate captions, no sign-up required.'],
+            ['Can it write in Arabic or other languages?', 'Yes. Write your description in the language you want and the captions come back in that language.'],
+            ['Will the captions include my prices?', 'Only if you include them. The tool never invents prices, reviews or awards.'],
+            ['How many captions can I make?', 'As many as you need. Press the button again for 5 fresh ones.'],
+        ],
+    ],
+
     'code-explainer' => [
         'steps' => [
             'Paste a function, class, SQL query or script.',

@@ -37,6 +37,7 @@ const TOOLS = {
   'password-generator': () => import('./tools/password-generator.js' + V),
   'text-summarizer':    () => import('./tools/text-summarizer.js' + V),
   'code-explainer':     () => import('./tools/code-explainer.js' + V),
+  'restaurant-caption-generator': () => import('./tools/restaurant-caption-generator.js' + V),
   'uae-vat-calculator': () => import('./tools/uae-vat-calculator.js' + V),
   'uae-gratuity-calculator': () => import('./tools/uae-gratuity-calculator.js' + V),
   'image-compressor':   () => import('./tools/image-compressor.js' + V),
