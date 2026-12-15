@@ -8,7 +8,7 @@
 import { aiTool } from './shared/ai-tool.js';
 import { h } from '../core/dom.js';
 
-const KIT_URL = 'https://3548338950063.gumroad.com/l/oygbyc?ref=tool';
+const KIT_URL = 'https://shehanly.gumroad.com/l/oygbyc?ref=tool';
 
 const TEMPLATES = [
   'Meet the dish everyone keeps ordering: {item}. Made fresh every day. Have you tried it yet?',
