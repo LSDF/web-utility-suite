@@ -55,17 +55,27 @@ function auto_ai(string $system, string $user): array
     }
     $base = rtrim((string) env('AI_API_BASE', 'https://api.openai.com/v1'), '/');
     $model = (string) (env('AUTOBUILD_MODEL', '') ?: env('AI_MODEL', 'gpt-4o-mini'));
-    $res = http_json('POST', $base . '/chat/completions', [
+    $payload = [
         'model' => $model,
         'temperature' => 0.6,
         'response_format' => ['type' => 'json_object'],
         'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $user]],
-    ], ['Authorization: Bearer ' . $key], 180);
+    ];
+    $res = http_json('POST', $base . '/chat/completions', $payload, ['Authorization: Bearer ' . $key], 180);
+    if ($res['status'] === 400) {
+        // Some OpenAI-compatible providers (or models) reject response_format; the prompt already asks for JSON.
+        unset($payload['response_format']);
+        $res = http_json('POST', $base . '/chat/completions', $payload, ['Authorization: Bearer ' . $key], 180);
+    }
     if ($res['status'] < 200 || $res['status'] >= 300) {
         throw new RuntimeException('AI provider returned HTTP ' . $res['status']);
     }
     $text = (string) ($res['json']['choices'][0]['message']['content'] ?? '');
-    $data = json_decode(preg_replace('/^```(?:json)?|```$/m', '', trim($text)), true);
+    $clean = preg_replace('/^```(?:json)?|```$/m', '', trim($text));
+    $data = json_decode($clean, true);
+    if (!is_array($data) && preg_match('/\{.*\}/s', $clean, $mm)) {
+        $data = json_decode($mm[0], true);
+    }
     if (!is_array($data)) {
         throw new RuntimeException('AI did not return valid JSON');
     }
