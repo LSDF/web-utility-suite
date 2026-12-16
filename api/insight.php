@@ -1,0 +1,43 @@
+<?php
+/**
+ * api/insight.php - records searches that found no tool (anonymous words only,
+ * no IP or cookies stored). The auto-builder reads the most common ones to
+ * decide which tools to build next.
+ */
+
+declare(strict_types=1);
+require __DIR__ . '/../config/bootstrap.php';
+
+require_method('POST');
+rate_limit('insight', 10);
+
+$body = json_body(500);
+$q = strtolower(trim((string) ($body['q'] ?? '')));
+$q = preg_replace('/[^a-z0-9\x{0600}-\x{06FF} .\-]+/u', ' ', $q);
+$q = trim(preg_replace('/\s+/', ' ', (string) $q));
+if (mb_strlen($q) < 3 || mb_strlen($q) > 60) {
+    ok();
+}
+
+$dir = WUS_ROOT . '/storage/autobuild';
+if (!is_dir($dir)) {
+    @mkdir($dir, 0755, true);
+}
+$file = $dir . '/searches.json';
+$fp = @fopen($file, 'c+');
+if ($fp && flock($fp, LOCK_EX)) {
+    $data = json_decode((string) stream_get_contents($fp), true) ?: [];
+    $data[$q] = ['n' => (int) ($data[$q]['n'] ?? 0) + 1, 'last' => gmdate('Y-m-d')];
+    if (count($data) > 500) {
+        uasort($data, static fn ($a, $b) => $b['n'] <=> $a['n']);
+        $data = array_slice($data, 0, 400, true);
+    }
+    ftruncate($fp, 0);
+    rewind($fp);
+    fwrite($fp, json_encode($data, JSON_UNESCAPED_UNICODE));
+    flock($fp, LOCK_UN);
+}
+if ($fp) {
+    fclose($fp);
+}
+ok();

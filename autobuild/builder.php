@@ -250,11 +250,31 @@ function auto_validate_guide(array $g, array $existing, array $tool): array
 
 const AUTO_VOICE = 'You write for shehanly.com, a free online tools website built and run by one person, Shehan Dinushan, an independent developer in Dubai, UAE, who also manages social media for restaurants and builds mobile apps. Write in plain, friendly, first-person English as Shehan. Content must be original, accurate and genuinely useful to people, never filler, never keyword stuffing, never about SEO or ranking, and never invent statistics, laws, prices or quotes. Follow Google AdSense program policies: nothing about hacking, spying, malware, gambling, adult content, weapons, drugs, video downloaders or fake documents, no financial guarantees. If a rule or rate depends on the country, say so and do not state uncertain numbers as fact.';
 
+/** What visitors searched for on Shehanly and did not find (from api/insight.php). */
+function auto_demand(): array
+{
+    $file = WUS_ROOT . '/storage/autobuild/searches.json';
+    $data = is_file($file) ? (json_decode((string) file_get_contents($file), true) ?: []) : [];
+    uasort($data, static fn ($a, $b) => ($b['n'] ?? 0) <=> ($a['n'] ?? 0));
+    $out = [];
+    foreach ($data as $term => $d) {
+        if (!preg_match(AUTO_BANNED, (string) $term)) {
+            $out[] = $term . ' (' . (int) $d['n'] . 'x)';
+        }
+        if (count($out) >= 25) {
+            break;
+        }
+    }
+    return $out;
+}
+
 function auto_build_tool(array $existing): array
 {
     $names = implode(', ', array_values($existing));
+    $demand = auto_demand();
     $sys = AUTO_VOICE . ' Reply with one JSON object only.';
-    $user = 'Invent ONE new, genuinely useful calculator-style web tool for small business owners, marketers, social media managers, freelancers, students or UAE residents. '
+    $user = ($demand ? 'Market research: real visitors searched the site for these and found no tool (most searched first): ' . implode('; ', $demand) . '. If one of them can be a calculator-style tool, build that one. ' : '')
+        . 'Invent ONE new, genuinely useful calculator-style web tool for small business owners, marketers, social media managers, freelancers, students or UAE residents. '
         . 'It must not duplicate or closely overlap any existing page on the site: ' . $names . '. '
         . 'The tool works only with numeric inputs and arithmetic formulas. JSON shape: '
         . '{"slug":"lowercase-hyphen-words","category":one of ' . json_encode(AUTO_CATEGORIES) . ',"nav":"short menu name (max 40 chars)",'
@@ -327,10 +347,43 @@ function autobuild_run(): string
         }
     }
     flock($lock, LOCK_UN);
+    if ($made) {
+        auto_indexnow($made);
+    }
     $summary = $made ? 'Published: ' . implode(', ', array_map(static fn ($p) => rtrim((string) env('SITE_URL', 'https://shehanly.com'), '/') . $p, $made)) : 'Nothing passed the checks this run (see storage/autobuild/log.txt).';
     $to = (string) env('ADMIN_EMAIL', '');
     if ($made && $to !== '') {
         @mail($to, 'Shehanly built new pages', $summary . "\n\nTo remove one, delete its file in public_html/storage/autobuild/.", 'From: ' . ((string) env('SHOP_MAIL_FROM', '') ?: 'Shehanly <no-reply@shehanly.com>'));
     }
     return $summary;
+}
+
+/**
+ * Tells Bing, Yandex, Seznam and other IndexNow search engines about new pages
+ * straight away, so they can be found sooner. (Google reads the sitemap.)
+ */
+function auto_indexnow(array $paths): void
+{
+    $site = rtrim((string) env('SITE_URL', 'https://shehanly.com'), '/');
+    $host = (string) parse_url($site, PHP_URL_HOST);
+    if ($host === '' || $host === 'localhost' || strpos($host, '127.') === 0) {
+        return;
+    }
+    $keyFile = auto_dir('') . '/indexnow.key';
+    $key = is_file($keyFile) ? trim((string) file_get_contents($keyFile)) : '';
+    if (!preg_match('/^[a-f0-9]{32}$/', $key)) {
+        $key = bin2hex(random_bytes(16));
+        file_put_contents($keyFile, $key);
+    }
+    $public = WUS_ROOT . '/' . $key . '.txt';
+    if (!is_file($public)) {
+        file_put_contents($public, $key);
+    }
+    $res = http_json('POST', 'https://api.indexnow.org/indexnow', [
+        'host' => $host,
+        'key' => $key,
+        'keyLocation' => $site . '/' . $key . '.txt',
+        'urlList' => array_map(static fn ($p) => $site . $p, array_merge($paths, ['/blog', '/sitemap.xml'])),
+    ], [], 20);
+    auto_log('IndexNow: HTTP ' . $res['status']);
 }

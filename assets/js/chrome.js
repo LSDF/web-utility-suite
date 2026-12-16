@@ -87,6 +87,18 @@
       .slice(0, 8).map(function (x) { return x.t; });
   }
 
+  /* Searches that find no tool tell the site's auto-builder what to make next.
+     Only the anonymous search words are sent, after the visitor stops typing. */
+  var missTimer = null;
+  function reportMissing(q) {
+    clearTimeout(missTimer);
+    missTimer = setTimeout(function () {
+      var t = String(q || '').trim().toLowerCase();
+      if (t.length < 3 || t.length > 60 || !navigator.sendBeacon) return;
+      try { navigator.sendBeacon('/api/insight.php', new Blob([JSON.stringify({ q: t })], { type: 'application/json' })); } catch (e) {}
+    }, 1500);
+  }
+
   $$('[data-search]').forEach(function (box) {
     var input = $('[data-search-input]', box);
     var list = $('[data-search-results]', box);
@@ -99,6 +111,7 @@
       hits = search(input.value);
       if (!hits.length) {
         list.innerHTML = '<p class="search-empty">No tool found. <a href="/contact">Suggest it</a></p>';
+        reportMissing(input.value);
       } else {
         list.innerHTML = hits.map(function (t, i) {
           return '<a role="option" href="/' + esc(t.s) + '" class="search-hit' + (i === active ? ' is-active' : '') + '">' +

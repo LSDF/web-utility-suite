@@ -507,6 +507,7 @@ $wusRoutes = [
             'keywords' => 'shehanly privacy policy',
             'intro' => 'This page explains what happens to your data when you use the tools on this site, in plain language rather than boilerplate legal text.',
             'body' => [
+                'Site search: when a search in the tool search box finds nothing, the words you typed are saved anonymously (no IP address, cookie or account is linked to them) so I know which tools people are looking for and can build them next.',
                 'Shop accounts: you never need an account to use the tools. If you choose to create an account to buy or sell digital products, we store your name, email address, a securely hashed password (never the password itself), your orders and your downloads. Sellers also give us a store name, a description, links to their work and the PayPal email address their earnings are paid to. This information is used only to run the shop, deliver your purchases, pay sellers and meet tax and accounting obligations. To delete your account, email shehandinushan7@gmail.com.',
                 'Payments in the shop are handled by PayPal. Your card or PayPal details go directly to PayPal and are never seen or stored by Shehanly. PayPal processes your payment under its own privacy statement. Shop pages use a session cookie to keep you logged in and remember your cart; it is deleted when you log out or close your browser.',
                 'Last updated: 11 December 2026.',
