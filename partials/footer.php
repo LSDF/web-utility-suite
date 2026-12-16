@@ -33,6 +33,11 @@ $cats = wus_categories();
             <li><a href="/blog">Blog</a></li>
             <li><a href="https://blog.shehanly.com/">Tool guides blog</a></li>
             <li><a href="/education-guides">Education guides</a></li>
+            <?php $shopOn = env('SHOP_ENABLED', false); if (($shopOn === true || $shopOn === 'true' || $shopOn === '1') && (string) env('DB_NAME', '') !== ''): ?>
+            <li><a href="/shop">Shop</a></li>
+            <li><a href="/sell">Sell on Shehanly</a></li>
+            <li><a href="/account">My account</a></li>
+            <?php endif; ?>
           </ul>
         </div>
       </div>

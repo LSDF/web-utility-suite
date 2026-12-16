@@ -1,0 +1,7 @@
+# Only the front controller and the URL cron entry may be requested directly.
+<FilesMatch "\.(php|sql)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(index|cron)\.php$">
+    Require all granted
+</FilesMatch>

@@ -71,6 +71,7 @@ jobs:
             README.md
             DEPLOYMENT.md
             EDUCATION-GUIDES.md
+            SHOP-SETUP.md
             .github/**
             main.py
             Procfile
@@ -107,6 +108,7 @@ jobs:
             README.md
             DEPLOYMENT.md
             EDUCATION-GUIDES.md
+            SHOP-SETUP.md
             .github/**
             main.py
             Procfile

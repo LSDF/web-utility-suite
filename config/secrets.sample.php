@@ -46,4 +46,24 @@ return [
     'ALLOWED_ORIGINS'    => [],
     // Absolute canonical origin, used for OG tags and the sitemap.
     'SITE_URL'           => 'https://shehanly.com',
+    // ------------------------------------------------------------------ Shop
+    // Accounts, digital product shop and seller marketplace (commerce/).
+    // Everything under /shop, /account, /sell and /admin returns 404 until
+    // SHOP_ENABLED is true and the database is filled in. See SHOP-SETUP.md.
+    'SHOP_ENABLED'          => false,
+    'DB_HOST'               => 'localhost',
+    'DB_NAME'               => '',
+    'DB_USER'               => '',
+    'DB_PASS'               => '',
+    'ADMIN_EMAIL'           => '',            // this account becomes admin once its email is confirmed
+    'PAYPAL_MODE'           => 'sandbox',     // 'sandbox' to test, 'live' for real money
+    'PAYPAL_CLIENT_ID'      => '',
+    'PAYPAL_SECRET'         => '',
+    'PAYPAL_WEBHOOK_ID'     => '',            // optional: refunds made in PayPal are picked up automatically
+    'SHOP_CURRENCY'         => 'USD',         // PayPal does not accept AED
+    'SHOP_COMMISSION'       => 20,            // % Shehanly keeps from each seller sale
+    'SHOP_PAYOUT_HOLD_DAYS' => 14,            // refund window before a seller is paid
+    'SHOP_PAYOUT_MIN'       => 10,            // smallest payout sent
+    'SHOP_MAIL_FROM'        => '',            // e.g. 'Shehanly <no-reply@shehanly.com>'
+    'CRON_KEY'              => '',            // only for a URL cron job
 ];

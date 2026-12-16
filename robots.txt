@@ -12,3 +12,13 @@ Disallow: /config/
 # Replace the host below with the value you set for SITE_URL in
 # config/secrets.php, then submit it in Google Search Console.
 Sitemap: https://shehanly.com/sitemap.xml
+
+# Private shop pages (they also send noindex).
+Disallow: /account
+Disallow: /admin
+Disallow: /sell/dashboard
+Disallow: /sell/product
+Disallow: /shop/cart
+Disallow: /shop/checkout
+Disallow: /shop/download
+Disallow: /commerce/

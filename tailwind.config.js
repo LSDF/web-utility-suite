@@ -6,6 +6,7 @@ module.exports = {
     './partials/**/*.php',
     './config/**/*.php',
     './assets/js/**/*.js',
+    './commerce/**/*.php',
   ],
   theme: {
     extend: {

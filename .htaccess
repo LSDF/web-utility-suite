@@ -29,6 +29,9 @@ DirectoryIndex index.php
 
     RewriteRule ^(blog|education-guides|[a-z0-9-]+-guide)/?$ article.php [L]
 
+    # Shop, accounts, selling and admin (commerce/index.php shows the 404 page while the shop is switched off).
+    RewriteRule ^(shop|account|sell|admin)(/.*)?$ commerce/index.php [L,QSA]
+
     RewriteRule ^ index.php [L]
 </IfModule>
 

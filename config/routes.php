@@ -507,6 +507,8 @@ $wusRoutes = [
             'keywords' => 'shehanly privacy policy',
             'intro' => 'This page explains what happens to your data when you use the tools on this site, in plain language rather than boilerplate legal text.',
             'body' => [
+                'Shop accounts: you never need an account to use the tools. If you choose to create an account to buy or sell digital products, we store your name, email address, a securely hashed password (never the password itself), your orders and your downloads. Sellers also give us a store name, a description, links to their work and the PayPal email address their earnings are paid to. This information is used only to run the shop, deliver your purchases, pay sellers and meet tax and accounting obligations. To delete your account, email shehandinushan7@gmail.com.',
+                'Payments in the shop are handled by PayPal. Your card or PayPal details go directly to PayPal and are never seen or stored by Shehanly. PayPal processes your payment under its own privacy statement. Shop pages use a session cookie to keep you logged in and remember your cart; it is deleted when you log out or close your browser.',
                 'Last updated: 11 December 2026.',
                 'Who we are: Shehanly (shehanly.com) is an independently run website operated by Shehan Dinushan. For any privacy question, email shehandinushan7@gmail.com.',
                 'Tools that run in your browser: the encoders, formatters, generators, counters and password tool process your input inside your browser tab. That input is never sent to our server and disappears when you close or refresh the tab.',
@@ -535,6 +537,8 @@ $wusRoutes = [
             'keywords' => 'shehanly terms of service',
             'intro' => 'These terms cover acceptable use of the tools on this site. By using Shehanly, you agree to them.',
             'body' => [
+                'Shop: digital products in the Shehanly shop are sold by Shehanly or by independent sellers who have been reviewed and approved by the site owner. Prices are shown before checkout and payment is taken by PayPal. Products are delivered as downloads in your account straight after payment. If a file is broken or not as described, contact us within 14 days and it will be fixed or refunded. Each purchase gives you a personal licence to use the product as described on its page; you may not resell or share the files unless the product page says so.',
+                'Sellers must own or have the rights to everything they upload, must describe products honestly, and must not sell illegal, adult, copied or misleading items. Shehanly keeps a commission on each sale (shown on the Sell page) and pays the rest to the seller\'s PayPal account after a refund window. Shehanly may refuse, remove or suspend any product or seller account that breaks these terms, and may recover earnings for refunded or fraudulent orders.',
                 'Last updated: 11 December 2026.',
                 'The tools on this site are provided free of charge, as is, without any warranty of accuracy, availability or fitness for a particular purpose. You are responsible for verifying the output of any tool, especially before relying on it for something important such as a legal document, medical decision or financial record.',
                 'You agree not to use these tools to process content that is illegal, infringes someone else\'s rights, or that you do not have permission to process, including through the document conversion, temporary email or AI tools.',
