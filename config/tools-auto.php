@@ -9,7 +9,11 @@ $dir = dirname(__DIR__) . '/storage/autobuild/tools';
 $out = [];
 foreach (glob($dir . '/*.json') ?: [] as $file) {
     $s = json_decode((string) file_get_contents($file), true);
-    if (!is_array($s) || empty($s['slug']) || empty($s['fields']) || empty($s['outputs'])) {
+    $isApp = is_array($s) && ($s['type'] ?? '') === 'app';
+    if (!is_array($s) || empty($s['slug']) || (!$isApp && (empty($s['fields']) || empty($s['outputs'])))) {
+        continue;
+    }
+    if ($isApp && (!empty($s['disabled']) || !is_file($dir . '/../apps/' . $s['slug'] . '.html'))) {
         continue;
     }
     $out[$s['slug']] = [
@@ -17,7 +21,7 @@ foreach (glob($dir . '/*.json') ?: [] as $file) {
         'title' => $s['title'] . ' | Shehanly', 'h1' => $s['h1'], 'description' => $s['description'],
         'keywords' => $s['keywords'] ?? '', 'intro' => $s['intro'], 'updated' => $s['created'] ?? date('Y-m-d', (int) filemtime($file)),
         'faq' => $s['faq'] ?? [],
-        'auto' => ['fields' => $s['fields'], 'outputs' => $s['outputs'], 'note' => $s['note'] ?? ''],
+        'auto' => $isApp ? ['app' => true] : ['fields' => $s['fields'], 'outputs' => $s['outputs'], 'note' => $s['note'] ?? ''],
     ];
 }
 return $out;

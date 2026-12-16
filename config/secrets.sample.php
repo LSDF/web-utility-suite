@@ -76,6 +76,7 @@ return [
     'AUTOBUILD_ENABLED'        => false,
     'AUTOBUILD_TOOLS_PER_RUN'  => 1,
     'AUTOBUILD_GUIDES_PER_RUN' => 1,
+    'AUTOBUILD_APPS_PER_RUN'   => 1,      // tools whose code the AI writes (run in a locked sandbox)
     'AUTOBUILD_MIN_WORDS'      => 900,
     'AUTOBUILD_MODEL'          => '',     // optional: a stronger model than AI_MODEL for writing
 ];

@@ -298,6 +298,100 @@ function auto_build_guide(array $existing, array $tool): array
     return auto_validate_guide(auto_ai($sys, $user), $existing, $tool);
 }
 
+
+/* ---------------------------------------------------------------------------
+ * Code-writing mode: the AI writes a small self-contained HTML + JavaScript
+ * tool. It only ever runs inside a sandboxed iframe (api/app.php) with no
+ * network, no cookies, no storage and no access to the site. On top of that,
+ * anything that even mentions network, storage, navigation, other windows or
+ * dynamic code is rejected before it is saved.
+ * ------------------------------------------------------------------------ */
+
+const APP_MAX_BYTES = 40000;
+const APP_BANNED_CODE = '/\b(fetch|XMLHttpRequest|WebSocket|EventSource|RTCPeerConnection|sendBeacon|importScripts|eval|Worker|SharedWorker|cookie|localStorage|sessionStorage|indexedDB|serviceWorker|opener|frameElement|postMessage|location|WebAssembly|fromCharCode|geolocation|mediaDevices|credentials)\b|(?-i:new\s+Function)|(?-i:\bFunction\s*\()|\bimport\s*\(|\bimport\s+|\b(window|self|globalThis)\s*\.\s*(top|parent|open|frames)\b|\bparent\s*\.|\btop\s*\.|document\s*\.\s*(write|domain)|\\\\u00|\\\\x[0-9a-f]{2}|set(Timeout|Interval)\s*\(\s*["\'`]/i';
+const APP_BANNED_MARKUP = '/<\s*(iframe|frame|frameset|object|embed|applet|link|meta|base|form|portal|svg[^>]*onload)|<\s*script[^>]*\bsrc\b|javascript:|data:text\/html|@import|url\s*\(|https?:\/\/|\/\/[a-z0-9.-]+\.[a-z]{2,}/i';
+
+function auto_validate_app(array $s, array $existing): array
+{
+    $slug = strtolower(trim((string) ($s['slug'] ?? '')));
+    if (!preg_match('/^[a-z0-9]+(-[a-z0-9]+){1,6}$/', $slug) || strlen($slug) > 60 || isset($existing[$slug]) || is_file(auto_dir('tools') . "/$slug.json")) {
+        throw new InvalidArgumentException('bad or duplicate slug ' . $slug);
+    }
+    $nav = auto_str($s['nav'] ?? '', 3, 40, 'nav');
+    foreach ($existing as $other) {
+        if (strcasecmp(trim((string) $other), $nav) === 0) {
+            throw new InvalidArgumentException("a tool called $nav already exists");
+        }
+    }
+    $cat = (string) ($s['category'] ?? '');
+    if (!in_array($cat, AUTO_CATEGORIES, true)) {
+        throw new InvalidArgumentException('bad category');
+    }
+    $html = trim((string) ($s['html'] ?? ''));
+    if (strlen($html) < 300 || strlen($html) > APP_MAX_BYTES) {
+        throw new InvalidArgumentException('app code size out of range');
+    }
+    if (preg_match(APP_BANNED_MARKUP, $html, $m)) {
+        throw new InvalidArgumentException('app markup not allowed: ' . substr($m[0], 0, 40));
+    }
+    if (preg_match_all('/<script\b[^>]*>(.*?)<\/script>/is', $html, $scripts) !== 1) {
+        throw new InvalidArgumentException('app must have exactly one inline <script>');
+    }
+    if (preg_match(APP_BANNED_CODE, $scripts[1][0], $m) || preg_match('/\son[a-z]+\s*=\s*["\'][^"\']*(' . 'fetch|location|cookie|parent|top|open|eval' . ')/i', $html, $m)) {
+        throw new InvalidArgumentException('app code uses a blocked feature: ' . substr($m[0], 0, 40));
+    }
+    if (preg_match(AUTO_BANNED, strip_tags($html))) {
+        throw new InvalidArgumentException('app touches a banned topic');
+    }
+    if (!preg_match('/<(input|textarea|select|button)\b/i', $html)) {
+        throw new InvalidArgumentException('app has no controls');
+    }
+    return [
+        'type' => 'app', 'slug' => $slug, 'category' => $cat, 'nav' => $nav,
+        'title' => auto_str($s['title'] ?? '', 20, 80, 'title'),
+        'h1' => auto_str($s['h1'] ?? '', 5, 80, 'h1'),
+        'description' => auto_str($s['description'] ?? '', 80, 200, 'description'),
+        'keywords' => auto_str($s['keywords'] ?? '', 10, 250, 'keywords'),
+        'intro' => auto_str($s['intro'] ?? '', 60, 400, 'intro'),
+        'steps' => auto_list($s['steps'] ?? null, 3, 6, 300, 'steps'),
+        'uses' => auto_list($s['uses'] ?? null, 3, 6, 300, 'uses'),
+        'tips' => auto_list($s['tips'] ?? null, 2, 5, 400, 'tips'),
+        'faq' => auto_faq($s['faq'] ?? null, 3),
+        'created' => date('Y-m-d'),
+        'html' => $html,
+        'fields' => [['label' => 'Input']], 'outputs' => [['label' => 'Output']],
+    ];
+}
+
+function auto_build_app(array $existing): array
+{
+    $names = implode(', ', array_values($existing));
+    $demand = auto_demand();
+    $sys = AUTO_VOICE . ' You are also a careful front-end developer. Reply with one JSON object only.';
+    $user = ($demand ? 'Market research: visitors searched the site for these and found no tool: ' . implode('; ', $demand) . '. Prefer building one of them if it fits the rules. ' : '')
+        . 'Build ONE new, genuinely useful interactive browser tool (text tool, generator, converter, formatter, checker, planner, timer, picker, small game-like helper for work or study...) that does NOT duplicate any of these existing pages: ' . $names . '. '
+        . 'It must work 100% offline inside a locked sandbox: NO network requests, NO external files, scripts, fonts, images or links, NO cookies or storage, NO popups, alerts, new windows or navigation, NO eval or dynamic code, NO forms. '
+        . 'Write plain HTML elements (labels, inputs, textareas, selects, buttons, divs) styled with these existing classes if useful: card, row, result, primary; plus at most one small <style> block, and exactly one inline <script> with vanilla JavaScript (no import, no frameworks) that wires everything up with addEventListener. Downloads may use Blob + URL.createObjectURL + an <a download>. Copy buttons may use navigator.clipboard.writeText. Keep the code under 25 KB, handle empty or invalid input gracefully, and never throw errors. '
+        . 'JSON shape: {"slug":"lowercase-hyphen-words","category":one of ' . json_encode(AUTO_CATEGORIES) . ',"nav":"short menu name","title":"30-70 chars","h1":"heading","description":"100-160 chars","keywords":"comma separated","intro":"2-3 sentences, first person as Shehan","html":"the tool body HTML including the <style> and <script>","steps":[3-5],"uses":[3-4],"tips":[2-3],"faq":[[q,a] x 3-5]}.';
+    return auto_validate_app(auto_ai($sys, $user), $existing);
+}
+
+/** Takes down sandboxed tools that crashed for visitors (reported by api/insight.php). */
+function auto_retire_broken(): void
+{
+    $bf = WUS_ROOT . '/storage/autobuild/broken.json';
+    $b = is_file($bf) ? (json_decode((string) file_get_contents($bf), true) ?: []) : [];
+    foreach ($b as $slug => $n) {
+        $json = auto_dir('tools') . "/$slug.json";
+        if ($n >= 5 && is_file($json)) {
+            $spec = json_decode((string) file_get_contents($json), true) ?: [];
+            $spec['disabled'] = true;
+            file_put_contents($json, json_encode($spec, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+            auto_log("retired broken app /$slug after $n crash reports");
+        }
+    }
+}
+
 /** One full run. Returns a summary string. */
 function autobuild_run(): string
 {
@@ -309,7 +403,9 @@ function autobuild_run(): string
     if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
         return 'Another run is in progress.';
     }
+    auto_retire_broken();
     $toolsWanted = max(0, min(3, (int) env('AUTOBUILD_TOOLS_PER_RUN', 1)));
+    $appsWanted = max(0, min(2, (int) env('AUTOBUILD_APPS_PER_RUN', 1)));
     $guidesWanted = max(0, min(2, (int) env('AUTOBUILD_GUIDES_PER_RUN', 1)));
     $made = [];
     $guidesMade = 0;
@@ -343,6 +439,21 @@ function autobuild_run(): string
                 } catch (Throwable $e) {
                     auto_log("guide attempt $try rejected: " . $e->getMessage());
                 }
+            }
+        }
+    }
+    for ($n = 0; $n < $appsWanted; $n++) {
+        for ($try = 1; $try <= 3; $try++) {
+            try {
+                $app = auto_build_app(auto_existing());
+                file_put_contents(auto_dir('apps') . '/' . $app['slug'] . '.html', $app['html'], LOCK_EX);
+                unset($app['html']);
+                file_put_contents(auto_dir('tools') . '/' . $app['slug'] . '.json', json_encode($app, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+                auto_log('published code-written tool /' . $app['slug']);
+                $made[] = '/' . $app['slug'];
+                break;
+            } catch (Throwable $e) {
+                auto_log("app attempt $try rejected: " . $e->getMessage());
             }
         }
     }

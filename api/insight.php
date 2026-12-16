@@ -12,6 +12,19 @@ require_method('POST');
 rate_limit('insight', 10);
 
 $body = json_body(500);
+
+// A sandboxed auto-built tool crashed in a visitor's browser.
+if (isset($body['broken'])) {
+    $slug = (string) $body['broken'];
+    if (preg_match('/^[a-z0-9]+(-[a-z0-9]+){1,6}$/', $slug) && is_file(WUS_ROOT . '/storage/autobuild/apps/' . $slug . '.html')) {
+        $bf = WUS_ROOT . '/storage/autobuild/broken.json';
+        $b = is_file($bf) ? (json_decode((string) file_get_contents($bf), true) ?: []) : [];
+        $b[$slug] = (int) ($b[$slug] ?? 0) + 1;
+        @file_put_contents($bf, json_encode($b), LOCK_EX);
+    }
+    ok();
+}
+
 $q = strtolower(trim((string) ($body['q'] ?? '')));
 $q = preg_replace('/[^a-z0-9\x{0600}-\x{06FF} .\-]+/u', ' ', $q);
 $q = trim(preg_replace('/\s+/', ' ', (string) $q));
