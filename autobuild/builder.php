@@ -61,6 +61,9 @@ function auto_ai(string $system, string $user): array
         'response_format' => ['type' => 'json_object'],
         'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $user]],
     ];
+    if (strpos($base, 'generativelanguage.googleapis.com') !== false) {
+        $payload['reasoning_effort'] = 'low'; // much faster on Gemini, keeps cron runs short
+    }
     $res = http_json('POST', $base . '/chat/completions', $payload, ['Authorization: Bearer ' . $key], 180);
     if ($res['status'] === 400) {
         // Some OpenAI-compatible providers (or models) reject response_format; the prompt already asks for JSON.
@@ -393,7 +396,7 @@ function auto_retire_broken(): void
 }
 
 /** One full run. Returns a summary string. */
-function autobuild_run(): string
+function autobuild_run(string $only = ''): string
 {
     $on = env('AUTOBUILD_ENABLED', false);
     if (!($on === true || $on === 'true' || $on === '1' || $on === 1)) {
@@ -404,8 +407,8 @@ function autobuild_run(): string
         return 'Another run is in progress.';
     }
     auto_retire_broken();
-    $toolsWanted = max(0, min(3, (int) env('AUTOBUILD_TOOLS_PER_RUN', 1)));
-    $appsWanted = max(0, min(2, (int) env('AUTOBUILD_APPS_PER_RUN', 1)));
+    $toolsWanted = $only === 'apps' ? 0 : max(0, min(3, (int) env('AUTOBUILD_TOOLS_PER_RUN', 1)));
+    $appsWanted = $only === 'tools' ? 0 : max(0, min(2, (int) env('AUTOBUILD_APPS_PER_RUN', 1)));
     $guidesWanted = max(0, min(2, (int) env('AUTOBUILD_GUIDES_PER_RUN', 1)));
     $made = [];
     $guidesMade = 0;
@@ -443,7 +446,7 @@ function autobuild_run(): string
         }
     }
     for ($n = 0; $n < $appsWanted; $n++) {
-        for ($try = 1; $try <= 3; $try++) {
+        for ($try = 1; $try <= 2; $try++) {
             try {
                 $app = auto_build_app(auto_existing());
                 file_put_contents(auto_dir('apps') . '/' . $app['slug'] . '.html', $app['html'], LOCK_EX);
