@@ -228,16 +228,49 @@ return [
         'slug' => 'ai-tools',
         'icon' => 'ai',
         'nav' => 'AI Tools',
-        'title' => 'Free AI Tools - Summarizer, Code Explainer & Caption Generator | Shehanly',
+        'title' => 'Free AI Tools - Writer, Grammar Checker, Summarizer & More | Shehanly',
         'h1' => 'Free AI tools',
-        'description' => 'Summarise articles, get plain-English explanations of code and write restaurant social media captions with free AI tools. No sign-up and no API key needed.',
-        'intro' => 'AI helpers for reading faster and understanding code. Requests go through a secure server proxy, so no API key is ever exposed in your browser.',
+        'description' => 'Free AI tools for everyday work: email writer, grammar checker, paraphraser, product descriptions, ad copy, blog outlines, business names, summaries and code explanations. No sign-up.',
+        'intro' => 'AI helpers for writing, checking and understanding text. Your request goes to this site\'s own server, which adds the AI key there, so no key is ever in your browser and nothing is stored.',
         'body' => [
             'AI output can be wrong. Use the summaries and explanations as a starting point, and check anything important against the original.',
         ],
         'faq' => [
             ['Are the AI tools free?', 'Yes, with a fair-use limit per minute to keep the service available for everyone.'],
             ['Is my text used for training?', 'Shehanly does not store your text. Avoid pasting confidential material into any AI tool.'],
+        ],
+    ],
+    'Marketing Tools' => [
+        'slug' => 'marketing-tools',
+        'icon' => 'search',
+        'nav' => 'Marketing Tools',
+        'title' => 'Free Marketing Tools - UTM Builder, ROAS, CPM & Meta Tags | Shehanly',
+        'h1' => 'Free marketing tools',
+        'description' => 'Free calculators and generators for marketers and small businesses: UTM links, ROAS, CPM and CPC, conversion rate, customer lifetime value and SEO meta tags.',
+        'intro' => 'The numbers and links I use every week when running ads and campaigns for clients. Everything is calculated in your browser.',
+        'body' => [
+            'Start with the UTM builder so every link you share can be tracked, then use the ROAS and CPM calculators to see which campaigns are worth more budget.',
+        ],
+        'faq' => [
+            ['Do I need an account?', 'No. Every marketing tool is free and works without signing up.'],
+            ['Are my campaign numbers saved?', 'No. They stay in your browser and are not sent anywhere.'],
+        ],
+    ],
+
+    'Social Media Tools' => [
+        'slug' => 'social-media-tools',
+        'icon' => 'spark',
+        'nav' => 'Social Media Tools',
+        'title' => 'Free Social Media Tools - Hashtags, Bios, Fonts & Image Sizes | Shehanly',
+        'h1' => 'Free social media tools',
+        'description' => 'Free tools for Instagram, TikTok, YouTube, Facebook and LinkedIn: hashtag and bio generators, fancy fonts, character counter, engagement rate and image resizer.',
+        'intro' => 'Tools I built while managing social media accounts for restaurants and small businesses in the UAE. Use them for your own pages or for clients.',
+        'body' => [
+            'Posting is easier with a routine: size the image, write the caption, check the length, add a few relevant hashtags, then measure engagement and repeat what works.',
+        ],
+        'faq' => [
+            ['Do these tools post for me?', 'No. They help you prepare posts. You still publish from the app or your scheduling tool.'],
+            ['Are the AI generators free?', 'Yes, with a fair-use limit per minute.'],
         ],
     ],
 ];

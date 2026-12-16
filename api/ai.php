@@ -135,5 +135,52 @@ function build_prompt(string $task, string $optionA, string $optionB): ?string
             . 'Reply in the same language as the input. Output plain markdown: a numbered list of captions, then a line starting with "Hashtags:". No preamble.';
     }
 
+    /* Growth tools (16 Dec 2026): one table, same rules for every task. */
+    $growth = wus_growth_prompts();
+    if (isset($growth[$task])) {
+        [$role, $job, $a, $b] = $growth[$task];
+        return $role . ' ' . $job . ' '
+            . ($a[$optionA] ?? reset($a)) . ' ' . ($b[$optionB] ?? reset($b)) . ' '
+            . 'Never invent prices, statistics, awards, reviews or facts the user did not give. '
+            . 'Reply in the same language as the input. Output plain markdown with no preamble.';
+    }
+
     return null;
+}
+
+/** task => [role, job, optionA prompts, optionB prompts] */
+function wus_growth_prompts(): array
+{
+    $tone = [
+        'friendly'     => 'Tone: warm and friendly.',
+        'professional' => 'Tone: clear and professional.',
+        'bold'         => 'Tone: bold and confident.',
+        'funny'        => 'Tone: light and playful, never cringe.',
+        'luxury'       => 'Tone: premium and understated.',
+    ];
+    $platform = [
+        'instagram' => 'Platform: Instagram.',
+        'tiktok'    => 'Platform: TikTok.',
+        'linkedin'  => 'Platform: LinkedIn.',
+        'facebook'  => 'Platform: Facebook.',
+        'x'         => 'Platform: X (Twitter).',
+        'youtube'   => 'Platform: YouTube.',
+    ];
+    $length = [
+        'short'  => 'Keep it short.',
+        'medium' => 'Medium length.',
+        'long'   => 'Make it detailed.',
+    ];
+    return [
+        'hashtags' => ['You are a social media strategist.', 'From the topic the user gives, write 30 relevant hashtags in three groups: 10 broad, 10 niche, 10 local or community tags (use the place if given). One group per line, separated by spaces. Then one line of advice on which 5 to use first.', $platform, ['mixed' => 'Mix English hashtags only.', 'arabic' => 'Include a few Arabic hashtags as well where natural.']],
+        'instagram-bio' => ['You are a social media copywriter.', 'Write 6 different Instagram bios, each under 150 characters including spaces, for the person or business the user describes. Use line breaks inside a bio where it helps, at most 2 emojis each, and end with a call to action when it fits.', $tone, ['personal' => 'This is a personal account.', 'business' => 'This is a business account.', 'creator' => 'This is a creator account.']],
+        'youtube-titles' => ['You are a YouTube strategist.', 'Write 10 click-worthy but honest YouTube titles for the video the user describes, each under 70 characters. Vary the angle: how-to, list, question, curiosity, result. Then suggest 3 short thumbnail text ideas of 2 to 4 words.', $tone, ['long' => 'Format: normal long video.', 'shorts' => 'Format: YouTube Shorts, so make them punchy.']],
+        'product-description' => ['You are an e-commerce copywriter.', 'Write a product description for the product the user describes: a short headline, a 2 to 3 sentence paragraph about the benefit to the buyer, 4 to 6 bullet points of features, and a one-line call to action. Then give an SEO meta description under 155 characters.', $tone, $length],
+        'email-writer' => ['You are a clear, polite business writer.', 'Write the email the user describes. Include a subject line first, then the email. Use short paragraphs and a clear request or next step. Leave placeholders in square brackets for any names or details not given.', $tone, $length],
+        'ad-copy' => ['You are a performance marketing copywriter.', 'Write ad copy for the product or offer the user describes: 5 headlines under 40 characters, 5 primary texts under 125 characters, and 3 short descriptions under 30 characters. Focus on the customer benefit and one clear call to action. Do not use superlatives you cannot prove.', ['meta' => 'For Meta (Facebook and Instagram) ads.', 'google' => 'For Google Search ads: headlines must be 30 characters or less and descriptions 90 or less.', 'tiktok' => 'For TikTok ads: casual, hook first.', 'linkedin' => 'For LinkedIn ads: professional.'], $tone],
+        'blog-outline' => ['You are an experienced content editor.', 'Create a blog post outline for the topic the user gives: 3 title options, the search intent in one line, an introduction idea, 6 to 9 H2 sections each with 2 to 3 bullet points of what to cover, a FAQ section with 4 questions, and a conclusion idea. Suggest where a table, image or example would help.', ['beginner' => 'Audience: beginners.', 'expert' => 'Audience: people who already know the basics.'], $length],
+        'paraphrase' => ['You are a careful editor.', 'Rewrite the user text so it says the same thing in different words. Keep all facts, names and numbers exactly. Do not add new claims.', ['standard' => 'Style: natural and clear.', 'formal' => 'Style: formal.', 'simple' => 'Style: simple words, short sentences.', 'shorter' => 'Style: make it noticeably shorter.'], ['one' => 'Give one version.', 'three' => 'Give three different versions, numbered.']],
+        'grammar' => ['You are a careful proofreader.', 'Correct spelling, grammar and punctuation in the user text. First output the corrected text in full. Then a section "Changes" listing each change as: original -> corrected (short reason). Do not change the meaning or the style beyond what is needed.', ['us' => 'Use American English spelling.', 'uk' => 'Use British English spelling.'], ['light' => 'Only fix clear mistakes.', 'polish' => 'Also improve awkward phrasing lightly.']],
+        'business-names' => ['You are a brand naming expert.', 'Suggest 20 business names for the business the user describes, grouped as: descriptive, invented, short and catchy, and Arabic-inspired (only if it fits). For each, one short line on why it works. Remind the user to check trade name availability with the Department of Economy and Tourism (or their local licensing authority) and domain availability.', $tone, ['any' => 'Any length.', 'short' => 'Prefer names of one or two short words.']],
+    ];
 }
