@@ -70,4 +70,12 @@ return [
     'SMTP_USER'             => '',            // e.g. 'no-reply@shehanly.com'
     'SMTP_PASS'             => '',
     'CRON_KEY'              => '',            // only for a URL cron job
+
+    // ------------------------------------------------------------- Auto-build
+    // The site adds new tools and guides by itself (autobuild/). Needs AI_API_KEY.
+    'AUTOBUILD_ENABLED'        => false,
+    'AUTOBUILD_TOOLS_PER_RUN'  => 1,
+    'AUTOBUILD_GUIDES_PER_RUN' => 1,
+    'AUTOBUILD_MIN_WORDS'      => 900,
+    'AUTOBUILD_MODEL'          => '',     // optional: a stronger model than AI_MODEL for writing
 ];

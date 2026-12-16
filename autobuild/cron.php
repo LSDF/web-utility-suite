@@ -1,0 +1,22 @@
+<?php
+/**
+ * autobuild/cron.php - run the site's auto-builder.
+ * Hostinger hPanel > Advanced > Cron Jobs, e.g. once a week:
+ *   php /home/USER/domains/shehanly.com/public_html/autobuild/cron.php
+ * or as a URL: https://shehanly.com/autobuild/cron.php?key=CRON_KEY
+ */
+
+declare(strict_types=1);
+
+require __DIR__ . '/builder.php';
+
+if (PHP_SAPI !== 'cli') {
+    $key = (string) env('CRON_KEY', '');
+    if ($key === '' || !hash_equals($key, (string) ($_GET['key'] ?? ''))) {
+        http_response_code(404);
+        exit;
+    }
+    header('Content-Type: text/plain');
+}
+@set_time_limit(600);
+echo autobuild_run() . "\n";

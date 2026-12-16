@@ -1,0 +1,23 @@
+<?php
+/**
+ * config/tools-auto.php - tools created by the site's own auto-builder
+ * (autobuild/builder.php). Each one is a validated JSON spec in
+ * storage/autobuild/tools/. Delete a file there to remove that tool.
+ */
+
+$dir = dirname(__DIR__) . '/storage/autobuild/tools';
+$out = [];
+foreach (glob($dir . '/*.json') ?: [] as $file) {
+    $s = json_decode((string) file_get_contents($file), true);
+    if (!is_array($s) || empty($s['slug']) || empty($s['fields']) || empty($s['outputs'])) {
+        continue;
+    }
+    $out[$s['slug']] = [
+        'slug' => $s['slug'], 'category' => $s['category'], 'nav' => $s['nav'],
+        'title' => $s['title'] . ' | Shehanly', 'h1' => $s['h1'], 'description' => $s['description'],
+        'keywords' => $s['keywords'] ?? '', 'intro' => $s['intro'], 'updated' => $s['created'] ?? date('Y-m-d', (int) filemtime($file)),
+        'faq' => $s['faq'] ?? [],
+        'auto' => ['fields' => $s['fields'], 'outputs' => $s['outputs'], 'note' => $s['note'] ?? ''],
+    ];
+}
+return $out;

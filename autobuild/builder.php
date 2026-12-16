@@ -1,0 +1,326 @@
+<?php
+/**
+ * autobuild/builder.php - the site builds itself.
+ * ---------------------------------------------------------------------------
+ * Each run asks the AI provider (AI_API_KEY in config/secrets.php) for:
+ *   1. one new calculator-style tool, as a JSON spec (fields + formulas + text)
+ *   2. one long guide about a real problem that tool solves
+ * Everything is checked before it goes live:
+ *   - strict JSON shape, lengths and counts
+ *   - slug must be new (no duplicate of any existing tool, page or hub)
+ *   - formulas may only use numbers, field ids, + - * / ^ % ( ) and a few
+ *     maths functions; they are test-evaluated and must give real numbers
+ *   - banned topics (AdSense policies) are rejected
+ *   - guides must be at least AUTOBUILD_MIN_WORDS words
+ * The AI never writes code. Approved specs are saved to storage/autobuild/
+ * and appear on the site at once (routes, sitemap, blog, search).
+ *
+ * Settings (config/secrets.php): AUTOBUILD_ENABLED (true/false),
+ * AUTOBUILD_TOOLS_PER_RUN (default 1, max 3), AUTOBUILD_GUIDES_PER_RUN
+ * (default 1, max 2), AUTOBUILD_MIN_WORDS (default 900), AI_API_KEY,
+ * AI_API_BASE, AI_MODEL, AUTOBUILD_MODEL (optional, a stronger model).
+ */
+
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/config/bootstrap.php';
+require_once dirname(__DIR__) . '/config/layout.php';
+require_once __DIR__ . '/expr.php';
+
+const AUTO_CATEGORIES = ['Calculators', 'UAE Tools', 'Business & Daily Tools', 'Marketing Tools', 'Social Media Tools', 'Developer Utilities', 'Text Tools'];
+const AUTO_BANNED = '/\b(hack|hacking|crack|keygen|spy|spying|track (someone|a phone|location)|stalk|malware|virus|phishing kit|gambl|casino|betting|porn|adult|escort|drug|weapon|gun|explosive|torrent|download (youtube|instagram|tiktok) videos?|fake (id|document|receipt|invoice)|bypass|jailbreak|crypto signal|guaranteed (profit|return))/i';
+
+function auto_dir(string $sub): string
+{
+    $d = WUS_ROOT . '/storage/autobuild/' . $sub;
+    if (!is_dir($d)) {
+        @mkdir($d, 0755, true);
+    }
+    return $d;
+}
+
+function auto_log(string $msg): void
+{
+    @file_put_contents(auto_dir('') . '/log.txt', '[' . date('Y-m-d H:i:s') . '] ' . $msg . "\n", FILE_APPEND | LOCK_EX);
+    if (PHP_SAPI === 'cli') {
+        echo $msg . "\n";
+    }
+}
+
+function auto_ai(string $system, string $user): array
+{
+    $key = (string) env('AI_API_KEY', '');
+    if ($key === '' || $key === 'sk-replace-me') {
+        throw new RuntimeException('AI_API_KEY is not set in config/secrets.php');
+    }
+    $base = rtrim((string) env('AI_API_BASE', 'https://api.openai.com/v1'), '/');
+    $model = (string) (env('AUTOBUILD_MODEL', '') ?: env('AI_MODEL', 'gpt-4o-mini'));
+    $res = http_json('POST', $base . '/chat/completions', [
+        'model' => $model,
+        'temperature' => 0.6,
+        'response_format' => ['type' => 'json_object'],
+        'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $user]],
+    ], ['Authorization: Bearer ' . $key], 180);
+    if ($res['status'] < 200 || $res['status'] >= 300) {
+        throw new RuntimeException('AI provider returned HTTP ' . $res['status']);
+    }
+    $text = (string) ($res['json']['choices'][0]['message']['content'] ?? '');
+    $data = json_decode(preg_replace('/^```(?:json)?|```$/m', '', trim($text)), true);
+    if (!is_array($data)) {
+        throw new RuntimeException('AI did not return valid JSON');
+    }
+    return $data;
+}
+
+function auto_existing(): array
+{
+    $routes = array_replace(wus_all_routes(), wus_hub_routes());
+    $list = [];
+    foreach ($routes as $slug => $r) {
+        $list[$slug] = ($r['nav'] ?? $slug);
+    }
+    return $list;
+}
+
+function auto_str($v, int $min, int $max, string $name): string
+{
+    $s = trim(strip_tags((string) $v));
+    $len = mb_strlen($s);
+    if ($len < $min || $len > $max) {
+        throw new InvalidArgumentException("$name must be $min-$max characters (got $len)");
+    }
+    if (preg_match(AUTO_BANNED, $s)) {
+        throw new InvalidArgumentException("$name touches a banned topic");
+    }
+    return $s;
+}
+
+function auto_list($v, int $min, int $max, int $itemMax, string $name): array
+{
+    if (!is_array($v) || count($v) < $min || count($v) > $max) {
+        throw new InvalidArgumentException("$name needs $min-$max items");
+    }
+    return array_values(array_map(static fn ($x) => auto_str($x, 3, $itemMax, $name), $v));
+}
+
+function auto_faq($v, int $min): array
+{
+    if (!is_array($v) || count($v) < $min || count($v) > 8) {
+        throw new InvalidArgumentException('faq needs at least ' . $min . ' items');
+    }
+    $out = [];
+    foreach ($v as $qa) {
+        $q = is_array($qa) ? ($qa[0] ?? $qa['q'] ?? $qa['question'] ?? '') : '';
+        $a = is_array($qa) ? ($qa[1] ?? $qa['a'] ?? $qa['answer'] ?? '') : '';
+        $out[] = [auto_str($q, 8, 200, 'faq question'), auto_str($a, 15, 700, 'faq answer')];
+    }
+    return $out;
+}
+
+/** Validates an AI tool spec. Returns the cleaned spec or throws. */
+function auto_validate_tool(array $s, array $existing): array
+{
+    $slug = strtolower(trim((string) ($s['slug'] ?? '')));
+    if (!preg_match('/^[a-z0-9]+(-[a-z0-9]+){1,6}$/', $slug) || strlen($slug) > 60) {
+        throw new InvalidArgumentException('bad slug');
+    }
+    if (isset($existing[$slug]) || is_file(auto_dir('tools') . "/$slug.json")) {
+        throw new InvalidArgumentException("slug $slug already exists");
+    }
+    $nav = auto_str($s['nav'] ?? '', 3, 40, 'nav');
+    foreach ($existing as $other) {
+        if (strcasecmp(trim((string) $other), $nav) === 0) {
+            throw new InvalidArgumentException("a tool called $nav already exists");
+        }
+    }
+    $cat = (string) ($s['category'] ?? '');
+    if (!in_array($cat, AUTO_CATEGORIES, true)) {
+        throw new InvalidArgumentException('bad category');
+    }
+    if (!is_array($s['fields'] ?? null) || count($s['fields']) < 1 || count($s['fields']) > 8) {
+        throw new InvalidArgumentException('need 1-8 fields');
+    }
+    $fields = [];
+    $vars = [];
+    foreach ($s['fields'] as $f) {
+        $id = strtolower((string) ($f['id'] ?? ''));
+        if (!preg_match('/^[a-z][a-z0-9_]{0,20}$/', $id) || in_array($id, AUTO_FUNCS, true) || isset($vars[$id])) {
+            throw new InvalidArgumentException('bad field id ' . $id);
+        }
+        $clean = ['id' => $id, 'label' => auto_str($f['label'] ?? '', 2, 80, 'field label')];
+        if (!empty($f['hint'])) {
+            $clean['hint'] = auto_str($f['hint'], 3, 200, 'field hint');
+        }
+        if (!empty($f['options'])) {
+            if (!is_array($f['options']) || count($f['options']) < 2 || count($f['options']) > 12) {
+                throw new InvalidArgumentException('bad options');
+            }
+            $clean['options'] = array_map(static fn ($o) => [(float) ($o[0] ?? $o['value'] ?? 0), auto_str($o[1] ?? $o['label'] ?? '', 1, 80, 'option')], $f['options']);
+            $clean['value'] = (float) ($f['value'] ?? $clean['options'][0][0]);
+        } else {
+            if (!is_numeric($f['value'] ?? null)) {
+                throw new InvalidArgumentException('field ' . $id . ' needs a numeric example value');
+            }
+            $clean['value'] = (float) $f['value'];
+        }
+        $vars[$id] = $clean['value'];
+        $fields[] = $clean;
+    }
+    if (!is_array($s['outputs'] ?? null) || count($s['outputs']) < 1 || count($s['outputs']) > 6) {
+        throw new InvalidArgumentException('need 1-6 outputs');
+    }
+    $outputs = [];
+    foreach ($s['outputs'] as $o) {
+        $expr = strtolower(trim((string) ($o['expr'] ?? '')));
+        $v = auto_eval($expr, $vars);
+        if (!is_finite($v)) {
+            throw new InvalidArgumentException('formula gives no real number with the example values: ' . $expr);
+        }
+        $fmt = in_array($o['format'] ?? '', ['money', 'percent', 'integer', 'number'], true) ? $o['format'] : 'number';
+        $outputs[] = ['label' => auto_str($o['label'] ?? '', 2, 80, 'output label'), 'expr' => $expr, 'format' => $fmt, 'highlight' => !empty($o['highlight'])];
+    }
+    return [
+        'slug' => $slug, 'category' => $cat, 'nav' => $nav,
+        'title' => auto_str($s['title'] ?? '', 20, 80, 'title'),
+        'h1' => auto_str($s['h1'] ?? '', 5, 80, 'h1'),
+        'description' => auto_str($s['description'] ?? '', 80, 200, 'description'),
+        'keywords' => auto_str($s['keywords'] ?? '', 10, 250, 'keywords'),
+        'intro' => auto_str($s['intro'] ?? '', 60, 400, 'intro'),
+        'fields' => $fields, 'outputs' => $outputs,
+        'note' => isset($s['note']) && $s['note'] !== '' ? auto_str($s['note'], 10, 300, 'note') : '',
+        'steps' => auto_list($s['steps'] ?? null, 3, 6, 300, 'steps'),
+        'uses' => auto_list($s['uses'] ?? null, 3, 6, 300, 'uses'),
+        'tips' => auto_list($s['tips'] ?? null, 2, 5, 400, 'tips'),
+        'faq' => auto_faq($s['faq'] ?? null, 3),
+        'created' => date('Y-m-d'),
+    ];
+}
+
+function auto_validate_guide(array $g, array $existing, array $tool): array
+{
+    $slug = strtolower(trim((string) ($g['slug'] ?? '')));
+    if (!preg_match('/^[a-z0-9]+(-[a-z0-9]+){1,9}-guide$/', $slug) || isset($existing[$slug]) || is_file(auto_dir('guides') . "/$slug.json")) {
+        throw new InvalidArgumentException('bad or duplicate guide slug (must end in -guide)');
+    }
+    $body = [];
+    $words = 0;
+    foreach ((array) ($g['body'] ?? []) as $b) {
+        if (is_string($b)) {
+            $p = auto_str($b, 20, 1500, 'paragraph');
+            $words += str_word_count($p);
+            $body[] = $p;
+        } elseif (isset($b['h2'])) {
+            $body[] = ['h2' => auto_str($b['h2'], 3, 120, 'heading')];
+        } elseif (isset($b['ul']) && is_array($b['ul'])) {
+            $items = auto_list($b['ul'], 2, 12, 400, 'list');
+            $words += str_word_count(implode(' ', $items));
+            $body[] = ['ul' => $items];
+        }
+    }
+    $min = (int) env('AUTOBUILD_MIN_WORDS', 900);
+    if ($words < $min) {
+        throw new InvalidArgumentException("guide too short ($words words, need $min)");
+    }
+    if (count(array_filter($body, static fn ($b) => is_array($b) && isset($b['h2']))) < 4) {
+        throw new InvalidArgumentException('guide needs at least 4 sections');
+    }
+    $body[] = ['link' => ['href' => '/' . $tool['slug'], 'text' => 'Open the ' . $tool['nav']]];
+    $body[] = ['link' => ['href' => '/blog', 'text' => 'More guides on the blog']];
+    return [
+        'slug' => $slug, 'nav' => auto_str($g['nav'] ?? $tool['nav'] . ' guide', 3, 60, 'nav'),
+        'published' => date('Y-m-d'),
+        'title' => auto_str($g['title'] ?? '', 20, 90, 'title'),
+        'h1' => auto_str($g['h1'] ?? '', 10, 120, 'h1'),
+        'description' => auto_str($g['description'] ?? '', 80, 200, 'description'),
+        'keywords' => auto_str($g['keywords'] ?? '', 10, 250, 'keywords'),
+        'intro' => auto_str($g['intro'] ?? '', 60, 500, 'intro'),
+        'body' => $body, 'faq' => auto_faq($g['faq'] ?? null, 3), 'words' => $words,
+    ];
+}
+
+const AUTO_VOICE = 'You write for shehanly.com, a free online tools website built and run by one person, Shehan Dinushan, an independent developer in Dubai, UAE, who also manages social media for restaurants and builds mobile apps. Write in plain, friendly, first-person English as Shehan. Content must be original, accurate and genuinely useful to people, never filler, never keyword stuffing, never about SEO or ranking, and never invent statistics, laws, prices or quotes. Follow Google AdSense program policies: nothing about hacking, spying, malware, gambling, adult content, weapons, drugs, video downloaders or fake documents, no financial guarantees. If a rule or rate depends on the country, say so and do not state uncertain numbers as fact.';
+
+function auto_build_tool(array $existing): array
+{
+    $names = implode(', ', array_values($existing));
+    $sys = AUTO_VOICE . ' Reply with one JSON object only.';
+    $user = 'Invent ONE new, genuinely useful calculator-style web tool for small business owners, marketers, social media managers, freelancers, students or UAE residents. '
+        . 'It must not duplicate or closely overlap any existing page on the site: ' . $names . '. '
+        . 'The tool works only with numeric inputs and arithmetic formulas. JSON shape: '
+        . '{"slug":"lowercase-hyphen-words","category":one of ' . json_encode(AUTO_CATEGORIES) . ',"nav":"short menu name (max 40 chars)",'
+        . '"title":"page title 30-70 chars","h1":"heading","description":"meta description 100-160 chars","keywords":"comma separated",'
+        . '"intro":"2-3 sentences explaining what it does","fields":[{"id":"short_snake_id","label":"Label","value":realistic example number,"hint":"optional help"} or {"id":"x","label":"Label","value":1,"options":[[1,"Option A"],[2,"Option B"]]}],'
+        . '"outputs":[{"label":"Result name","expr":"formula using field ids, numbers, + - * / ^ % ( ) and only min max round abs sqrt pow log exp floor ceil","format":"money|percent|integer|number","highlight":true for the main result}],'
+        . '"note":"one line caveat","steps":[3-5 short how-to steps],"uses":[3-4 real situations],"tips":[2-3 expert tips],'
+        . '"faq":[[question, answer] x 3-5]}. Formulas must be correct and must give a real number with the example values (no division by zero).';
+    return auto_validate_tool(auto_ai($sys, $user), $existing);
+}
+
+function auto_build_guide(array $existing, array $tool): array
+{
+    $sys = AUTO_VOICE . ' Reply with one JSON object only.';
+    $user = 'Write a long, practical guide (at least 1,100 words of body text) about the real problem that this new tool solves: '
+        . json_encode(['name' => $tool['nav'], 'url' => '/' . $tool['slug'], 'what it does' => $tool['intro'], 'inputs' => array_column($tool['fields'], 'label'), 'outputs' => array_column($tool['outputs'], 'label')])
+        . '. Write as Shehan, from experience, with a worked example using realistic numbers and the formula explained step by step, common mistakes, and when the result can mislead. '
+        . 'JSON shape: {"slug":"descriptive-words-ending-in-guide","nav":"short name","title":"30-80 chars","h1":"heading","description":"100-160 chars",'
+        . '"keywords":"comma separated","intro":"2-3 sentence summary","body":["paragraph text", {"h2":"Section heading"}, {"ul":["item","item"]}, ...] with 5-8 h2 sections and several paragraphs in each,'
+        . '"faq":[[question, answer] x 4]}. Do not include links or HTML; links to the tool are added automatically.';
+    return auto_validate_guide(auto_ai($sys, $user), $existing, $tool);
+}
+
+/** One full run. Returns a summary string. */
+function autobuild_run(): string
+{
+    $on = env('AUTOBUILD_ENABLED', false);
+    if (!($on === true || $on === 'true' || $on === '1' || $on === 1)) {
+        return 'Auto-build is switched off (set AUTOBUILD_ENABLED to true in config/secrets.php).';
+    }
+    $lock = fopen(auto_dir('') . '/run.lock', 'c');
+    if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
+        return 'Another run is in progress.';
+    }
+    $toolsWanted = max(0, min(3, (int) env('AUTOBUILD_TOOLS_PER_RUN', 1)));
+    $guidesWanted = max(0, min(2, (int) env('AUTOBUILD_GUIDES_PER_RUN', 1)));
+    $made = [];
+    $guidesMade = 0;
+    for ($n = 0; $n < $toolsWanted; $n++) {
+        $tool = null;
+        for ($try = 1; $try <= 3 && !$tool; $try++) {
+            try {
+                $tool = auto_build_tool(auto_existing());
+            } catch (Throwable $e) {
+                auto_log("tool attempt $try rejected: " . $e->getMessage());
+                if ($e instanceof RuntimeException && strpos($e->getMessage(), 'AI_API_KEY') !== false) {
+                    return $e->getMessage();
+                }
+            }
+        }
+        if (!$tool) {
+            continue;
+        }
+        file_put_contents(auto_dir('tools') . '/' . $tool['slug'] . '.json', json_encode($tool, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+        auto_log('published tool /' . $tool['slug']);
+        $made[] = '/' . $tool['slug'];
+        if ($guidesMade < $guidesWanted) {
+            for ($try = 1; $try <= 3; $try++) {
+                try {
+                    $guide = auto_build_guide(auto_existing(), $tool);
+                    file_put_contents(auto_dir('guides') . '/' . $guide['slug'] . '.json', json_encode($guide, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+                    auto_log('published guide /' . $guide['slug'] . ' (' . $guide['words'] . ' words)');
+                    $made[] = '/' . $guide['slug'];
+                    $guidesMade++;
+                    break;
+                } catch (Throwable $e) {
+                    auto_log("guide attempt $try rejected: " . $e->getMessage());
+                }
+            }
+        }
+    }
+    flock($lock, LOCK_UN);
+    $summary = $made ? 'Published: ' . implode(', ', array_map(static fn ($p) => rtrim((string) env('SITE_URL', 'https://shehanly.com'), '/') . $p, $made)) : 'Nothing passed the checks this run (see storage/autobuild/log.txt).';
+    $to = (string) env('ADMIN_EMAIL', '');
+    if ($made && $to !== '') {
+        @mail($to, 'Shehanly built new pages', $summary . "\n\nTo remove one, delete its file in public_html/storage/autobuild/.", 'From: ' . ((string) env('SHOP_MAIL_FROM', '') ?: 'Shehanly <no-reply@shehanly.com>'));
+    }
+    return $summary;
+}

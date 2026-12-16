@@ -578,6 +578,7 @@ $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-archive.php');
 $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-mac.php');
 $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-pro.php');
 $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-growth.php');
+$wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-auto.php'); // made by autobuild/
 
 /* Keep the Company pages at the end of the array. */
 foreach (['about', 'contact', 'privacy-policy', 'terms', 'disclaimer'] as $wusKey) {

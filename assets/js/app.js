@@ -259,7 +259,10 @@ async function mountTool(slug) {
   if (typeof disposer === 'function') { try { disposer(); } catch (e) {} disposer = null; }
   root.textContent = '';
   root.dataset.slug = slug;
-  const loader = TOOLS[slug];
+  // Tools made by the site's auto-builder (autobuild/) carry a JSON spec instead of a module.
+  const loader = TOOLS[slug] || (route.auto
+    ? () => import('./tools/shared/auto-tool.js' + V).then((m) => ({ mount: (r) => m.mountAuto(r, route.auto) }))
+    : null);
   if (!loader) {
     root.appendChild(h('p', { class: 'text-sm text-slate-600 dark:text-slate-400', text: 'Pick a tool from the menu to get started.' }));
     return;

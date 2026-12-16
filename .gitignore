@@ -2,3 +2,4 @@ config/secrets.php
 node_modules/
 storage/*.jsonl*
 storage/shop/
+storage/autobuild/

@@ -1,0 +1,6 @@
+<FilesMatch "\.php$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^cron\.php$">
+    Require all granted
+</FilesMatch>
