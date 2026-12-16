@@ -1,6 +1,6 @@
 <FilesMatch "\.php$">
     Require all denied
 </FilesMatch>
-<FilesMatch "^cron\.php$">
+<FilesMatch "^(cron|promo)\.php$">
     Require all granted
 </FilesMatch>

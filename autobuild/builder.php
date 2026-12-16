@@ -26,6 +26,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/config/bootstrap.php';
 require_once dirname(__DIR__) . '/config/layout.php';
 require_once __DIR__ . '/expr.php';
+require_once __DIR__ . '/promote.php';
 
 const AUTO_CATEGORIES = ['Calculators', 'UAE Tools', 'Business & Daily Tools', 'Marketing Tools', 'Social Media Tools', 'Developer Utilities', 'Text Tools'];
 const AUTO_BANNED = '/\b(hack|hacking|crack|keygen|spy|spying|track (someone|a phone|location)|stalk|malware|virus|phishing kit|gambl|casino|betting|porn|adult|escort|drug|weapon|gun|explosive|torrent|download (youtube|instagram|tiktok) videos?|fake (id|document|receipt|invoice)|bypass|jailbreak|crypto signal|guaranteed (profit|return))/i';
@@ -411,6 +412,7 @@ function autobuild_run(string $only = ''): string
     $appsWanted = $only === 'tools' ? 0 : max(0, min(2, (int) env('AUTOBUILD_APPS_PER_RUN', 1)));
     $guidesWanted = max(0, min(2, (int) env('AUTOBUILD_GUIDES_PER_RUN', 1)));
     $made = [];
+    $promos = []; // [itemForPromo, guideSlug]
     $guidesMade = 0;
     for ($n = 0; $n < $toolsWanted; $n++) {
         $tool = null;
@@ -430,6 +432,8 @@ function autobuild_run(string $only = ''): string
         file_put_contents(auto_dir('tools') . '/' . $tool['slug'] . '.json', json_encode($tool, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
         auto_log('published tool /' . $tool['slug']);
         $made[] = '/' . $tool['slug'];
+        $promoIndex = count($promos);
+        $promos[] = [$tool + ['kind' => 'tool'], ''];
         if ($guidesMade < $guidesWanted) {
             for ($try = 1; $try <= 3; $try++) {
                 try {
@@ -437,6 +441,12 @@ function autobuild_run(string $only = ''): string
                     file_put_contents(auto_dir('guides') . '/' . $guide['slug'] . '.json', json_encode($guide, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
                     auto_log('published guide /' . $guide['slug'] . ' (' . $guide['words'] . ' words)');
                     $made[] = '/' . $guide['slug'];
+                    $promos[$promoIndex][1] = $guide['slug'];
+                    try {
+                        promo_image($guide['slug'], $guide['h1'], 'New guide', 'Practical, step by step.');
+                    } catch (Throwable $e) {
+                        auto_log('guide image failed: ' . $e->getMessage());
+                    }
                     $guidesMade++;
                     break;
                 } catch (Throwable $e) {
@@ -454,6 +464,7 @@ function autobuild_run(string $only = ''): string
                 file_put_contents(auto_dir('tools') . '/' . $app['slug'] . '.json', json_encode($app, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
                 auto_log('published code-written tool /' . $app['slug']);
                 $made[] = '/' . $app['slug'];
+                $promos[] = [$app + ['kind' => 'tool'], ''];
                 break;
             } catch (Throwable $e) {
                 auto_log("app attempt $try rejected: " . $e->getMessage());
@@ -461,6 +472,13 @@ function autobuild_run(string $only = ''): string
         }
     }
     flock($lock, LOCK_UN);
+    foreach ($promos as [$item, $guideSlug]) {
+        try {
+            promo_item($item, $guideSlug);
+        } catch (Throwable $e) {
+            auto_log('promotion failed for /' . $item['slug'] . ': ' . $e->getMessage());
+        }
+    }
     if ($made) {
         auto_indexnow($made);
     }

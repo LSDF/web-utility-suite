@@ -275,6 +275,7 @@ function wus_faq(array $faq): void
 <meta name="twitter:image" content="<?= e($ogImage) ?>">
 
 <link rel="alternate" type="application/xml" href="/sitemap.xml">
+<link rel="alternate" type="application/rss+xml" title="Shehanly - new tools and guides" href="/feed.xml">
 <?php foreach ($schemas as $schema): ?>
 <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
 <?php endforeach; ?>
@@ -323,6 +324,32 @@ function wus_faq(array $faq): void
   <h2 class="section-kicker">Recently used</h2>
   <div class="mt-2 flex flex-wrap gap-2" data-recent-list></div>
 </section>
+
+<?php
+  // Newest pages the site built by itself (autobuild/), newest first.
+  $newItems = [];
+  foreach (array_merge(glob(__DIR__ . '/storage/autobuild/tools/*.json') ?: [], glob(__DIR__ . '/storage/autobuild/guides/*.json') ?: []) as $nf) {
+      $ns = json_decode((string) file_get_contents($nf), true);
+      if (is_array($ns) && !empty($ns['slug']) && empty($ns['disabled'])) {
+          $newItems[] = ['slug' => $ns['slug'], 'h1' => $ns['h1'], 'description' => $ns['description'], 'guide' => isset($ns['body']), 't' => filemtime($nf)];
+      }
+  }
+  usort($newItems, static fn ($a, $b) => $b['t'] <=> $a['t']);
+  $newItems = array_slice($newItems, 0, 6);
+?>
+<?php if ($newItems): ?>
+<section class="section" aria-labelledby="new-title">
+  <div class="section-head">
+    <h2 id="new-title" class="section-title">New on Shehanly</h2>
+    <a href="/feed.xml" class="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400">Follow new tools (RSS)</a>
+  </div>
+  <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <?php foreach ($newItems as $ni): ?>
+    <a href="/<?= e($ni['slug']) ?>" class="post-card"><p class="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400"><?= $ni['guide'] ? 'New guide' : 'New tool' ?></p><h3><?= e($ni['h1']) ?></h3><p><?= e($ni['description']) ?></p></a>
+    <?php endforeach; ?>
+  </div>
+</section>
+<?php endif; ?>
 
 <section class="section" aria-labelledby="popular-title">
   <div class="section-head">

@@ -26,6 +26,7 @@ DirectoryIndex index.php
 
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
     RewriteRule ^llms\.txt$ llms.php [L]
+    RewriteRule ^feed\.xml$ feed.php [L]
 
     RewriteRule ^(blog|education-guides|[a-z0-9-]+-guide)/?$ article.php [L]
 

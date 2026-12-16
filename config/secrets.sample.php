@@ -79,4 +79,12 @@ return [
     'AUTOBUILD_APPS_PER_RUN'   => 1,      // tools whose code the AI writes (run in a locked sandbox)
     'AUTOBUILD_MIN_WORDS'      => 900,
     'AUTOBUILD_MODEL'          => '',     // optional: a stronger model than AI_MODEL for writing
+
+    // ------------------------------------------------------------- Promotion
+    // New pages are auto-posted to a Facebook Page and Instagram (Business/Creator).
+    'PROMOTE_AUTOPOST'   => true,
+    'META_PAGE_ID'       => '',
+    'META_PAGE_TOKEN'    => '',   // long-lived Page access token
+    'IG_USER_ID'         => '',   // Instagram account id linked to the Page
+    'META_GRAPH_VERSION' => 'v23.0',
 ];
