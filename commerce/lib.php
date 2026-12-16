@@ -217,11 +217,76 @@ function send_mail(string $to, string $subject, string $text): bool
     if ($from === '') {
         $from = 'Shehanly <no-reply@' . (parse_url(shop_site_url(), PHP_URL_HOST) ?: 'shehanly.com') . '>';
     }
-    $headers = "From: {$from}\r\nReply-To: " . shop_contact_email() . "\r\nContent-Type: text/plain; charset=utf-8\r\nX-Mailer: Shehanly";
-    $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $text . "\n\n-- \nShehanly\n" . shop_site_url(), $headers);
+    $body = $text . "\n\n-- \nShehanly\n" . shop_site_url();
+    $encSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+    if ((string) env('SMTP_HOST', '') !== '' && (string) env('SMTP_PASS', '') !== '') {
+        $ok = smtp_send($to, $from, $encSubject, $body);
+    } else {
+        $headers = "From: {$from}\r\nReply-To: " . shop_contact_email() . "\r\nContent-Type: text/plain; charset=utf-8\r\nX-Mailer: Shehanly";
+        $ok = @mail($to, $encSubject, $body, $headers);
+    }
     if (!$ok) {
         error_log('[shop] mail to ' . $to . ' failed: ' . $subject);
     }
+    return $ok;
+}
+
+/**
+ * Minimal SMTP client (implicit TLS on 465, or STARTTLS on 587) so mail is
+ * sent from a real mailbox, e.g. no-reply@shehanly.com on smtp.hostinger.com.
+ * Settings: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS.
+ */
+function smtp_send(string $to, string $from, string $subject, string $body): bool
+{
+    $host = (string) env('SMTP_HOST');
+    $port = (int) env('SMTP_PORT', 465);
+    $user = (string) env('SMTP_USER', '');
+    $pass = (string) env('SMTP_PASS', '');
+    preg_match('/<([^>]+)>/', $from, $m);
+    $fromAddr = $m[1] ?? $from;
+    $fp = @stream_socket_client(($port === 465 ? 'ssl://' : 'tcp://') . $host . ':' . $port, $errno, $errstr, 15);
+    if (!$fp) {
+        error_log('[smtp] connect failed: ' . $errstr);
+        return false;
+    }
+    stream_set_timeout($fp, 15);
+    $read = static function () use ($fp): string {
+        $out = '';
+        while (($line = fgets($fp, 1024)) !== false) {
+            $out .= $line;
+            if (strlen($line) < 4 || $line[3] === ' ') {
+                break;
+            }
+        }
+        return $out;
+    };
+    $cmd = static function (string $c, array $okCodes) use ($fp, $read): bool {
+        if ($c !== '') {
+            fwrite($fp, $c . "\r\n");
+        }
+        $r = $read();
+        if (!in_array((int) substr($r, 0, 3), $okCodes, true)) {
+            error_log('[smtp] ' . (stripos($c, 'AUTH') === 0 || $c === '' ? 'step' : $c) . ' -> ' . trim($r));
+            return false;
+        }
+        return true;
+    };
+    $ehlo = 'EHLO ' . (parse_url(shop_site_url(), PHP_URL_HOST) ?: 'localhost');
+    $ok = $cmd('', [220]) && $cmd($ehlo, [250]);
+    if ($ok && $port !== 465) {
+        $ok = $cmd('STARTTLS', [220]) && stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT) && $cmd($ehlo, [250]);
+    }
+    $ok = $ok && $cmd('AUTH LOGIN', [334]) && $cmd(base64_encode($user), [334]) && $cmd(base64_encode($pass), [235])
+        && $cmd('MAIL FROM:<' . $fromAddr . '>', [250]) && $cmd('RCPT TO:<' . $to . '>', [250, 251]) && $cmd('DATA', [354]);
+    if ($ok) {
+        $headers = 'From: ' . $from . "\r\nTo: <{$to}>\r\nSubject: {$subject}\r\nReply-To: " . shop_contact_email()
+            . "\r\nDate: " . date('r') . "\r\nMessage-ID: <" . bin2hex(random_bytes(12)) . '@' . (parse_url(shop_site_url(), PHP_URL_HOST) ?: 'shehanly.com') . ">"
+            . "\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit";
+        $data = preg_replace('/^\./m', '..', str_replace(["\r\n", "\r"], "\n", $body));
+        $ok = $cmd($headers . "\r\n\r\n" . str_replace("\n", "\r\n", $data) . "\r\n.", [250]);
+    }
+    @fwrite($fp, "QUIT\r\n");
+    fclose($fp);
     return $ok;
 }
 

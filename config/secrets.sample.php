@@ -65,5 +65,9 @@ return [
     'SHOP_PAYOUT_HOLD_DAYS' => 14,            // refund window before a seller is paid
     'SHOP_PAYOUT_MIN'       => 10,            // smallest payout sent
     'SHOP_MAIL_FROM'        => '',            // e.g. 'Shehanly <no-reply@shehanly.com>'
+    'SMTP_HOST'             => '',            // e.g. 'smtp.hostinger.com' (send from a real mailbox)
+    'SMTP_PORT'             => 465,
+    'SMTP_USER'             => '',            // e.g. 'no-reply@shehanly.com'
+    'SMTP_PASS'             => '',
     'CRON_KEY'              => '',            // only for a URL cron job
 ];
