@@ -277,13 +277,41 @@ function wus_all_routes(): array
         return $all;
     }
     $all = require WUS_ROOT . '/config/routes.php';
-    foreach (glob(WUS_ROOT . '/config/pages*.php') ?: [] as $pageFile) {
+    $pageFiles = glob(WUS_ROOT . '/config/pages*.php') ?: [];
+    // pages.php is the oldest file; load it first so later dated files can override it.
+    usort($pageFiles, static fn ($a, $b) => [basename($a) !== 'pages.php', $a] <=> [basename($b) !== 'pages.php', $b]);
+    foreach ($pageFiles as $pageFile) {
         $loaded = require $pageFile;
         if (is_array($loaded)) {
             $all = array_replace($all, $loaded);
         }
     }
+    // Merged posts: drop the old entries so they leave the blog index and sitemap.
+    foreach (array_keys(wus_redirects()) as $gone) {
+        unset($all[$gone]);
+    }
     return $all;
+}
+
+/** Old slug => new slug, for posts merged into other guides (301). */
+function wus_redirects(): array
+{
+    static $map = null;
+    if ($map === null) {
+        $file = WUS_ROOT . '/config/redirects.php';
+        $map = is_file($file) ? (array) require $file : [];
+    }
+    return $map;
+}
+
+/** Send a 301 for a merged post and stop. Call before any output. */
+function wus_redirect_if_merged(string $slug): void
+{
+    $map = wus_redirects();
+    if ($slug !== '' && isset($map[$slug])) {
+        header('Location: /' . $map[$slug], true, 301);
+        exit;
+    }
 }
 
 /** Sidebar / footer groups. Dated blog posts are left out to keep nav short. */

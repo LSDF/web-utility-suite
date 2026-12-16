@@ -7,6 +7,7 @@ $routes = wus_all_routes();
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
 $slug = strtolower(preg_replace('/[^a-z0-9\-]/i', '', trim((string) $path, '/')));
+wus_redirect_if_merged($slug);
 
 if (!isset($routes[$slug]) || (($routes[$slug]['type'] ?? '') !== 'page')) {
     // Unknown guide: real 404 (rendered by index.php) instead of a soft redirect.

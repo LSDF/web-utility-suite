@@ -5,6 +5,33 @@
  * entry wins. (About and Contact live in routes.php, which index.php reads.)
  */
 
+
+/** Insert extra sections into an existing guide, drop self-links and repeated links. */
+$wusExtend = static function (array $route, array $extra, array $patch = []): array {
+    $body = $route['body'] ?? [];
+    $at = count($body);
+    foreach ($body as $i => $b) {
+        if (is_array($b) && in_array($b['h2'] ?? '', ['Pair it with the rest of the stack', 'Why I wrote this guide'], true)) { $at = $i; break; }
+    }
+    array_splice($body, $at, 0, $extra);
+    $seen = [];
+    $clean = [];
+    foreach ($body as $b) {
+        if (is_array($b) && isset($b['link'])) {
+            $href = (string) ($b['link']['href'] ?? '');
+            if ($href === '/' . $route['slug'] || isset($seen[$href])) { continue; }
+            $seen[$href] = true;
+        }
+        $clean[] = $b;
+    }
+    $route['body'] = $clean;
+    $route['updated'] = '2026-12-16';
+    return array_replace($route, $patch);
+};
+$restored = require __DIR__ . '/pages-restored.php';
+$early    = require __DIR__ . '/pages.php';
+$latest   = require __DIR__ . '/pages-latest.php';
+
 $previousBlog = (require __DIR__ . '/pages-zzz-dec12.php')['blog'];
 
 $newPosts = [
@@ -24,6 +51,15 @@ foreach ($previousBlog['body'] as $i => $block) {
         }
     }
 }
+$seenLinks = [];
+$blogBody = array_values(array_filter($blogBody, static function ($b) use (&$seenLinks) {
+    if (is_array($b) && isset($b['link'])) {
+        $h = (string) $b['link']['href'];
+        if (isset($seenLinks[$h])) { return false; }
+        $seenLinks[$h] = true;
+    }
+    return true;
+}));
 $blogBody = array_values(array_filter($blogBody, static fn ($b) => $b !== 'New guides appear here first. Each one solves one real problem and links to the free tool that does the work.'));
 
 $blog = $previousBlog;
@@ -34,6 +70,92 @@ $blog['body'] = $blogBody;
 return [
 
     'blog' => $blog,
+
+    'private-online-tools-guide' => $wusExtend(array_replace($restored['private-online-tools-guide'], ['body' => []]), [
+            'Last updated: 16 December 2026. I rewrote this guide from scratch and folded seven of my older, shorter posts into it, so everything about using online tools safely now lives on one page.',
+            'I use free online tools every day. Client work means I am constantly converting menus, compressing photos, formatting API responses and decoding tokens. Over the years I have also seen how easy it is to hand a stranger something you never meant to share. None of the habits below are hard. Together they remove almost all of the risk.',
+            ['h2' => 'The one rule'],
+            'If a job can be done inside your browser, it should stay inside your browser. Formatting JSON, generating a password, making a QR code, hashing a file, decoding Base64, resizing a photo or converting HEIC to JPG do not need a server. A site that uploads your input for one of these jobs is collecting something it does not need.',
+            'Some jobs really do need the internet. A disposable inbox has to receive mail. A DNS lookup has to ask the public DNS system. An AI tool has to send your text to a model. Those are fine as long as the site is honest about it and does not keep what you send.',
+            ['h2' => 'Which Shehanly tools stay on your device'],
+            'Almost all of them. The image tools, PDF and Word tools, archive converters, calculators, text tools, developer tools, QR and barcode generators, password and hash generators all run inside the page. Your file or text is never sent anywhere.',
+            'A few tools work through this site because they cannot work any other way:',
+            ['ul' => ['10 Minute Email: the inbox lives with a mail provider, so your browser asks this site for new messages.', 'IP and DNS Lookup: the lookup is made from the server because a browser cannot query DNS directly.', 'AI tools (Text Summarizer, Code Explainer, Restaurant Caption Generator): your text is sent to an AI model to get the answer.']],
+            'For those, what you send is used to answer you and is not stored. Each tool page says this clearly, and the privacy policy has the details.',
+            ['h2' => 'How to check any tool yourself in 30 seconds'],
+            'You do not have to trust me or any other site. You can watch what a page does.',
+            ['ul' => ['On a computer, open the tool and press F12 (or right-click and choose Inspect).', 'Click the Network tab and clear it.', 'Use the tool with something harmless, like the word test or a random photo.', 'Look at the list. If nothing new appears, or only small requests for ads and fonts, the work happened on your device. If you see a request carrying your file or text to a server, it was uploaded.']],
+            'A tool that runs locally will usually keep working if you turn off Wi-Fi after the page has loaded. That is another quick test.',
+            ['h2' => 'What never to paste into any online tool'],
+            ['ul' => ['Passwords and one-time codes. A password generator should create passwords, never receive yours.', 'Live API keys, access tokens and private keys. Rotate any key you have already pasted somewhere you do not trust.', 'Full card numbers, bank details, Emirates ID or passport numbers, unless the tool truly runs on your device.', 'Customer lists and exports with names, phones and emails. Remove the columns you do not need first.', 'Your company source code into AI tools, unless you are allowed to. Paste the smallest piece that shows the problem.']],
+            ['h2' => 'Clean up a file before you convert or share it'],
+            'Documents carry more than you see. Before converting or sending a PDF or Word file to anyone:',
+            ['ul' => ['Remove what should not be there. Drawing a black box over text in Word or a PDF viewer does not delete it; the text is often still underneath and can be copied. Delete the text itself, or use a proper redaction feature.', 'In Word, accept or reject tracked changes and delete comments. Use File, Info, Check for Issues, Inspect Document to find hidden content.', 'Check the file name. Client_Salary_List_Final.pdf tells people more than you think.', 'Photos can include your GPS location. Strip it before you post a picture of your home or office.']],
+            ['h2' => 'Clipboard history: the leak nobody thinks about'],
+            'Windows (with Windows key + V) and many phone keyboards keep a history of everything you copy. If you copied a password or a token to use in a tool, it may still be sitting there hours later, and on some setups it syncs to your other devices.',
+            ['ul' => ['On Windows, press Windows key + V and clear items you do not want kept, or turn clipboard history off in Settings, System, Clipboard.', 'Copy something harmless afterwards so the secret is not the last thing on the clipboard.', 'Be careful with clipboard managers and keyboard apps that sync to the cloud.']],
+            ['h2' => 'Using a shared or public computer'],
+            'Internet cafes, office PCs and a friend\'s laptop all keep traces. If you have to use one:',
+            ['ul' => ['Use a private or incognito window and close it completely when you finish.', 'Check the Downloads folder and delete what you downloaded, then empty the Recycle Bin.', 'Never tick Remember me or let the browser save a password.', 'Sign out of every account, including Google and WhatsApp Web.']],
+            ['h2' => 'Working with client files'],
+            'When a client sends me files, these are my habits:',
+            ['ul' => ['Keep client files in one folder per client so nothing ends up in the wrong place.', 'Use tools that run locally for anything with names, prices or contracts in it.', 'Send results back through the same channel the client used, not a random file-sharing link.', 'Delete working copies when the job is done.']],
+            ['h2' => 'A quick checklist before you use any tool site'],
+            ['ul' => ['Is the address correct and does it start with https?', 'Does the job really need a server? If not, does the tool run in the browser?', 'Is it asking for an account or an email for something that should be instant?', 'Have I removed anything sensitive from what I am about to paste?', 'Will I clear the clipboard and downloads afterwards?']],
+            'That is all it takes. The tools on Shehanly are built so that the safe choice is also the easy one, but these habits protect you on every site, not just this one.',
+            ['link' => ['href' => '/password-generator', 'text' => 'Generate a strong password on your device']],
+            ['link' => ['href' => '/image-compressor', 'text' => 'Compress an image without uploading it']],
+            ['link' => ['href' => '/pdf-to-word', 'text' => 'Convert a PDF to Word in your browser']],
+            ['link' => ['href' => '/phishing-url-check-guide', 'text' => 'How to check a suspicious link without opening it']],
+            ['link' => ['href' => '/blog', 'text' => 'More guides on the blog']],
+        ], [
+        'nav' => 'Use Online Tools Safely',
+        'title' => 'How to Use Free Online Tools Safely: The Complete Guide (2026)',
+        'h1' => 'How to use free online tools without giving away your data',
+        'description' => 'My complete guide to using converters, generators and developer tools safely: which tools should run in your browser, how to check in 30 seconds, what never to paste, cleaning files, clipboard history and shared computers.',
+        'keywords' => 'use online tools safely, private online tools, does this site upload my file, safe pdf converter, clipboard history password, shared computer privacy',
+        'intro' => 'Free online tools save me hours every week. They can also quietly collect the files and text you give them. This is everything I have learned about getting the useful part without the risk, in one place.',
+        'faq' => [
+            ['How can I tell if an online tool uploads my file?', 'Open your browser developer tools, go to the Network tab and use the tool. If no request carries your file or text to a server, it ran on your device.'],
+            ['Is it safe to use free online converters?', 'It depends on the site. Prefer tools that run in your browser, do not ask for an account and explain what happens to your files.'],
+            ['Does blacking out text in a PDF hide it?', 'Not always. A black box drawn on top often leaves the text underneath. Delete the text or use a real redaction feature before you share.'],
+            ['Which Shehanly tools use a server?', 'Only the 10 Minute Email, IP and DNS Lookup and the AI tools. Everything else runs on your device.'],
+        ],
+    ]),
+
+    'qr-code-guide' => $wusExtend($restored['qr-code-guide'], [
+            ['h2' => 'Making a Wi-Fi QR code for guests'],
+            'This is one of the most useful QR codes for a home, office, cafe or restaurant. Guests scan it and join the network without typing the password.',
+            ['ul' => ['Open the QR code generator and choose the Wi-Fi option.', 'Type the network name (SSID) exactly as it appears, including capital letters.', 'Choose the security type, usually WPA or WPA2, and type the password.', 'Download it as PNG for a phone screen or SVG for printing, and stick it somewhere guests can see it.']],
+            'Two things to remember. The password is inside the code, so anyone who scans it can read it. Only put it where you would also be happy to write the password on a card. And if you change your Wi-Fi password, the old QR code stops working, so make a new one. On Shehanly the code is drawn in your browser, so your Wi-Fi password is never sent to anyone.',
+        ]),
+
+    'hash-generator-guide' => $wusExtend($early['hash-generator-guide'], [
+            ['h2' => 'How to check a download is the real file'],
+            'Many software sites publish a SHA-256 checksum next to their downloads. It lets you confirm the file you got is exactly the file they published, and not a damaged or tampered copy.',
+            ['ul' => ['Download the file and copy the SHA-256 value from the official download page.', 'Open the hash generator, choose SHA-256 and drop the downloaded file in.', 'Compare the two values. They must match exactly, every character.', 'If they do not match, delete the file and download it again from the official site.']],
+            'Get the checksum from the official site itself, not from a forum post or the same mirror the file came from. The file is hashed in your browser, so even large installers are never uploaded.',
+        ]),
+
+    'base64-guide' => $wusExtend($restored['base64-guide'], [
+            ['h2' => 'Base64 is not encryption'],
+            'This is the most common misunderstanding I see. Base64 only changes how data is written so it can travel through systems that expect text. Anyone can turn it back into the original in one click, with no key and no password.',
+            ['ul' => ['If a config file or an app stores a password as Base64, that password is effectively stored in plain text.', 'A Base64 string in a URL or email can be decoded by anyone who sees it.', 'To actually protect data you need real encryption with a key, or for passwords, a proper password hash.']],
+            'So when you decode a mysterious Base64 blob, treat what comes out as sensitive until you know what it is. On Shehanly the decoding happens in your browser, so the blob is never sent anywhere.',
+        ]),
+
+    'jwt-decoder-guide' => $wusExtend($restored['jwt-decoder-guide'], [
+            ['h2' => 'After you decode a token'],
+            'A JWT is often a live login. Anyone who has it can act as you until it expires. Decoding it is safe on a tool that runs in your browser, but a few habits matter:',
+            ['ul' => ['Check the exp claim to see when it expires. Long-lived tokens deserve extra care.', 'Never paste a production token into a tool that sends it to a server, and never post one in a chat or support ticket.', 'Clear your clipboard after copying a token (Windows key + V on Windows).', 'If you think a token has leaked, log out or revoke the session so it stops working.']],
+        ]),
+
+    'code-explainer-guide' => $wusExtend($latest['code-explainer-guide'], [
+            ['h2' => 'Explaining work code without leaking it'],
+            'AI tools are great for understanding unfamiliar code, but the code does leave your device to reach the model. Before pasting code from your job or a client:',
+            ['ul' => ['Check whether you are allowed to share it with an outside service.', 'Remove API keys, passwords, connection strings and internal URLs.', 'Rename anything that reveals the client or product if it does not matter for the question.', 'Paste the smallest piece that shows the problem, not the whole file.']],
+        ]),
+
 
     /* ------------------------------------------------------------------ */
     'uae-gratuity-guide' => [
