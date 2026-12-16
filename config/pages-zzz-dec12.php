@@ -13,7 +13,7 @@ return [
         'intro' => 'Short, practical articles from the builder of Shehanly. No fluff. Each post solves one problem and points you at the free tool that does the work.',
         'body' => [
             ['h2' => 'Latest posts'],
-            'New writing ships here first. Every article is written to rank, to teach, and to send you back into a tool you can actually use.',
+            'New guides appear here first. Each one solves one real problem and links to the free tool that does the work.',
             ['link' => ['href' => '/jwt-token-hygiene-guide', 'text' => 'How to decode a JWT or trading token in your browser without leaving a trace (12 Dec 2026)']],
             ['link' => ['href' => '/redact-before-convert-guide', 'text' => 'How to redact a PDF or Word file before you convert it online (3 Oct 2026)']],
             ['link' => ['href' => '/shared-laptop-hygiene-guide', 'text' => 'How to leave no files, no history and no secrets on a shared laptop after you use a tool (21 Sep 2026)']],
@@ -104,7 +104,7 @@ return [
             ['link' => ['href' => '/hash-generator', 'text' => 'Hash the token file in the browser']],
             ['link' => ['href' => '/password-generator', 'text' => 'Generate a strong replacement passphrase locally']],
             ['h2' => 'Why this post exists'],
-            'People search "jwt decoder" because they need to see the claims right now. The useful page does not pretend the token is harmless. It shows the local path, the proof, and the wipe. That is the Shehanly pattern: rank for the task, keep the data on the machine, leave less behind than you started with.',
+            'Most people look up "jwt decoder" because they need to see the claims right now. The useful page does not pretend the token is harmless. It shows the local path, the proof, and the wipe.',
             ['link' => ['href' => '/', 'text' => 'Open the free tools']],
             ['link' => ['href' => '/blog', 'text' => 'Back to the blog index']],
         ],

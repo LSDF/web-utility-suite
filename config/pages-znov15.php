@@ -13,7 +13,7 @@ return [
         'intro' => 'Short, practical articles from the builder of Shehanly. No fluff. Each post solves one problem and points you at the free tool that does the work.',
         'body' => [
             ['h2' => 'Latest posts'],
-            'New writing ships here first. Every article is written to rank, to teach, and to send you back into a tool you can actually use.',
+            'New guides appear here first. Each one solves one real problem and links to the free tool that does the work.',
             ['link' => ['href' => '/explain-code-without-leaking-guide', 'text' => 'How to explain code online without leaking proprietary logic (15 Nov 2026)']],
             ['link' => ['href' => '/redact-before-convert-guide', 'text' => 'How to redact a PDF or Word file before you convert it online (3 Oct 2026)']],
             ['link' => ['href' => '/shared-laptop-hygiene-guide', 'text' => 'How to leave no files, no history and no secrets on a shared laptop after you use a tool (21 Sep 2026)']],
@@ -64,7 +64,7 @@ return [
         'body' => [
             'Last updated: 15 November 2026. Written for developers, freelancers and small teams who need a plain-English explanation of a function and do not want the source leaving the machine. This is defensive hygiene. It is not a guide to reverse-engineering someone else\'s product or hiding malware.',
             ['h2' => 'Why the explainer is the wrong place to discover a secret'],
-            'Most online code explainers POST the textarea. The vendor sees the function, the surrounding comments, and whatever token you left in a string. On Shehanly the Code Explainer runs through a PHP proxy so the API key never reaches the browser, but the bytes still travel for the length of the request.',
+            'Most online code explainers POST the textarea. The vendor sees the function, the surrounding comments, and whatever token you left in a string. On Shehanly the Code Explainer runs through our server so the API key never reaches the browser, but the bytes still travel for the length of the request.',
             'If the snippet still contains a hard-coded key, a customer ID, or the exact pricing multiplier your company uses, the explainer did its job and you did not do yours.',
             'Strip the secret. Paste the minimum. Confirm the Network tab stays quiet. Close the tab.',
             ['link' => ['href' => '/code-explainer', 'text' => 'Open the browser Code Explainer']],
@@ -104,8 +104,8 @@ return [
             ]],
             ['link' => ['href' => '/clipboard-hygiene-guide', 'text' => 'Clear the clipboard after the copy']],
             ['link' => ['href' => '/shared-laptop-hygiene-guide', 'text' => 'Leave no traces on a shared machine']],
-            ['h2' => 'Why this post sits next to the tools'],
-            'People search explain code online because a function is opaque and a deadline is close. The useful page does not pretend the request never happened. It tells them to cut the secret first, paste the minimum, watch the network, and close the tab. That is the Shehanly pattern. Rank for the task. Prove the path. Leave less data behind than you started with.',
+            ['h2' => 'Why I wrote this guide'],
+            'Most people look up explain code online because a function is opaque and a deadline is close. The useful page does not pretend the request never happened. It tells them to cut the secret first, paste the minimum, watch the network, and close the tab.',
             ['link' => ['href' => '/code-explainer', 'text' => 'Explain code in the browser']],
             ['link' => ['href' => '/blog', 'text' => 'Back to the blog index']],
         ],

@@ -13,7 +13,7 @@ return [
         'intro' => 'Short, practical articles from the builder of Shehanly. No fluff. Each post solves one problem and points you at the free tool that does the work.',
         'body' => [
             ['h2' => 'Latest posts'],
-            'New writing ships here first. Every article is written to rank, to teach, and to send you back into a tool you can actually use.',
+            'New guides appear here first. Each one solves one real problem and links to the free tool that does the work.',
             ['link' => ['href' => '/redact-before-convert-guide', 'text' => 'How to redact a PDF or Word file before you convert it online (3 Oct 2026)']],
             ['link' => ['href' => '/shared-laptop-hygiene-guide', 'text' => 'How to leave no files, no history and no secrets on a shared laptop after you use a tool (21 Sep 2026)']],
             ['link' => ['href' => '/clipboard-hygiene-guide', 'text' => 'How to keep tokens and passwords out of clipboard history after you use a tool (20 Sep 2026)']],
@@ -63,7 +63,7 @@ return [
         'body' => [
             'Last updated: 3 October 2026. Written for freelancers, students and small teams who need a PDF as an editable Word file, or a DOCX as a PDF, and do not want the client name, the quote, or their own author field riding along. This is defensive document hygiene. It is not a guide to forging records or hiding evidence.',
             ['h2' => 'Why conversion is the wrong moment to discover secrets'],
-            'PDF to Word and Word to PDF have to read the file. On Shehanly that read happens through a short-lived PHP proxy, the upload is unlinked, and no account is required. That still means the bytes existed on a server for the length of the job.',
+            'PDF to Word and Word to PDF have to read the file. On Shehanly that read happens through a short-lived server process, the upload is unlinked, and no account is required. That still means the bytes existed on a server for the length of the job.',
             'If the file still contains a passport number, a bank line, a client email, or a tracked-change comment that says "do not send this price", the converter did its job and you did not do yours.',
             'Redact on a machine you control. Convert the redacted copy. Delete both the upload and the download when you are done.',
             ['link' => ['href' => '/pdf-to-word-guide', 'text' => 'How to convert a PDF to Word without leaking the file']],
@@ -130,8 +130,8 @@ return [
             ['link' => ['href' => '/browser-only-tools-guide', 'text' => 'Which tools stay in the browser']],
             ['link' => ['href' => '/password-generator', 'text' => 'Generate a password without an account']],
             ['link' => ['href' => '/jwt-decoder', 'text' => 'Decode a JWT in the tab']],
-            ['h2' => 'Why this post sits next to the tools'],
-            'People search pdf to word because a client sent a file they cannot edit. The useful page does not pretend the upload never happened. It tells them to kill the secrets first, name the file something boring, convert once, and check the output. That is the Shehanly pattern. Rank for the task. Prove the path. Leave less data behind than you started with.',
+            ['h2' => 'Why I wrote this guide'],
+            'Most people look up pdf to word because a client sent a file they cannot edit. The useful page does not pretend the upload never happened. It tells them to kill the secrets first, name the file something boring, convert once, and check the output.',
             ['link' => ['href' => '/', 'text' => 'Open the free tools']],
             ['link' => ['href' => '/blog', 'text' => 'Back to the blog index']],
         ],

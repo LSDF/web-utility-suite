@@ -153,9 +153,9 @@ return array (
       ),
       27 => 
       array (
-        'h2' => 'Why this post sits next to the tool',
+        'h2' => 'Why I wrote this guide',
       ),
-      28 => 'People search url encode because a link broke in transit or a parameter needs to travel. The honest page tells them the paste is often a secret, which JavaScript function matches the job, why plus is not always a space, and then hands them the tool. That is the Shehanly pattern: rank for the job, teach the risk, finish the job.',
+      28 => 'Most people look up url encode because a link broke in transit or a parameter needs to travel. The honest page tells them the paste is often a secret, which JavaScript function matches the job, why plus is not always a space, and then hands them the tool.',
       29 => 
       array (
         'link' => 
@@ -352,9 +352,9 @@ return array (
       ),
       27 => 
       array (
-        'h2' => 'Why this post sits next to the tool',
+        'h2' => 'Why I wrote this guide',
       ),
-      28 => 'People search base64 decode because a string landed and they cannot read it. The honest page tells them the paste is often a secret, why the converter must stay in the tab, which alphabet to pick, and then hands them the tool. That is the Shehanly pattern: rank for the job, teach the risk, finish the job.',
+      28 => 'Most people look up base64 decode because a string landed and they cannot read it. The honest page tells them the paste is often a secret, why the converter must stay in the tab, which alphabet to pick, and then hands them the tool.',
       29 => 
       array (
         'link' => 
@@ -559,9 +559,9 @@ return array (
       ),
       34 => 
       array (
-        'h2' => 'Why this post sits next to the tool',
+        'h2' => 'Why I wrote this guide',
       ),
-      35 => 'People search qr code generator because they have a URL and a print deadline. The honest page tells them static beats rented redirects, SVG beats a screenshot, and then hands them the generator. That is the Shehanly pattern: rank for the job, teach the risk, finish the job.',
+      35 => 'Most people look up qr code generator because they have a URL and a print deadline. The honest page tells them static beats rented redirects, SVG beats a screenshot, and then hands them the generator.',
       36 => 
       array (
         'link' => 
@@ -635,7 +635,7 @@ return array (
         'h2' => 'The safe pattern: receive the code, never bind the account',
       ),
       8 => 'Use a disposable address when the other side only needs proof that an inbox exists. Do not use it when the other side will later send a password reset, an invoice, a 2FA code, or a legal notice. Those messages have to land somewhere you still control in six months.',
-      9 => 'Shehanly generates a receive-only inbox and polls it through a PHP proxy so the upstream mail provider never sees your browser IP. The default window is ten minutes. You can add another ten while the tab is open. There is no send button.',
+      9 => 'Shehanly generates a receive-only inbox and polls it through our server so the upstream mail provider never sees your browser IP. The default window is ten minutes. You can add another ten while the tab is open. There is no send button.',
       10 => 
       array (
         'link' => 
@@ -729,9 +729,9 @@ return array (
       ),
       27 => 
       array (
-        'h2' => 'Why this post sits next to the tool',
+        'h2' => 'Why I wrote this guide',
       ),
-      28 => 'People search disposable email because a form is blocking them and they do not want another newsletter. The honest page tells them when a 10-minute inbox is enough, when it will lock them out later, and then hands them the generator. That is the Shehanly pattern: rank for the job, teach the risk, finish the job.',
+      28 => 'Most people look up disposable email because a form is blocking them and they do not want another newsletter. The honest page tells them when a 10-minute inbox is enough, when it will lock them out later, and then hands them the generator.',
       29 => 
       array (
         'link' => 
@@ -896,9 +896,9 @@ return array (
       ),
       25 => 
       array (
-        'h2' => 'Why this post sits next to the tool',
+        'h2' => 'Why I wrote this guide',
       ),
-      26 => 'People search jwt decoder because a request failed and they need the claims now. The honest page tells them decoding is local, verification is not a website job, and then hands them the inspector. That is the Shehanly pattern: rank for the job, teach the risk, finish the job.',
+      26 => 'Most people look up jwt decoder because a request failed and they need the claims now. The honest page tells them decoding is local, verification is not a website job, and then hands them the inspector.',
       27 => 
       array (
         'link' => 
@@ -968,7 +968,7 @@ return array (
       array (
         'h2' => 'The safe pattern: same-origin proxy, then delete',
       ),
-      5 => 'Shehanly converts through a PHP proxy on this domain. Your browser talks only to shehanly.com. The server attaches the conversion secret. The file is processed, the .docx is sent back, and the upload is deleted from the temporary directory. No account. No watermark. No key sitting in the page source.',
+      5 => 'Shehanly converts through our server on this domain. Your browser talks only to shehanly.com. The server attaches the conversion secret. The file is processed, the .docx is sent back, and the upload is deleted from the temporary directory. No account. No watermark. No key sitting in the page source.',
       6 => 
       array (
         'link' => 
@@ -1060,9 +1060,9 @@ return array (
       ),
       20 => 
       array (
-        'h2' => 'Why this post sits next to the tool',
+        'h2' => 'Why I wrote this guide',
       ),
-      21 => 'People search "pdf to word free" because they have a file and a deadline. The honest page tells them the engine cannot run in the tab, shows the proxy and delete policy in plain language, and then hands them the converter. That is the Shehanly bet: rank for the job, teach the risk, finish the job.',
+      21 => 'Most people look up "pdf to word free" because they have a file and a deadline. The honest page tells them the engine cannot run in the tab, shows the proxy and delete policy in plain language, and then hands them the converter.',
       22 => 
       array (
         'link' => 
@@ -1213,7 +1213,7 @@ return array (
       array (
         'h2' => 'Why this belongs next to the tool',
       ),
-      22 => 'People search for a free password generator, click the first result, and hope. The honest version is a page that tells you the entropy target, refuses to phone home, and then hands you the generator. That is the Shehanly pattern for every utility on the site.',
+      22 => 'People search for a free password generator, click the first result, and hope. The honest version is a page that tells you the entropy target, refuses to phone home, and then hands you the generator.',
       23 => 
       array (
         'link' => 
@@ -1278,7 +1278,7 @@ return array (
         'h2' => 'The rule that saves you',
       ),
       2 => 'If a job can be done inside the browser tab, it should stay there. Encoding, hashing, JSON formatting, QR codes, barcodes, password generation, JWT inspection and URL escaping do not need a server. The moment a site uploads that input, you have given a stranger a copy of the thing you were trying to fix.',
-      3 => 'Shehanly is built on that split: most tools never make a network request with your payload. Four tools that cannot run fully locally, temporary email, DNS lookup and the two AI helpers, go through a PHP proxy on this domain so a vendor API key never sits in client-side JavaScript.',
+      3 => 'Shehanly is built on that split: most tools never make a network request with your payload. Four tools that cannot run fully locally, temporary email, DNS lookup and the two AI helpers, go through our server on this domain so a vendor API key never sits in client-side JavaScript.',
       4 => 
       array (
         'h2' => 'What should never leave your machine',
@@ -1364,10 +1364,10 @@ return array (
       ),
       17 => 
       array (
-        'h2' => 'Why this matters for SEO and for trust',
+        'h2' => 'Why this matters for trust',
       ),
-      18 => 'People search for free converters and generators every day. They bounce when the page screams for an account or hides the download behind five pop-ups. A tool that stays fast, labelled and honest wins the click and the return visit. That is the entire Shehanly bet.',
-      19 => 'If you want the longer software and awareness notes, the Education Guides page covers Excel, Word, PowerPoint and defensive OSINT literacy with no exploit content.',
+      18 => 'People search for free converters and generators every day. They bounce when the page screams for an account or hides the download behind five pop-ups. A tool that stays fast, labelled and honest wins the click and the return visit.',
+      19 => 'If you want the longer software and awareness notes, the Education Guides page covers Excel, Word, PowerPoint and how to spot phishing before it costs you.',
       20 => 
       array (
         'link' => 

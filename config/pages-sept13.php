@@ -13,7 +13,7 @@ return [
         'intro' => 'Short, practical articles from the builder of Shehanly. No fluff. Each post solves one problem and points you at the free tool that does the work.',
         'body' => [
             ['h2' => 'Latest posts'],
-            'New writing ships here first. Every article is written to rank, to teach, and to send you back into a tool you can actually use.',
+            'New guides appear here first. Each one solves one real problem and links to the free tool that does the work.',
             ['link' => ['href' => '/client-file-workflow-guide', 'text' => 'How to process a client file online without leaking it (13 Sep 2026)']],
             ['link' => ['href' => '/browser-only-tools-guide', 'text' => 'Which Shehanly tools stay in your browser, and which ones do not (12 Sep 2026)']],
             ['link' => ['href' => '/code-explainer-guide', 'text' => 'How to explain code online without leaking your source (11 Sep 2026)']],
@@ -67,7 +67,7 @@ return [
             ['link' => ['href' => '/word-counter', 'text' => 'Open the word and reading time counter']],
             ['link' => ['href' => '/json-formatter', 'text' => 'Open the JSON formatter']],
             ['h2' => 'Station 3: convert only when the page must freeze'],
-            'Word to PDF and PDF to Word cannot honestly finish in a tab. They need a document engine. That is one of the six Shehanly jobs that travel through a PHP proxy on this domain.',
+            'Word to PDF and PDF to Word cannot honestly finish in a tab. They need a document engine. That is one of the six Shehanly jobs that travel through our server on this domain.',
             'The rule is still simple. The browser talks only to shehanly.com. The vendor key stays on the server. There is no account and no share link of last week conversions. The engine still sees the bytes for the length of the request. Do not convert a passport or a payroll sheet on any public box.',
             ['ul' => [
                 'Accept or reject tracked changes before you freeze a PDF. The converter will print whatever is on the page.',
@@ -128,7 +128,7 @@ return [
             ['link' => ['href' => '/word-counter-guide', 'text' => 'Count words without uploading the draft']],
             ['link' => ['href' => '/strong-password-guide', 'text' => 'Generate a strong password in the browser']],
             ['h2' => 'Why this post sits on the blog'],
-            'People do not search for a philosophy of privacy. They search because a file landed and the next click is a converter they have never heard of. The useful page is a pipeline: fingerprint, inspect, convert only if you must, share a pointer, keep AI away from the live brief. Then the tools. That is the Shehanly pattern. Rank for the job. Teach the risk. Finish the job.',
+            'People do not search for a philosophy of privacy. They search because a file landed and the next click is a converter they have never heard of. The useful page is a pipeline: fingerprint, inspect, convert only if you must, share a pointer, keep AI away from the live brief. Then the tools.',
             ['link' => ['href' => '/', 'text' => 'Open the full tool list']],
             ['link' => ['href' => '/blog', 'text' => 'Back to the blog index']],
         ],

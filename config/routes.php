@@ -46,7 +46,7 @@ $wusRoutes = [
         ],
     
         /* ----------------------------------------------------------------- */
-        /* 1. Document converters (PHP proxy)                                */
+        /* 1. Document converters (server)                                */
         /* ----------------------------------------------------------------- */
         'pdf-to-word' => [
             'slug' => 'pdf-to-word',
@@ -91,7 +91,7 @@ $wusRoutes = [
             'h1' => '10 minute temporary email',
             'description' => 'Generate a disposable email address that self destructs after 10 minutes. Receive confirmation links without giving away your real inbox or your personal data.',
             'keywords' => 'temporary email, disposable email, 10 minute mail, throwaway inbox',
-            'intro' => 'Create a throwaway inbox, use it for a signup or a download link, and let it expire. Messages are polled through a PHP proxy so the upstream mail provider never sees your IP address.',
+            'intro' => 'Create a throwaway inbox, use it for a signup or a download link, and let it expire. Messages are polled through our server so the upstream mail provider never sees your IP address.',
             'faq' => [
                 ['How long does the address live?', 'Ten minutes by default. Press Extend to add another ten minutes while the tab is open.'],
                 ['Can I send mail from it?', 'No. Disposable inboxes are receive only, which is what keeps them abuse resistant.'],
@@ -291,7 +291,7 @@ $wusRoutes = [
         ],
 
         /* ----------------------------------------------------------------- */
-        /* 6. AI tools (PHP proxy)                                           */
+        /* 6. AI tools (server)                                           */
         /* ----------------------------------------------------------------- */
         'text-summarizer' => [
             'slug' => 'text-summarizer',
@@ -334,7 +334,7 @@ $wusRoutes = [
             'intro' => 'Select the language, choose beginner or expert depth, and receive a structured walkthrough of what the snippet does, why it does it and where it can break.',
             'faq' => [
                 ['Which languages are supported?', 'Anything the underlying model knows, which in practice covers every mainstream language.'],
-                ['Do you keep my code?', 'No. The PHP proxy forwards the request and returns the answer without persisting either.'],
+                ['Do you keep my code?', 'No. Our server forwards the request and returns the answer without persisting either.'],
             ],
         ],
 
@@ -347,9 +347,9 @@ $wusRoutes = [
              'nav' => 'Education Guides',
              'title' => 'Education Guides: Software Skills & Cybersecurity Literacy',
              'h1' => 'Education guides: everyday software skills and cybersecurity literacy',
-             'description' => 'Step-by-step guides for everyday software like Excel, Word and PowerPoint, plus a legal, defensive-focused introduction to cybersecurity concepts, social engineering awareness and OSINT using publicly available information.',
-             'keywords' => 'excel formulas, word references, powerpoint animations, osint, social engineering awareness, kali linux overview',
-             'intro' => 'Practical walkthroughs for common software tasks, alongside a plain-language introduction to cybersecurity awareness, social engineering red flags and OSINT research using only publicly available information.',
+             'description' => 'Step-by-step guides for everyday software like Excel, Word and PowerPoint, plus a plain-language guide to spotting phishing and online scams.',
+             'keywords' => 'excel formulas, word references, powerpoint animations, how to spot phishing, online safety',
+             'intro' => 'Practical walkthroughs for common software tasks, alongside a plain-language guide to spotting phishing and online scams.',
              'faq' => [
                  ['Does this cover how to hack into systems?', 'No. The cybersecurity section is written for defensive awareness and legal, authorized use only, and does not include exploit code or unauthorized access techniques.'],
                  ['Do I need special software to follow the Excel, Word or PowerPoint steps?', 'No, just Microsoft Office or a compatible suite such as Google Workspace, which uses very similar steps.'],
@@ -359,45 +359,143 @@ $wusRoutes = [
         /* ----------------------------------------------------------------- */
         /* 7. Company / static pages                                         */
         /* ----------------------------------------------------------------- */
-        'about' => [
-            'slug' => 'about',
-            'category' => 'Company',
-            'type' => 'page',
-            'nav' => 'About',
-            'title' => 'About Shehanly - Who Builds These Free Online Tools',
-            'h1' => 'About Shehanly',
-            'description' => 'Shehanly is an independently run collection of free browser based and server proxied tools for developers, students and small businesses. Learn who builds it and why.',
-            'keywords' => 'about shehanly, shehanly tools',
-            'intro' => 'Shehanly started as a small set of utilities built to solve everyday problems without the clutter most tool sites carry, and has grown into a seventeen tool suite maintained by a single developer.',
-            'body' => [
-                'Shehanly is an independently run website, not a large company. It exists to give people fast access to small, specific tools, like a hash generator or a barcode maker, without asking them to create an account, install anything or dig through pop-ups to find the actual tool.',
-                'Every tool is built and maintained by the site owner directly. Client-side tools run entirely in your browser using standard web APIs such as the Web Crypto API and Canvas. The handful of tools that need a server, the temporary email inbox, the DNS lookup and the AI assistants, talk to a small PHP proxy on this domain so that no third-party API key is ever exposed to your browser.',
-                'The site is supported by advertising, which pays for hosting and ongoing development. Ads are kept separate from the tool interface itself so they do not interfere with actually using the site.',
-                'Feedback, bug reports and tool requests are always welcome through the Contact page.',
-            ],
-            'faq' => [],
-        ],
-    
-        'contact' => [
-            'slug' => 'contact',
-            'category' => 'Company',
-            'type' => 'page',
-            'nav' => 'Contact',
-            'title' => 'Contact Shehanly - Questions, Feedback & Tool Requests',
-            'h1' => 'Contact',
-            'description' => 'Get in touch with Shehanly for bug reports, feedback, tool requests or general questions about the site.',
-            'keywords' => 'contact shehanly',
-            'intro' => 'Reach out directly by email for bug reports, feedback, tool requests or general questions.',
-            'body' => [
-                'The fastest way to reach the site owner is by email. Include the tool name and, if relevant, the browser and operating system you were using so bugs are easier to reproduce.',
-                'Tool requests are read and considered, though not every suggestion gets built. Requests that describe a specific, recurring problem are the easiest to act on.',
-            ],
-            'faq' => [
-                ['How quickly will I get a reply?', 'Most messages are answered within a few days. This is a small, independently run site rather than a company with a support team.'],
-                ['Can I report a security issue?', 'Yes, please email details directly rather than posting them publicly, and a fix will be prioritised.'],
-            ],
-        ],
-    
+        'about' => array (
+          'slug' => 'about',
+          'category' => 'Company',
+          'type' => 'page',
+          'nav' => 'About',
+          'title' => 'About Shehanly - Free Online Tools Built by Shehan in Dubai',
+          'h1' => 'About Shehanly',
+          'description' => 'Shehanly is a free online tools site built and run by one person, Shehan Dinushan, a developer in Dubai. Here is why I made it, how the tools work and how the site pays for itself.',
+          'keywords' => 'about shehanly, shehan dinushan, free online tools dubai',
+          'intro' => 'Hi, I am Shehan. I build and run Shehanly by myself from Dubai. It is a collection of free tools for the small jobs that come up every day: converting a PDF, shrinking a photo, working out VAT or gratuity, formatting some JSON.',
+          'body' => 
+          array (
+            0 => 
+            array (
+              'h2' => 'Why I built it',
+            ),
+            1 => 'I have a coding background and I work for myself. On a normal week I am building mobile apps, setting up automations for clients and managing social media for restaurants here in the UAE. All of that work is full of small, boring jobs. A client sends a menu as a HEIC photo from their iPhone. A government portal will not accept a PDF over a certain size. Someone needs a price with VAT taken out of it. A JSON response from an API is one long unreadable line.',
+            2 => 'Every time, I would search for a tool and land on a site that wanted me to sign up, wait in a queue, watch a countdown or accept a watermark on my own file. Some of them clearly kept a copy of what I uploaded. I got tired of it, so I started building the tools I needed for myself, and then put them online so other people could use them too.',
+            3 => 'That is all Shehanly is: the tools I actually use, cleaned up and made free for everyone.',
+            4 => 
+            array (
+              'h2' => 'What you will find here',
+            ),
+            5 => 'There are now more than 50 tools, grouped by the job they do: PDF and Word converters, image tools, Mac and iPhone helpers, archive converters, calculators, UAE tools, developer utilities, text tools, QR code and barcode generators and a few AI helpers. I add new tools when people ask for them or when I keep needing something that does not exist yet.',
+            6 => 'The UAE tools are there because I live here. The VAT calculator and the end of service gratuity calculator follow the current UAE rules, and I wrote a full guide for each so you can check the numbers yourself instead of just trusting a box on a website.',
+            7 => 
+            array (
+              'h2' => 'How the tools handle your files',
+            ),
+            8 => 'Most of the tools run completely inside your browser. When you compress an image, convert a HEIC photo, merge a PDF or generate a password, the work is done on your own device and the file never leaves it. You can check this yourself: open your browser developer tools, go to the Network tab and use a tool. You will not see your file being sent anywhere.',
+            9 => 'A few tools cannot work that way because they need the internet by their nature. The 10 minute email inbox, the IP and DNS lookup and the AI tools send your request to this site, which passes it to the service that does the work and sends the answer back. Nothing is kept longer than it takes to answer you, and I explain exactly what happens on each of those tool pages and in the privacy policy.',
+            10 => 'There are no accounts on Shehanly. You never need to sign up, give an email address or log in to use anything.',
+            11 => 
+            array (
+              'h2' => 'How the site pays for itself',
+            ),
+            12 => 'Shehanly is free and will stay free. Hosting, domains and the paid services some tools rely on cost money every month, so the site shows a small number of ads from Google AdSense. I keep them away from the tool buttons so you never click an ad by accident, and every ad is clearly labelled. The details are in the privacy policy.',
+            13 => 
+            array (
+              'h2' => 'Who is behind it',
+            ),
+            14 => 'Shehanly is not a company with a team. It is me, Shehan Dinushan. I write the code, I write the guides on the blog and I answer the emails. If something is broken, wrong or confusing, I am the person who will fix it.',
+            15 => 'If a tool does not work for you, if you spot a mistake in a guide, or if there is a tool you wish existed, email me at shehandinushan7@gmail.com. I read every message.',
+            16 => 
+            array (
+              'link' => 
+              array (
+                'href' => '/contact',
+                'text' => 'Contact me',
+              ),
+            ),
+            17 => 
+            array (
+              'link' => 
+              array (
+                'href' => '/blog',
+                'text' => 'Read the blog',
+              ),
+            ),
+            18 => 
+            array (
+              'link' => 
+              array (
+                'href' => '/',
+                'text' => 'See all the tools',
+              ),
+            ),
+          ),
+          'faq' => 
+          array (
+            0 => 
+            array (
+              0 => 'Is Shehanly really free?',
+              1 => 'Yes. Every tool is free with no sign-up, no watermark and no daily limit. The site is supported by ads.',
+            ),
+            1 => 
+            array (
+              0 => 'Who runs Shehanly?',
+              1 => 'Shehan Dinushan, an independent developer based in Dubai, UAE. There is no team; I build and maintain everything myself.',
+            ),
+            2 => 
+            array (
+              0 => 'Do you keep my files?',
+              1 => 'No. Most tools never upload your file at all because they run in your browser. The few that need a server do not store what you send.',
+            ),
+          ),
+        ),
+
+        'contact' => array (
+          'slug' => 'contact',
+          'category' => 'Company',
+          'type' => 'page',
+          'nav' => 'Contact',
+          'title' => 'Contact Shehanly - Questions, Feedback & Tool Requests',
+          'h1' => 'Contact',
+          'description' => 'Contact Shehan, the developer behind Shehanly, for bug reports, feedback, tool requests or questions about the site.',
+          'keywords' => 'contact shehanly',
+          'intro' => 'The best way to reach me is by email: shehandinushan7@gmail.com',
+          'body' => 
+          array (
+            0 => 'I am Shehan, and I run Shehanly on my own, so your email comes straight to me. There is no support team and no ticket system.',
+            1 => 
+            array (
+              'h2' => 'What to include',
+            ),
+            2 => 
+            array (
+              'ul' => 
+              array (
+                0 => 'Bug reports: the tool name, what you did, what happened, and the browser and device you used. A screenshot helps a lot.',
+                1 => 'Mistakes in a guide: the page link and what you think is wrong. If it is about UAE rules, a link to the official source is perfect.',
+                2 => 'Tool requests: describe the job you are trying to do. Requests that describe a real, repeated problem are the ones I build first.',
+                3 => 'Business or advertising questions: tell me who you are and what you have in mind.',
+              ),
+            ),
+            3 => 
+            array (
+              'h2' => 'Please do not send',
+            ),
+            4 => 'Please do not email me the private files you were trying to convert. I never need your documents to fix a problem, and keeping them off email is safer for you.',
+            5 => 'I usually reply within two or three days. If it is a security problem with the site, please put SECURITY in the subject and I will look at it first.',
+          ),
+          'faq' => 
+          array (
+            0 => 
+            array (
+              0 => 'How quickly will I get a reply?',
+              1 => 'Usually within two or three days. Shehanly is run by one person, so it can be a little longer at busy times.',
+            ),
+            1 => 
+            array (
+              0 => 'Can I report a security issue?',
+              1 => 'Yes. Email the details with SECURITY in the subject rather than posting them publicly, and I will prioritise the fix.',
+            ),
+          ),
+        ),
+
         'privacy-policy' => [
             'slug' => 'privacy-policy',
             'category' => 'Company',
@@ -412,7 +510,7 @@ $wusRoutes = [
                 'Last updated: 11 December 2026.',
                 'Who we are: Shehanly (shehanly.com) is an independently run website operated by Shehan Dinushan. For any privacy question, email shehandinushan7@gmail.com.',
                 'Tools that run in your browser: the encoders, formatters, generators, counters and password tool process your input inside your browser tab. That input is never sent to our server and disappears when you close or refresh the tab.',
-                "Tools that use a server: the temporary email inbox, the IP and DNS lookup and the two AI assistants send what you submit to this site's own PHP proxy, which forwards it to the relevant third-party provider to produce a result. We do not intentionally log or keep that content. The PDF to Word and Word to PDF converters and the image tools run in your browser, so your files are never uploaded. If the AI service is unavailable, the AI tools fall back to a built-in version that also runs in your browser. Do not submit confidential or personal data you are not allowed to share.",
+                "Tools that use a server: the temporary email inbox, the IP and DNS lookup and the two AI assistants send what you submit to this site's own server, which forwards it to the relevant third-party provider to produce a result. We do not intentionally log or keep that content. The PDF to Word and Word to PDF converters and the image tools run in your browser, so your files are never uploaded. If the AI service is unavailable, the AI tools fall back to a built-in version that also runs in your browser. Do not submit confidential or personal data you are not allowed to share.",
                 'Feedback and favourites: if you answer "Did this tool do what you needed?", we store your answer, the reason you pick, any comment you type and your browser type, with no IP address or name, to find and fix problems. Favourite and recently used tools are remembered only in your own browser (local storage) and never sent to us.',
                 'Server logs: like almost every website, our hosting provider records technical data such as IP address, browser type and the page requested, for security and to keep the site running. A short-lived counter keyed to your IP address is used to rate-limit the server tools.',
                 'Analytics: we use Google Analytics 4 to understand which pages are visited and how the site performs. It uses cookies and collects data such as approximate location, device type and pages viewed. Learn how Google uses this data at policies.google.com/technologies/partner-sites.',
