@@ -44,46 +44,77 @@ function auto_dir(string $sub): string
  * Live progress for the build chat's terminal. Only active while the chat runs
  * a build (auto_progress_start); the daily cron is not affected.
  */
+function auto_progress_file(): string
+{
+    return auto_dir('') . '/progress.json';
+}
+
+function auto_progress_read(): array
+{
+    return json_decode((string) @file_get_contents(auto_progress_file()), true) ?: [];
+}
+
+/** Atomic write (temp file + rename) so the terminal never reads half a file. */
+function auto_progress_write(array $d): void
+{
+    $f = auto_progress_file();
+    $tmp = $f . '.' . getmypid() . '.tmp';
+    if (@file_put_contents($tmp, json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) !== false) {
+        @rename($tmp, $f);
+    }
+}
+
+/**
+ * Live progress for the build chat's terminal. Only active while the chat runs
+ * a build (auto_progress_start / auto_progress_resume); the daily cron is not affected.
+ */
 function auto_progress_start(string $mode): void
 {
-    $GLOBALS['AUTO_PROGRESS'] = ['file' => auto_dir('') . '/progress.json', 'mode' => $mode];
+    $GLOBALS['AUTO_PROGRESS'] = ['mode' => $mode];
     $hist = json_decode((string) @file_get_contents(auto_dir('') . '/durations.json'), true) ?: [];
     $runs = array_slice($hist[$mode] ?? [], -5);
     $eta = $runs ? (int) round(array_sum($runs) / count($runs)) : (['tool' => 110, 'app' => 90, 'product' => 150][$mode] ?? 100);
-    @file_put_contents($GLOBALS['AUTO_PROGRESS']['file'], json_encode(['start' => time(), 'eta' => $eta, 'mode' => $mode, 'pct' => 2, 'done' => false, 'lines' => []]), LOCK_EX);
+    auto_progress_write(['start' => time(), 'eta' => $eta, 'mode' => $mode, 'pct' => 2, 'done' => false, 'lines' => []]);
+}
+
+function auto_progress_resume(string $mode): void
+{
+    $GLOBALS['AUTO_PROGRESS'] = ['mode' => $mode];
 }
 
 function auto_progress(string $msg, ?int $pct = null): void
 {
-    $p = $GLOBALS['AUTO_PROGRESS'] ?? null;
-    if (!$p) {
+    if (empty($GLOBALS['AUTO_PROGRESS'])) {
         return;
     }
-    $d = json_decode((string) @file_get_contents($p['file']), true) ?: ['start' => time(), 'eta' => 100, 'lines' => []];
+    $d = auto_progress_read();
+    if (empty($d['start'])) {
+        return;
+    }
     $d['lines'][] = ['t' => time() - (int) $d['start'], 'm' => mb_substr($msg, 0, 300)];
-    $d['lines'] = array_slice($d['lines'], -80);
+    $d['lines'] = array_slice($d['lines'], -100);
     if ($pct !== null) {
         $d['pct'] = max((int) ($d['pct'] ?? 0), min(100, $pct));
     }
-    @file_put_contents($p['file'], json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+    auto_progress_write($d);
 }
 
 function auto_progress_end(bool $ok): void
 {
-    $p = $GLOBALS['AUTO_PROGRESS'] ?? null;
-    if (!$p) {
+    if (empty($GLOBALS['AUTO_PROGRESS'])) {
         return;
     }
-    $d = json_decode((string) @file_get_contents($p['file']), true) ?: [];
+    $mode = $GLOBALS['AUTO_PROGRESS']['mode'];
+    $d = auto_progress_read();
     $took = time() - (int) ($d['start'] ?? time());
     $d['done'] = true;
     $d['pct'] = 100;
     $d['lines'][] = ['t' => $took, 'm' => $ok ? "✔ Finished in {$took}s" : "✖ Stopped after {$took}s"];
-    @file_put_contents($p['file'], json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+    auto_progress_write($d);
     if ($ok && $took > 5) {
         $hf = auto_dir('') . '/durations.json';
         $hist = json_decode((string) @file_get_contents($hf), true) ?: [];
-        $hist[$p['mode']] = array_slice(array_merge($hist[$p['mode']] ?? [], [$took]), -10);
+        $hist[$mode] = array_slice(array_merge($hist[$mode] ?? [], [$took]), -10);
         @file_put_contents($hf, json_encode($hist), LOCK_EX);
     }
     unset($GLOBALS['AUTO_PROGRESS']);

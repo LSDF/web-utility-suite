@@ -980,6 +980,8 @@ function page_admin_build(): void
         $f = WUS_ROOT . '/storage/autobuild/progress.json';
         $d = is_file($f) ? (json_decode((string) file_get_contents($f), true) ?: []) : [];
         $d['now'] = time();
+        require_once WUS_ROOT . '/autobuild/jobs.php';
+        $d['running'] = job_running() !== null;
         exit(json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
     $pinSet = (string) env('ADMIN_CHAT_PIN', '') !== '';
@@ -1041,17 +1043,26 @@ function page_admin_build(): void
       (function step(){i+=Math.max(1,Math.ceil(line.length/40));span.textContent=line.slice(0,i);out.scrollTop=out.scrollHeight;if(i<line.length){setTimeout(step,12);}else{typing=false;type();}})();}
     function render(){if(!state||!state.start)return;var el=(Date.now()/1000)-t0;var left=state.done?0:(state.eta-el);
       var pct=state.done?100:Math.max(state.pct||2,Math.min(95,el/state.eta*100));bar.style.width=pct+'%';
-      clock.textContent=state.done?('done in '+fmt(el)):(left>5?('about '+fmt(left)+' left'):'almost done...')+'  ·  '+fmt(el)+' elapsed';}
-    function fetchProgress(){fetch('/admin/build?progress=1',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
-      if(!d||!d.start)return;if(!state||d.start!==state.start){t0=Date.now()/1000-((d.now||d.start)-d.start);}state=d;
-      var lines=d.lines||[];for(;shown<lines.length;shown++){queue.push('['+fmt(lines[shown].t)+'] '+lines[shown].m);}type();render();}).catch(function(){});}
-    form.addEventListener('submit',function(ev){ev.preventDefault();btn.disabled=true;btn.textContent='Building...';term.hidden=false;out.textContent='';shown=0;state=null;
-      queue.push('$ build "'+form.msg.value.trim().slice(0,120)+'"');type();
-      var fd=new FormData(form);setTimeout(function(){poll=setInterval(fetchProgress,1200);fetchProgress();},700);tick=setInterval(render,1000);
-      fetch(form.action,{method:'POST',body:fd,credentials:'same-origin'}).then(function(){return new Promise(function(r){setTimeout(r,1500);});}).then(fetchProgress).then(function(){
-        setTimeout(function(){clearInterval(poll);clearInterval(tick);queue.push('Opening the result...');type();setTimeout(function(){location.reload();},1800);},1500);
-      }).catch(function(){clearInterval(poll);queue.push('Connection dropped. The build may still finish, reload in a minute.');type();btn.disabled=false;btn.textContent='Build it';});
+      clock.textContent=state.done?('done in '+fmt(el)):((left>5?('about '+fmt(left)+' left'):'taking a bit longer than usual...')+'  ·  '+fmt(el)+' elapsed');}
+    function fetchProgress(){return fetch('/admin/build?progress=1',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+      if(!d||!d.start)return d;if(!state||d.start!==state.start){if(state)shown=0;t0=Date.now()/1000-((d.now||d.start)-d.start);}state=d;
+      var lines=d.lines||[];for(;shown<lines.length;shown++){queue.push('['+fmt(lines[shown].t)+'] '+lines[shown].m);}type();render();return d;}).catch(function(){});}
+    var csrf=form.querySelector('input[name=_csrf]').value,deadline=0;
+    function post(data){var fd=new FormData();fd.append('_csrf',csrf);for(var k in data)fd.append(k,data[k]);
+      return fetch('/admin/build',{method:'POST',body:fd,credentials:'same-origin',headers:{'X-Requested-With':'fetch'}}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});}
+    function finish(){clearInterval(poll);clearInterval(tick);fetchProgress().then(function(){queue.push('Opening the result...');type();setTimeout(function(){location.reload();},2200);});}
+    function step(){if(Date.now()>deadline){queue.push('Stopped waiting after 12 minutes. Reload the page later to see the result.');type();return;}
+      post({do:'step'}).then(function(r){if(r.error){location.reload();return;}if(r.done){finish();return;}setTimeout(step,r.busy?3000:300);})
+      .catch(function(e){queue.push('  (connection hiccup: '+e.message+', carrying on...)');type();setTimeout(step,4000);});}
+    function watch(){term.hidden=false;btn.disabled=true;btn.textContent='Building...';deadline=Date.now()+12*60000;
+      poll=setInterval(fetchProgress,1200);tick=setInterval(render,1000);fetchProgress();step();}
+    form.addEventListener('submit',function(ev){ev.preventDefault();btn.disabled=true;btn.textContent='Starting...';
+      var data={do:'say',msg:form.msg.value,mode:form.mode.value};if(form.guide&&form.guide.checked)data.guide='1';
+      post(data).then(function(r){if(!r.job){location.reload();return;}out.textContent='';shown=0;state=null;
+        queue.push('$ build "'+form.msg.value.trim().slice(0,120)+'"');type();term.scrollIntoView({behavior:'smooth',block:'center'});watch();})
+      .catch(function(){form.submit();});
     });
+    fetchProgress().then(function(d){if(d&&d.running){out.textContent='';shown=0;state=null;queue.push('$ resuming the build that is running...');type();watch();}});
   })();
   </script>
 <?php endif; ?>
@@ -1093,17 +1104,34 @@ function admin_build_post(): void
         }
         redirect('/admin/build');
     }
+    $ajax = ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch';
+    $json = static function (array $d): void {
+        header('Content-Type: application/json');
+        header('Cache-Control: no-store');
+        exit(json_encode($d));
+    };
     if (!chat_unlocked()) {
-        redirect('/admin/build');
+        $ajax ? $json(['error' => 'locked']) : redirect('/admin/build');
+    }
+    session_write_close();
+    require_once WUS_ROOT . '/autobuild/jobs.php';
+    $say = static function (string $who, string $text, array $links = []): void {
+        $h = chat_read('chat.json');
+        $h[] = ['who' => $who, 'text' => mb_substr($text, 0, 1500), 'links' => $links, 'at' => date('Y-m-d H:i')];
+        chat_write('chat.json', array_slice($h, -100));
+    };
+    if ($do === 'step') {
+        $json(job_step(static function (string $reply, array $links) use ($say): void {
+            $say('site', $reply, $links);
+        }));
     }
     $msg = trim((string) ($_POST['msg'] ?? ''));
-    $history = chat_read('chat.json');
-    $history[] = ['who' => 'you', 'text' => mb_substr($msg, 0, 600), 'at' => date('Y-m-d H:i')];
-    $links = [];
-    require_once WUS_ROOT . '/autobuild/builder.php';
     if (preg_match('/^(remove|delete|take down)\s+\/?([a-z0-9-]+)\s*$/i', $msg, $m)) {
-        $reply = auto_remove($m[2]);
-    } elseif (preg_match('/^(list|show|what did you build)\b/i', $msg)) {
+        $say('you', $msg);
+        $say('site', auto_remove($m[2]));
+        $ajax ? $json(['job' => false]) : redirect('/admin/build');
+    }
+    if (preg_match('/^(list|show|what did you build)\b/i', $msg)) {
         $items = [];
         foreach (['tools', 'guides'] as $d) {
             foreach (glob(WUS_ROOT . "/storage/autobuild/$d/*.json") ?: [] as $f) {
@@ -1115,36 +1143,33 @@ function admin_build_post(): void
         }
         krsort($items);
         $links = array_slice(array_values($items), 0, 20);
-        $reply = $links ? 'Newest pages the site built (' . count($items) . ' live in total). To take one down, type: remove its-slug' : 'The site has not built anything yet.';
-    } elseif (($_POST['mode'] ?? '') === 'product' || preg_match('/^(product|sell)\s*:/i', $msg)) {
-        @set_time_limit(300);
-        @ignore_user_abort(true);
-        require_once WUS_ROOT . '/autobuild/product.php';
-        session_write_close();
-        auto_progress_start('product');
-        try {
-            [$reply, $links] = auto_make_product(preg_replace('/^(product|sell)\s*:\s*/i', '', $msg));
-        } catch (Throwable $e) {
-            $reply = 'Something went wrong: ' . $e->getMessage();
-            auto_progress('Error: ' . $e->getMessage());
-        }
-        auto_progress_end(!empty($links));
-    } else {
-        @set_time_limit(300);
-        @ignore_user_abort(true);
-        $mode = (string) ($_POST['mode'] ?? 'auto');
-        session_write_close();
-        auto_progress_start($mode === 'app' ? 'app' : ($mode === 'tool' || preg_match('/\b(calculat|calc|cost|price|profit|margin|rate|percent|tax|vat|salary|loan|interest|budget|roi|fee|commission)/i', $msg) ? 'tool' : 'app'));
-        try {
-            [$reply, $links] = auto_build_requested($msg, $mode, !empty($_POST['guide']));
-        } catch (Throwable $e) {
-            $reply = 'Something went wrong: ' . $e->getMessage();
-            auto_progress('Error: ' . $e->getMessage());
-        }
-        auto_progress_end(!empty($links));
+        $say('you', $msg);
+        $say('site', $links ? 'Newest pages the site built (' . count($items) . ' live in total). To take one down, type: remove its-slug' : 'The site has not built anything yet.', $links);
+        $ajax ? $json(['job' => false]) : redirect('/admin/build');
     }
-    $history[] = ['who' => 'site', 'text' => $reply, 'links' => $links, 'at' => date('Y-m-d H:i')];
-    chat_write('chat.json', array_slice($history, -100));
+    $mode = (string) ($_POST['mode'] ?? 'auto');
+    if (preg_match('/^(product|sell)\s*:\s*/i', $msg)) {
+        $mode = 'product';
+        $msg = (string) preg_replace('/^(product|sell)\s*:\s*/i', '', $msg);
+    }
+    $say('you', ($mode === 'product' ? 'product: ' : '') . $msg);
+    $err = job_create($msg, $mode, !empty($_POST['guide']));
+    if ($err !== '') {
+        $say('site', $err);
+        $ajax ? $json(['job' => false]) : redirect('/admin/build');
+    }
+    if ($ajax) {
+        $json(['job' => true]);
+    }
+    // Without JavaScript: run the steps here (may hit the host's time limit on long builds).
+    for ($i = 0; $i < 12; $i++) {
+        $r = job_step(static function (string $reply, array $links) use ($say): void {
+            $say('site', $reply, $links);
+        });
+        if ($r['done']) {
+            break;
+        }
+    }
     redirect('/admin/build');
 }
 

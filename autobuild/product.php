@@ -396,6 +396,12 @@ function auto_make_product(string $request = ''): array
     if (!$p) {
         return ['Gemini\'s product did not pass the checks 3 times, nothing was added. Last reason: ' . $why, []];
     }
+    return product_save($p);
+}
+
+/** Saves a checked product: PDF, cover, shop row, promotion. Returns [message, links]. */
+function product_save(array $p): array
+{
     auto_progress('Checks passed: ' . $p['words'] . ' words, ' . count($p['sections']) . ' sections, price ' . money_fmt($p['price_cents']), 75);
     auto_progress('Laying out the PDF...', 80);
     $bin = product_pdf($p);
