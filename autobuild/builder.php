@@ -40,8 +40,58 @@ function auto_dir(string $sub): string
     return $d;
 }
 
+/**
+ * Live progress for the build chat's terminal. Only active while the chat runs
+ * a build (auto_progress_start); the daily cron is not affected.
+ */
+function auto_progress_start(string $mode): void
+{
+    $GLOBALS['AUTO_PROGRESS'] = ['file' => auto_dir('') . '/progress.json', 'mode' => $mode];
+    $hist = json_decode((string) @file_get_contents(auto_dir('') . '/durations.json'), true) ?: [];
+    $runs = array_slice($hist[$mode] ?? [], -5);
+    $eta = $runs ? (int) round(array_sum($runs) / count($runs)) : (['tool' => 110, 'app' => 90, 'product' => 150][$mode] ?? 100);
+    @file_put_contents($GLOBALS['AUTO_PROGRESS']['file'], json_encode(['start' => time(), 'eta' => $eta, 'mode' => $mode, 'pct' => 2, 'done' => false, 'lines' => []]), LOCK_EX);
+}
+
+function auto_progress(string $msg, ?int $pct = null): void
+{
+    $p = $GLOBALS['AUTO_PROGRESS'] ?? null;
+    if (!$p) {
+        return;
+    }
+    $d = json_decode((string) @file_get_contents($p['file']), true) ?: ['start' => time(), 'eta' => 100, 'lines' => []];
+    $d['lines'][] = ['t' => time() - (int) $d['start'], 'm' => mb_substr($msg, 0, 300)];
+    $d['lines'] = array_slice($d['lines'], -80);
+    if ($pct !== null) {
+        $d['pct'] = max((int) ($d['pct'] ?? 0), min(100, $pct));
+    }
+    @file_put_contents($p['file'], json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+}
+
+function auto_progress_end(bool $ok): void
+{
+    $p = $GLOBALS['AUTO_PROGRESS'] ?? null;
+    if (!$p) {
+        return;
+    }
+    $d = json_decode((string) @file_get_contents($p['file']), true) ?: [];
+    $took = time() - (int) ($d['start'] ?? time());
+    $d['done'] = true;
+    $d['pct'] = 100;
+    $d['lines'][] = ['t' => $took, 'm' => $ok ? "✔ Finished in {$took}s" : "✖ Stopped after {$took}s"];
+    @file_put_contents($p['file'], json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+    if ($ok && $took > 5) {
+        $hf = auto_dir('') . '/durations.json';
+        $hist = json_decode((string) @file_get_contents($hf), true) ?: [];
+        $hist[$p['mode']] = array_slice(array_merge($hist[$p['mode']] ?? [], [$took]), -10);
+        @file_put_contents($hf, json_encode($hist), LOCK_EX);
+    }
+    unset($GLOBALS['AUTO_PROGRESS']);
+}
+
 function auto_log(string $msg): void
 {
+    auto_progress($msg);
     @file_put_contents(auto_dir('') . '/log.txt', '[' . date('Y-m-d H:i:s') . '] ' . $msg . "\n", FILE_APPEND | LOCK_EX);
     if (PHP_SAPI === 'cli') {
         echo $msg . "\n";
@@ -65,8 +115,11 @@ function auto_ai(string $system, string $user): array
     if (strpos($base, 'generativelanguage.googleapis.com') !== false) {
         $payload['reasoning_effort'] = 'low'; // much faster on Gemini, keeps cron runs short
     }
+    auto_progress('$ gemini --model ' . $model . '  (writing... this is the slow part)', null);
+    $t0 = microtime(true);
     $res = http_json('POST', $base . '/chat/completions', $payload, ['Authorization: Bearer ' . $key], 180);
     if ($res['status'] === 400) {
+        auto_progress('  provider refused JSON mode, asking again in plain mode');
         // Some OpenAI-compatible providers (or models) reject response_format; the prompt already asks for JSON.
         unset($payload['response_format']);
         $res = http_json('POST', $base . '/chat/completions', $payload, ['Authorization: Bearer ' . $key], 180);
@@ -82,6 +135,35 @@ function auto_ai(string $system, string $user): array
     }
     if (!is_array($data)) {
         throw new RuntimeException('AI did not return valid JSON');
+    }
+    auto_progress(sprintf('  Gemini answered in %.0fs (%s characters)', microtime(true) - $t0, number_format(strlen($text))));
+    foreach (['slug', 'title', 'h1', 'category'] as $k) {
+        if (is_string($data[$k] ?? null)) {
+            auto_progress("  $k: " . $data[$k]);
+        }
+    }
+    foreach (array_slice((array) ($data['fields'] ?? []), 0, 8) as $f) {
+        if (is_array($f) && isset($f['label'])) {
+            auto_progress('  + input  ' . $f['label']);
+        }
+    }
+    foreach (array_slice((array) ($data['outputs'] ?? []), 0, 6) as $o) {
+        if (is_array($o) && isset($o['label'], $o['expr'])) {
+            auto_progress('  = ' . $o['label'] . '  :=  ' . $o['expr']);
+        }
+    }
+    foreach (array_slice((array) ($data['sections'] ?? []), 0, 16) as $s) {
+        if (is_array($s) && isset($s['heading'])) {
+            auto_progress('  § ' . $s['heading']);
+        }
+    }
+    if (is_string($data['html'] ?? null)) {
+        foreach (array_slice(preg_split('/\R/', trim($data['html'])), 0, 18) as $l) {
+            if (trim($l) !== '') {
+                auto_progress('  | ' . mb_substr(rtrim($l), 0, 110));
+            }
+        }
+        auto_progress('  | ... ' . number_format(strlen($data['html'])) . ' bytes of code in total');
     }
     return $data;
 }
@@ -420,7 +502,10 @@ function auto_build_requested(string $request, string $mode = 'auto', bool $with
     $promos = [];
     $errors = [];
     $item = null;
+    auto_progress('Request: "' . $request . '"', 3);
+    auto_progress('Type: ' . ($mode === 'tool' ? 'calculator (numbers + formulas)' : 'code-written tool (sandboxed HTML + JS)'));
     for ($try = 1; $try <= 3 && !$item; $try++) {
+        auto_progress("Attempt $try/3: asking Gemini to " . ($mode === 'tool' ? 'design the calculator' : 'write the code'), 8 + ($try - 1) * 15);
         try {
             if ($mode === 'tool') {
                 $item = auto_build_tool(auto_existing(), $request);
@@ -443,13 +528,16 @@ function auto_build_requested(string $request, string $mode = 'auto', bool $with
     if (!$item) {
         return ['Gemini\'s answer did not pass the safety checks 3 times, so nothing was published. Try saying it a bit differently. Last reason: ' . end($errors), []];
     }
+    auto_progress('Safety checks passed, saved and live: /' . $item['slug'], $withGuide && $mode === 'tool' ? 50 : 80);
     auto_log('admin chat published /' . $item['slug']);
     $made[] = '/' . $item['slug'];
     $guideSlug = '';
     if ($withGuide && $mode === 'tool') {
         for ($try = 1; $try <= 2; $try++) {
+            auto_progress("Writing the guide (attempt $try/2)", 55);
             try {
                 $guide = auto_build_guide(auto_existing(), $item);
+                auto_progress('Guide saved: /' . $guide['slug'], 88);
                 file_put_contents(auto_dir('guides') . '/' . $guide['slug'] . '.json', json_encode($guide, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
                 $made[] = '/' . $guide['slug'];
                 $guideSlug = $guide['slug'];
@@ -463,11 +551,13 @@ function auto_build_requested(string $request, string $mode = 'auto', bool $with
             }
         }
     }
+    auto_progress('Drawing the share image, writing the caption, posting', 92);
     try {
         promo_item($item + ['kind' => 'tool'], $guideSlug);
     } catch (Throwable $e) {
         auto_log('promotion failed for /' . $item['slug'] . ': ' . $e->getMessage());
     }
+    auto_progress('Telling search engines (IndexNow)', 97);
     auto_indexnow($made);
     $kind = $mode === 'tool' ? 'calculator' : 'code-written tool';
     return ['Done. I built "' . $item['nav'] . '" as a ' . $kind . ($guideSlug ? ' with a guide' : '') . ' and it is live now.', $made];

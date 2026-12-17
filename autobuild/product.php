@@ -380,7 +380,9 @@ function auto_make_product(string $request = ''): array
     }
     $p = null;
     $why = '';
+    auto_progress('Product request: ' . ($request !== '' ? '"' . $request . '"' : 'the site picks one from market research'), 3);
     for ($try = 1; $try <= 3 && !$p; $try++) {
+        auto_progress("Attempt $try/3: Gemini is writing the product (2500-4000 words)", 6 + ($try - 1) * 20);
         try {
             $p = product_validate(product_ask($request));
         } catch (Throwable $e) {
@@ -394,7 +396,11 @@ function auto_make_product(string $request = ''): array
     if (!$p) {
         return ['Gemini\'s product did not pass the checks 3 times, nothing was added. Last reason: ' . $why, []];
     }
+    auto_progress('Checks passed: ' . $p['words'] . ' words, ' . count($p['sections']) . ' sections, price ' . money_fmt($p['price_cents']), 75);
+    auto_progress('Laying out the PDF...', 80);
     $bin = product_pdf($p);
+    auto_progress('  PDF ready: ' . number_format(strlen($bin) / 1024, 1) . ' KB', 85);
+    auto_progress('Drawing the shop cover', 88);
     $fileRel = 'files/' . bin2hex(random_bytes(16)) . '.pdf';
     file_put_contents(shop_storage('files') . '/' . basename($fileRel), $bin, LOCK_EX);
     $cover = product_cover($p);
@@ -407,6 +413,7 @@ function auto_make_product(string $request = ''): array
         'Made by the auto-builder (' . $p['words'] . ' words). Download the file to read it before approving.',
     ]);
     $id = (int) db()->lastInsertId();
+    auto_progress('Added to the shop: /shop/p/' . $slug . ($live ? ' (live)' : ' (waiting for your Approve)'), 95);
     auto_log("product made: /shop/p/$slug ({$p['words']} words, " . ($live ? 'live' : 'waiting for approval') . ')');
     if ($live) {
         product_promote($id);

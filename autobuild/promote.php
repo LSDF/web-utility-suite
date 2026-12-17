@@ -139,6 +139,7 @@ function promo_autopost(string $caption, string $img, string $url): array
     $graph = 'https://graph.facebook.com/' . $v;
     $done = [];
     $page = (string) env('META_PAGE_ID', '');
+    auto_progress('Posting to Facebook' . (env('IG_USER_ID', '') ? ' and Instagram' : '') . '...');
     if ($page !== '') {
         $res = $img !== ''
             ? http_request('POST', "$graph/$page/photos", ['body' => http_build_query(['url' => $img, 'caption' => $caption, 'access_token' => $token]), 'timeout' => 60])

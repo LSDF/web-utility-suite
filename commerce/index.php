@@ -970,6 +970,18 @@ function chat_locked_until(): int
 function page_admin_build(): void
 {
     require_admin();
+    if (isset($_GET['progress'])) {
+        header('Content-Type: application/json');
+        header('Cache-Control: no-store');
+        if (!chat_unlocked()) {
+            exit('{}');
+        }
+        session_write_close();
+        $f = WUS_ROOT . '/storage/autobuild/progress.json';
+        $d = is_file($f) ? (json_decode((string) file_get_contents($f), true) ?: []) : [];
+        $d['now'] = time();
+        exit(json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    }
     $pinSet = (string) env('ADMIN_CHAT_PIN', '') !== '';
     $unlocked = $pinSet && chat_unlocked();
     $lockedUntil = chat_locked_until();
@@ -1007,10 +1019,41 @@ function page_admin_build(): void
       <label><input type="checkbox" name="guide" value="1" checked> Also write a guide (calculators only)</label>
     </div>
     <button class="btn btn-primary mt-3" type="submit" id="buildbtn">Build it</button>
-    <p class="mt-2 text-xs text-slate-500">Building takes 30 seconds to 2 minutes. Keep this page open.</p>
+    <p class="mt-2 text-xs text-slate-500">Building takes about 1-3 minutes. A live terminal shows every step and the time left. Keep this page open.</p>
   </form>
   <form method="post" action="/admin/build" class="mt-2"><?= csrf_field() ?><input type="hidden" name="do" value="lock"><button class="btn btn-ghost btn-sm" type="submit">Lock the chat</button></form>
-  <script>document.getElementById('buildform').addEventListener('submit',function(){var b=document.getElementById('buildbtn');b.disabled=true;b.textContent='Building... please wait';});var c=document.getElementById('chatlog');c.scrollTop=c.scrollHeight;</script>
+  <div id="term" class="mt-4" hidden style="background:#0b0f14;border:1px solid #1f2937;border-radius:14px;overflow:hidden;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d1fae5">
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#111827;color:#9ca3af;font-size:12px">
+      <span style="width:10px;height:10px;border-radius:50%;background:#ef4444"></span><span style="width:10px;height:10px;border-radius:50%;background:#f59e0b"></span><span style="width:10px;height:10px;border-radius:50%;background:#22c55e"></span>
+      <span style="margin-left:6px">shehanly-builder</span><span id="tclock" style="margin-left:auto;color:#fbbf24"></span>
+    </div>
+    <div style="height:6px;background:#1f2937"><div id="tbar" style="height:6px;width:2%;background:linear-gradient(90deg,#22c55e,#3b82f6);transition:width .8s"></div></div>
+    <pre id="tout" style="margin:0;padding:12px 14px;height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word"></pre>
+  </div>
+  <script>
+  (function(){
+    var form=document.getElementById('buildform'),btn=document.getElementById('buildbtn'),term=document.getElementById('term'),out=document.getElementById('tout'),bar=document.getElementById('tbar'),clock=document.getElementById('tclock');
+    var c=document.getElementById('chatlog');c.scrollTop=c.scrollHeight;
+    var shown=0,queue=[],typing=false,state=null,poll=null,tick=null,t0=0;
+    function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
+    function type(){if(typing||!queue.length)return;typing=true;var line=queue.shift(),i=0,span=document.createElement('div');
+      span.style.color=/^\s*(Error|✖)|rejected/.test(line)?'#fca5a5':(/^\$/.test(line)?'#93c5fd':(/^\s*[|§+=]/.test(line)?'#a7f3d0':'#e5e7eb'));out.appendChild(span);
+      (function step(){i+=Math.max(1,Math.ceil(line.length/40));span.textContent=line.slice(0,i);out.scrollTop=out.scrollHeight;if(i<line.length){setTimeout(step,12);}else{typing=false;type();}})();}
+    function render(){if(!state||!state.start)return;var el=(Date.now()/1000)-t0;var left=state.done?0:(state.eta-el);
+      var pct=state.done?100:Math.max(state.pct||2,Math.min(95,el/state.eta*100));bar.style.width=pct+'%';
+      clock.textContent=state.done?('done in '+fmt(el)):(left>5?('about '+fmt(left)+' left'):'almost done...')+'  ·  '+fmt(el)+' elapsed';}
+    function fetchProgress(){fetch('/admin/build?progress=1',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+      if(!d||!d.start)return;if(!state||d.start!==state.start){t0=Date.now()/1000-((d.now||d.start)-d.start);}state=d;
+      var lines=d.lines||[];for(;shown<lines.length;shown++){queue.push('['+fmt(lines[shown].t)+'] '+lines[shown].m);}type();render();}).catch(function(){});}
+    form.addEventListener('submit',function(ev){ev.preventDefault();btn.disabled=true;btn.textContent='Building...';term.hidden=false;out.textContent='';shown=0;state=null;
+      queue.push('$ build "'+form.msg.value.trim().slice(0,120)+'"');type();
+      var fd=new FormData(form);setTimeout(function(){poll=setInterval(fetchProgress,1200);fetchProgress();},700);tick=setInterval(render,1000);
+      fetch(form.action,{method:'POST',body:fd,credentials:'same-origin'}).then(function(){return new Promise(function(r){setTimeout(r,1500);});}).then(fetchProgress).then(function(){
+        setTimeout(function(){clearInterval(poll);clearInterval(tick);queue.push('Opening the result...');type();setTimeout(function(){location.reload();},1800);},1500);
+      }).catch(function(){clearInterval(poll);queue.push('Connection dropped. The build may still finish, reload in a minute.');type();btn.disabled=false;btn.textContent='Build it';});
+    });
+  })();
+  </script>
 <?php endif; ?>
 <?php }, ['noindex' => true, 'crumbs' => [['Admin', '/admin'], ['Build chat', null]]]);
 }
@@ -1077,19 +1120,28 @@ function admin_build_post(): void
         @set_time_limit(300);
         @ignore_user_abort(true);
         require_once WUS_ROOT . '/autobuild/product.php';
+        session_write_close();
+        auto_progress_start('product');
         try {
             [$reply, $links] = auto_make_product(preg_replace('/^(product|sell)\s*:\s*/i', '', $msg));
         } catch (Throwable $e) {
             $reply = 'Something went wrong: ' . $e->getMessage();
+            auto_progress('Error: ' . $e->getMessage());
         }
+        auto_progress_end(!empty($links));
     } else {
         @set_time_limit(300);
         @ignore_user_abort(true);
+        $mode = (string) ($_POST['mode'] ?? 'auto');
+        session_write_close();
+        auto_progress_start($mode === 'app' ? 'app' : ($mode === 'tool' || preg_match('/\b(calculat|calc|cost|price|profit|margin|rate|percent|tax|vat|salary|loan|interest|budget|roi|fee|commission)/i', $msg) ? 'tool' : 'app'));
         try {
-            [$reply, $links] = auto_build_requested($msg, (string) ($_POST['mode'] ?? 'auto'), !empty($_POST['guide']));
+            [$reply, $links] = auto_build_requested($msg, $mode, !empty($_POST['guide']));
         } catch (Throwable $e) {
             $reply = 'Something went wrong: ' . $e->getMessage();
+            auto_progress('Error: ' . $e->getMessage());
         }
+        auto_progress_end(!empty($links));
     }
     $history[] = ['who' => 'site', 'text' => $reply, 'links' => $links, 'at' => date('Y-m-d H:i')];
     chat_write('chat.json', array_slice($history, -100));
