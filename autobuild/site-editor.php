@@ -305,6 +305,9 @@ function site_ai_change(string $instruction): array
             if (!($c['set'] ?? []) && !$newPages && !$delete) {
                 return [site_clean_text($c['reply'] ?? 'I could not turn that into a change. Try saying it differently.', 600, 'reply'), []];
             }
+            if (auto_should_stop()) {
+                return ['Stopped. Nothing was changed.', []];
+            }
             auto_progress('Checks passed, saved as a DRAFT (nothing is public until you click Publish)', 85);
             $changes = [];
             $before = site_settings(true);

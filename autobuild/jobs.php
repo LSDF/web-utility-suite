@@ -33,6 +33,34 @@ function job_write(array $j): void
     rename($tmp, job_file());
 }
 
+/** Stop was pressed for the job this request is running. */
+function job_stopped_now(): bool
+{
+    $id = $GLOBALS['JOB_ID'] ?? '';
+    if ($id === '') {
+        return false;
+    }
+    $j = job_read();
+    return !empty($j['stopped']) || ($j['id'] ?? '') !== $id;
+}
+
+/** Stops the running build. Anything already published stays (and can be removed). Returns a message. */
+function job_stop(): string
+{
+    $j = job_read();
+    if (!$j || !empty($j['done'])) {
+        return 'Nothing is running.';
+    }
+    $j['done'] = true;
+    $j['stopped'] = true;
+    job_write($j);
+    auto_progress_resume($j['mode']);
+    auto_progress('■ Stopped by you');
+    auto_progress_end(false);
+    $made = $j['made'] ?? [];
+    return 'Stopped.' . ($made ? ' These were already live before you pressed Stop: ' . implode(', ', $made) . ' (type "remove <slug>" to take one down).' : ' Nothing from that request was published.');
+}
+
 /** A job that is not done and was touched in the last 6 minutes. */
 function job_running(): ?array
 {
@@ -100,6 +128,8 @@ function job_step(callable $finish): array
         return ['done' => true, 'busy' => false];
     }
     auto_progress_resume($j['mode']);
+    $GLOBALS['JOB_ID'] = (string) $j['id'];
+    $stopped = static fn (): array => ['done' => true, 'busy' => false, 'stopped' => true];
     $end = static function (array $j, string $reply, array $links, bool $ok) use ($finish): array {
         $j['done'] = true;
         job_write($j);
@@ -116,6 +146,9 @@ function job_step(callable $finish): array
                     job_write($j);
                     try {
                         [$m, $l] = auto_guide_for_next_tool();
+                        if (job_stopped_now()) {
+                            return $stopped();
+                        }
                         auto_progress('  ' . $m);
                         if (!$l) {
                             return $end($j, $j['made'] ? 'Wrote ' . count($j['made']) . ' guides. ' . $m : $m, $j['made'], (bool) $j['made']);
@@ -135,6 +168,9 @@ function job_step(callable $finish): array
                 if ($j['mode'] === 'site') {
                     require_once __DIR__ . '/site-editor.php';
                     [$reply, $links] = site_ai_change($j['request']);
+                    if (job_stopped_now()) {
+                        return $stopped();
+                    }
                     return $end($j, $reply, $links, $links || strpos($reply, 'draft') !== false);
                 }
                 $j['tries']++;
@@ -149,12 +185,21 @@ function job_step(callable $finish): array
                 try {
                     if ($j['mode'] === 'product') {
                         $j['product'] = product_validate(product_ask($j['request']));
+                        if (job_stopped_now()) {
+                            return $stopped();
+                        }
                         $j['stage'] = 'product_save';
                     } elseif ($j['mode'] === 'tool') {
                         $item = auto_build_tool(auto_existing(), $j['request']);
+                        if (job_stopped_now()) {
+                            return $stopped();
+                        }
                         file_put_contents(auto_dir('tools') . '/' . $item['slug'] . '.json', json_encode($item, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
                     } else {
                         $item = auto_build_app(auto_existing(), $j['request']);
+                        if (job_stopped_now()) {
+                            return $stopped();
+                        }
                         file_put_contents(auto_dir('apps') . '/' . $item['slug'] . '.html', $item['html'], LOCK_EX);
                         unset($item['html']);
                         file_put_contents(auto_dir('tools') . '/' . $item['slug'] . '.json', json_encode($item, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
@@ -186,6 +231,9 @@ function job_step(callable $finish): array
                 job_write($j);
                 try {
                     $guide = auto_build_guide(auto_existing(), $j['item']);
+                    if (job_stopped_now()) {
+                        return $stopped();
+                    }
                     file_put_contents(auto_dir('guides') . '/' . $guide['slug'] . '.json', json_encode($guide, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
                     $j['made'][] = '/' . $guide['slug'];
                     $j['guideSlug'] = $guide['slug'];

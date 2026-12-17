@@ -1056,10 +1056,11 @@ function page_admin_build(): void
     <p class="mt-2 text-xs text-slate-500">Building takes about 1-3 minutes. A live terminal shows every step and the time left. Keep this page open.</p>
   </form>
   <form method="post" action="/admin/build" class="mt-2"><?= csrf_field() ?><input type="hidden" name="do" value="lock"><button class="btn btn-ghost btn-sm" type="submit">Lock the chat</button></form>
+  <form method="post" action="/admin/build" class="mt-2" onsubmit="return confirm('Clear all messages in this chat? (The audit log keeps its record.)')"><?= csrf_field() ?><input type="hidden" name="do" value="clear"><button class="btn btn-ghost btn-sm" type="submit">Clear chat</button></form>
   <div id="term" class="mt-4" hidden style="background:#0b0f14;border:1px solid #1f2937;border-radius:14px;overflow:hidden;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d1fae5">
     <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#111827;color:#9ca3af;font-size:12px">
       <span style="width:10px;height:10px;border-radius:50%;background:#ef4444"></span><span style="width:10px;height:10px;border-radius:50%;background:#f59e0b"></span><span style="width:10px;height:10px;border-radius:50%;background:#22c55e"></span>
-      <span style="margin-left:6px">shehanly-builder</span><span id="tclock" style="margin-left:auto;color:#fbbf24"></span>
+      <span style="margin-left:6px">shehanly-builder</span><span id="tclock" style="margin-left:auto;color:#fbbf24"></span><button type="button" id="tstop" style="margin-left:10px;background:#dc2626;color:#fff;border:0;border-radius:8px;padding:3px 10px;font:600 12px system-ui,sans-serif;cursor:pointer">■ Stop</button>
     </div>
     <div style="height:6px;background:#1f2937"><div id="tbar" style="height:6px;width:2%;background:linear-gradient(90deg,#22c55e,#3b82f6);transition:width .8s"></div></div>
     <pre id="tout" style="margin:0;padding:12px 14px;height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word"></pre>
@@ -1083,8 +1084,11 @@ function page_admin_build(): void
     function post(data){var fd=new FormData();fd.append('_csrf',csrf);for(var k in data)fd.append(k,data[k]);
       return fetch('/admin/build',{method:'POST',body:fd,credentials:'same-origin',headers:{'X-Requested-With':'fetch'}}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});}
     function finish(){clearInterval(poll);clearInterval(tick);fetchProgress().then(function(){queue.push('Opening the result...');type();setTimeout(function(){location.reload();},2200);});}
-    function step(){if(Date.now()>deadline){queue.push('Stopped waiting after 12 minutes. Reload the page later to see the result.');type();return;}
-      post({do:'step'}).then(function(r){if(r.error){location.reload();return;}if(r.done){finish();return;}setTimeout(step,r.busy?3000:300);})
+    var stopped=false;
+    document.getElementById('tstop').addEventListener('click',function(){if(stopped||!confirm('Stop this build? Anything not saved yet is thrown away.'))return;stopped=true;this.disabled=true;this.textContent='Stopping...';
+      post({do:'stop'}).then(function(){queue.push('■ Stop requested. Wrapping up...');type();setTimeout(finish,1200);}).catch(function(){location.reload();});});
+    function step(){if(stopped)return;if(Date.now()>deadline){queue.push('Stopped waiting after 12 minutes. Reload the page later to see the result.');type();return;}
+      post({do:'step'}).then(function(r){if(stopped)return;if(r.error){location.reload();return;}if(r.done){finish();return;}setTimeout(step,r.busy?3000:300);})
       .catch(function(e){queue.push('  (connection hiccup: '+e.message+', carrying on...)');type();setTimeout(step,4000);});}
     function watch(){term.hidden=false;btn.disabled=true;btn.textContent='Building...';deadline=Date.now()+12*60000;
       poll=setInterval(fetchProgress,1200);tick=setInterval(render,1000);fetchProgress();step();}
@@ -1160,6 +1164,17 @@ function admin_build_post(): void
             $say('site', $reply, $links);
             site_audit('chat.result', ['reply' => mb_substr($reply, 0, 300), 'links' => $links]);
         }));
+    }
+    if ($do === 'clear' || preg_match('/^\s*(clear|clear chat|clear the chat)\s*$/i', (string) ($_POST['msg'] ?? ''))) {
+        chat_write('chat.json', []);
+        site_audit('chat.clear', []);
+        $ajax ? $json(['job' => false]) : redirect('/admin/build');
+    }
+    if ($do === 'stop') {
+        $m = job_stop();
+        site_audit('chat.stop', ['result' => $m]);
+        $say('site', $m);
+        $ajax ? $json(['stopped' => true]) : redirect('/admin/build');
     }
     if ($do === 'publish' || $do === 'discard') {
         require_once WUS_ROOT . '/autobuild/site-editor.php';

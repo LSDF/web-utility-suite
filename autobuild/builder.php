@@ -120,6 +120,12 @@ function auto_progress_end(bool $ok): void
     unset($GLOBALS['AUTO_PROGRESS']);
 }
 
+/** True when the owner pressed Stop on the build that is running (see jobs.php). */
+function auto_should_stop(): bool
+{
+    return function_exists('job_stopped_now') && job_stopped_now();
+}
+
 function auto_log(string $msg): void
 {
     auto_progress($msg);
@@ -830,6 +836,9 @@ function auto_guide_for_next_tool(): array
         $skip[$slug] = ($skip[$slug] ?? 0) + 1;
         @file_put_contents(auto_dir('') . '/guide-skip.json', json_encode($skip), LOCK_EX);
         throw $e;
+    }
+    if (auto_should_stop()) {
+        return ['Stopped before saving.', []];
     }
     file_put_contents(auto_dir('guides') . '/' . $guide['slug'] . '.json', json_encode($guide, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
     auto_log('published guide /' . $guide['slug'] . ' for /' . $slug . ' (' . $guide['words'] . ' words)');
