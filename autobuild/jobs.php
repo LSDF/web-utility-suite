@@ -48,13 +48,24 @@ function job_create(string $request, string $mode, bool $withGuide): string
     }
     $request = trim(preg_replace('/\s+/', ' ', strip_tags($request)) ?? '');
     $request = mb_substr(str_replace('"', "'", $request), 0, 600);
+    if ($mode === 'guides') {
+        $todo = count(auto_tools_without_guides());
+        if ($todo === 0) {
+            return 'Every tool already has a guide.';
+        }
+        auto_progress_start('guides');
+        auto_progress($todo . ' tools have no guide yet. Writing up to ' . min($todo, preg_match('/(\d+)/', $request, $mm) ? max(1, min(10, (int) $mm[1])) : 5) . ' now; the daily job does the rest.', 3);
+        job_write(['id' => bin2hex(random_bytes(6)), 'mode' => 'guides', 'request' => $request, 'guide' => false, 'stage' => 'main', 'tries' => 0, 'gtries' => 0,
+            'want' => min($todo, preg_match('/(\d+)/', $request, $mm) ? max(1, min(10, (int) $mm[1])) : 5), 'made' => [], 'fails' => 0, 'guideSlug' => '', 'done' => false, 'started' => time()]);
+        return '';
+    }
     if ($mode !== 'product' && mb_strlen($request) < 4 && !preg_match('/^undo$/i', $request)) {
         return 'Tell me what to build, for example: "a gym membership cost calculator".';
     }
     if ($request !== '' && preg_match(AUTO_BANNED, $request)) {
         return 'I can\'t build that one: it touches a topic AdSense does not allow (hacking, spying, gambling, adult, weapons, drugs, downloaders, fake documents...).';
     }
-    if ($mode === 'site') {
+    if ($mode === 'site' || $mode === 'guides') {
         // handled below
     } elseif ($mode === 'product') {
         require_once __DIR__ . '/product.php';
@@ -66,7 +77,7 @@ function job_create(string $request, string $mode, bool $withGuide): string
     }
     auto_progress_start($mode);
     auto_progress('Request: "' . ($request !== '' ? $request : 'site picks from market research') . '"', 3);
-    auto_progress('Type: ' . ['tool' => 'calculator (numbers + formulas)', 'app' => 'code-written tool (sandboxed HTML + JS)', 'product' => 'digital product to sell (PDF)', 'site' => 'site change (design, homepage, pages, menus)'][$mode]);
+    auto_progress('Type: ' . ['tool' => 'calculator (numbers + formulas)', 'app' => 'code-written tool (sandboxed HTML + JS)', 'product' => 'digital product to sell (PDF)', 'site' => 'site change (design, homepage, pages, menus)', 'guides' => 'guides for tools that have none yet'][$mode]);
     job_write(['id' => bin2hex(random_bytes(6)), 'mode' => $mode, 'request' => $request, 'guide' => $withGuide && $mode === 'tool',
         'stage' => 'main', 'tries' => 0, 'gtries' => 0, 'made' => [], 'guideSlug' => '', 'done' => false, 'started' => time()]);
     return '';
@@ -99,6 +110,28 @@ function job_step(callable $finish): array
     try {
         switch ($j['stage']) {
             case 'main':
+                if ($j['mode'] === 'guides') {
+                    $n = count($j['made']) + 1;
+                    auto_progress("Guide $n of {$j['want']}", (int) (5 + 90 * (count($j['made']) / max(1, $j['want']))));
+                    job_write($j);
+                    try {
+                        [$m, $l] = auto_guide_for_next_tool();
+                        auto_progress('  ' . $m);
+                        if (!$l) {
+                            return $end($j, $j['made'] ? 'Wrote ' . count($j['made']) . ' guides. ' . $m : $m, $j['made'], (bool) $j['made']);
+                        }
+                        $j['made'] = array_merge($j['made'], $l);
+                    } catch (Throwable $e) {
+                        $j['fails'] = ($j['fails'] ?? 0) + 1;
+                        auto_log('guide rejected: ' . $e->getMessage());
+                    }
+                    if (count($j['made']) >= $j['want'] || ($j['fails'] ?? 0) >= 4) {
+                        $left = count(auto_tools_without_guides());
+                        return $end($j, 'Wrote ' . count($j['made']) . ' guides for tools that had none. ' . $left . ' tools still need one; the daily job keeps going, or ask me again.', $j['made'], (bool) $j['made']);
+                    }
+                    job_write($j);
+                    return ['done' => false, 'busy' => false];
+                }
                 if ($j['mode'] === 'site') {
                     require_once __DIR__ . '/site-editor.php';
                     [$reply, $links] = site_ai_change($j['request']);

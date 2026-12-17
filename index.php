@@ -197,8 +197,8 @@ if ($isTool) {
 /* Guides written for this tool (slug starts with the tool slug) */
 $toolGuides = [];
 if ($isTool) {
-    foreach ($allRoutes as $r) {
-        if (!empty($r['published']) && strpos((string) $r['slug'], (string) $route['slug']) === 0) { $toolGuides[] = $r; }
+    foreach (wus_guides_for_tool((string) $route['slug']) as $gs) {
+        if (isset($allRoutes[$gs])) { $toolGuides[] = $allRoutes[$gs]; }
     }
 }
 

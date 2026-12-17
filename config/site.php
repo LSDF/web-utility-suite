@@ -262,3 +262,40 @@ function site_audit_tail(int $n = 15): array
     $lines = array_slice(file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [], -$n);
     return array_reverse(array_map(static fn ($l) => json_decode($l, true) ?: [], $lines));
 }
+
+/**
+ * Guides that belong to a tool: slug starts with the tool's slug, or the
+ * guide's body links to the tool. Returns [tool slug => [guide slugs]].
+ */
+function wus_guide_map(): array
+{
+    static $map = null;
+    if ($map !== null) {
+        return $map;
+    }
+    $map = [];
+    $all = wus_all_routes();
+    foreach ($all as $g) {
+        if (empty($g['published']) || empty($g['body']) || !is_array($g['body'])) {
+            continue;
+        }
+        foreach ($g['body'] as $b) {
+            $href = is_array($b) ? (string) ($b['link']['href'] ?? '') : '';
+            if (preg_match('#^/([a-z0-9-]+)$#', $href, $m) && isset($all[$m[1]]) && ($all[$m[1]]['type'] ?? 'tool') === 'tool') {
+                $map[$m[1]][$g['slug']] = true;
+            }
+        }
+        foreach ($all as $t) {
+            if (($t['type'] ?? 'tool') === 'tool' && !empty($t['slug']) && strpos((string) $g['slug'], $t['slug'] . '-') === 0) {
+                $map[$t['slug']][$g['slug']] = true;
+            }
+        }
+    }
+    $map = array_map('array_keys', $map);
+    return $map;
+}
+
+function wus_guides_for_tool(string $slug): array
+{
+    return wus_guide_map()[$slug] ?? [];
+}

@@ -439,9 +439,22 @@ function auto_build_tool(array $existing, string $request = ''): array
 function auto_build_guide(array $existing, array $tool): array
 {
     $sys = AUTO_VOICE . ' Reply with one JSON object only.';
-    $user = 'Write a long, practical guide (at least 1,100 words of body text) about the real problem that this new tool solves: '
-        . json_encode(['name' => $tool['nav'], 'url' => '/' . $tool['slug'], 'what it does' => $tool['intro'], 'inputs' => array_column($tool['fields'], 'label'), 'outputs' => array_column($tool['outputs'], 'label')])
-        . '. Write as Shehan, from experience, with a worked example using realistic numbers and the formula explained step by step, common mistakes, and when the result can mislead. '
+    $calc = !empty($tool['fields']) && !empty($tool['outputs']);
+    $info = ['name' => $tool['nav'], 'url' => '/' . $tool['slug'], 'what it does' => $tool['intro']];
+    if ($calc) {
+        $info['inputs'] = array_column($tool['fields'], 'label');
+        $info['outputs'] = array_column($tool['outputs'], 'label');
+    }
+    foreach (['steps' => 'how to use it', 'uses' => 'what people use it for', 'tips' => 'tips'] as $k => $label) {
+        if (!empty($tool[$k]) && is_array($tool[$k])) {
+            $info[$label] = array_slice($tool[$k], 0, 6);
+        }
+    }
+    $user = 'Write a long, practical guide (at least 1,100 words of body text) about the real problem that this tool on the site solves: '
+        . json_encode($info, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+        . ($calc
+            ? '. Write as Shehan, from experience, with a worked example using realistic numbers and the formula explained step by step, common mistakes, and when the result can mislead. '
+            : '. Write as Shehan, from experience: when and why people need this, a step-by-step walkthrough of doing the task with the tool on a realistic example, alternatives and their trade-offs, common mistakes, privacy or quality points to watch, and quick answers to typical problems. Only describe features listed above; do not invent buttons or settings. ')
         . 'JSON shape: {"slug":"descriptive-words-ending-in-guide","nav":"short name","title":"30-80 chars","h1":"heading","description":"100-160 chars",'
         . '"keywords":"comma separated","intro":"2-3 sentence summary","body":["paragraph text", {"h2":"Section heading"}, {"ul":["item","item"]}, ...] with 5-8 h2 sections and several paragraphs in each,'
         . '"faq":[[question, answer] x 4]}. Do not include links or HTML; links to the tool are added automatically.';
@@ -765,4 +778,66 @@ function auto_indexnow(array $paths): void
         'urlList' => array_map(static fn ($p) => $site . $p, array_merge($paths, ['/blog', '/sitemap.xml'])),
     ], [], 20);
     auto_log('IndexNow: HTTP ' . $res['status']);
+}
+
+/** Tools on the site that have no guide yet (hand-made and auto-built). */
+function auto_tools_without_guides(): array
+{
+    $all = wus_all_routes();
+    $out = [];
+    foreach ($all as $slug => $r) {
+        if (($r['type'] ?? 'tool') === 'tool' && $slug !== 'home' && !empty($r['nav']) && !wus_guides_for_tool((string) $slug)) {
+            $out[$slug] = $r;
+        }
+    }
+    return $out;
+}
+
+/** Writes the guide for one tool without a guide. Returns [message, links] or throws. */
+function auto_guide_for_next_tool(): array
+{
+    $todo = auto_tools_without_guides();
+    if (!$todo) {
+        return ['Every tool already has a guide.', []];
+    }
+    $content = [];
+    foreach (glob(WUS_ROOT . '/config/tool-content*.php') ?: [] as $f) {
+        $c = require $f;
+        if (is_array($c)) {
+            $content = array_replace($content, $c);
+        }
+    }
+    $skip = json_decode((string) @file_get_contents(auto_dir('') . '/guide-skip.json'), true) ?: [];
+    $slug = '';
+    foreach (array_keys($todo) as $s) {
+        if (($skip[$s] ?? 0) < 2) {
+            $slug = $s;
+            break;
+        }
+    }
+    if ($slug === '') {
+        return ['The tools left without a guide failed twice each; skipping them.', []];
+    }
+    $r = $todo[$slug];
+    $spec = auto_dir('tools') . "/$slug.json";
+    $auto = is_file($spec) ? (json_decode((string) file_get_contents($spec), true) ?: []) : [];
+    $tool = array_replace(['slug' => $slug, 'nav' => $r['nav'], 'intro' => $r['intro'] ?? $r['description'] ?? '', 'fields' => [], 'outputs' => []],
+        array_intersect_key($content[$slug] ?? [], ['steps' => 1, 'uses' => 1, 'tips' => 1]), $auto);
+    auto_progress('Writing a guide for /' . $slug . ' (' . $r['nav'] . '), ' . (count($todo) - 1) . ' tools left after this one');
+    try {
+        $guide = auto_build_guide(auto_existing(), $tool);
+    } catch (Throwable $e) {
+        $skip[$slug] = ($skip[$slug] ?? 0) + 1;
+        @file_put_contents(auto_dir('') . '/guide-skip.json', json_encode($skip), LOCK_EX);
+        throw $e;
+    }
+    file_put_contents(auto_dir('guides') . '/' . $guide['slug'] . '.json', json_encode($guide, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+    auto_log('published guide /' . $guide['slug'] . ' for /' . $slug . ' (' . $guide['words'] . ' words)');
+    try {
+        promo_item(['slug' => $guide['slug'], 'kind' => 'guide', 'h1' => $guide['h1'], 'intro' => $guide['intro'], 'keywords' => $guide['keywords'], 'category' => 'Guides', 'nav' => $guide['nav']]);
+    } catch (Throwable $e) {
+        auto_log('guide promotion failed: ' . $e->getMessage());
+    }
+    auto_indexnow(['/' . $guide['slug']]);
+    return ['Wrote "' . $guide['h1'] . '" (' . $guide['words'] . ' words) for ' . $r['nav'] . '.', ['/' . $guide['slug']]];
 }

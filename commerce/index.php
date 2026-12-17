@@ -1049,7 +1049,7 @@ function page_admin_build(): void
     <label class="block text-sm font-semibold" for="msg">What should the site build or change?</label>
     <textarea class="field mt-2 w-full" id="msg" name="msg" rows="3" maxlength="600" required placeholder="e.g. a calculator for how much to charge a restaurant client per month for social media"></textarea>
     <div class="mt-3 flex flex-wrap items-center gap-4 text-sm">
-      <label>Type <select class="field ml-1" name="mode"><option value="auto">Let the site decide</option><option value="tool">Calculator (numbers and formulas)</option><option value="app">Code-written tool</option><option value="product">Digital product to sell (PDF)</option><option value="site">Change the site (design, homepage, pages, menus)</option></select></label>
+      <label>Type <select class="field ml-1" name="mode"><option value="auto">Let the site decide</option><option value="tool">Calculator (numbers and formulas)</option><option value="app">Code-written tool</option><option value="product">Digital product to sell (PDF)</option><option value="site">Change the site (design, homepage, pages, menus)</option><option value="guides">Write guides for tools that have none</option></select></label>
       <label><input type="checkbox" name="guide" value="1" checked> Also write a guide (calculators only)</label>
     </div>
     <button class="btn btn-primary mt-3" type="submit" id="buildbtn">Build it</button>
@@ -1235,6 +1235,9 @@ function admin_build_post(): void
     if ($mode === 'auto' && preg_match('/^\s*(undo|revert|reset the (design|theme|look))\b|\b(theme|colou?r|font|banner|home ?page|headline|hero|footer|menu|navigation|nav bar|hide|unhide|corners?|dark mode|light mode|css|section|page called|add a page|new page|about page|delete the page|layout|style|design|logo text|announcement)\b/i', $msg)
         && !preg_match('/\b(calculator|tool|generator|converter|checker|planner)\b/i', $msg)) {
         $mode = 'site';
+    }
+    if (preg_match('/\b(write|make|create|add|give)\b.*\bguides?\b.*\b(all|every|each|other|missing|tools)\b|^guides\b/i', $msg)) {
+        $mode = 'guides';
     }
     if (preg_match('/^(site|design|change)\s*:\s*/i', $msg)) {
         $mode = 'site';
