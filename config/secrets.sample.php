@@ -82,6 +82,11 @@ return [
 
     'ADMIN_CHAT_PIN'     => '',   // PIN for the build chat at /admin/build (admin login needed too)
 
+    // Digital products the site makes for the shop (cron.php products / build chat)
+    'PRODUCT_AUTO_PUBLISH' => false,  // false = wait for your Approve in /admin
+    'PRODUCT_PRICE_MIN'    => 4,
+    'PRODUCT_PRICE_MAX'    => 15,
+
     // ------------------------------------------------------------- Promotion
     // New pages are auto-posted to a Facebook Page and Instagram (Business/Creator).
     'PROMOTE_AUTOPOST'   => true,

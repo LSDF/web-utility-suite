@@ -44,7 +44,7 @@ function promo_wrap(string $text, string $font, float $size, int $width, int $ma
 }
 
 /** Draws the share image. Returns the public JPG URL, or '' if GD is missing. */
-function promo_image(string $slug, string $title, string $kicker, string $line2): string
+function promo_image(string $slug, string $title, string $kicker, string $line2, string $footer = ''): string
 {
     if (!function_exists('imagettftext') || !is_file(PROMO_FONT_BOLD)) {
         return '';
@@ -75,7 +75,7 @@ function promo_image(string $slug, string $title, string $kicker, string $line2)
         imagettftext($im, 26, 0, 70, $y + 10, $soft, PROMO_FONT, $l);
         $y += 40;
     }
-    imagettftext($im, 26, 0, 70, 585, $white, PROMO_FONT_BOLD, 'Free at shehanly.com/' . $slug);
+    imagettftext($im, 26, 0, 70, 585, $white, PROMO_FONT_BOLD, $footer !== '' ? $footer : 'Free at shehanly.com/' . $slug);
     $dir = WUS_ROOT . '/assets/img/og';
     if (!is_dir($dir)) {
         @mkdir($dir, 0755, true);
