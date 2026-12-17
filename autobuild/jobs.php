@@ -102,7 +102,7 @@ function job_step(callable $finish): array
                 if ($j['mode'] === 'site') {
                     require_once __DIR__ . '/site-editor.php';
                     [$reply, $links] = site_ai_change($j['request']);
-                    return $end($j, $reply, $links, (bool) $links);
+                    return $end($j, $reply, $links, $links || strpos($reply, 'draft') !== false);
                 }
                 $j['tries']++;
                 $try = $j['tries'];

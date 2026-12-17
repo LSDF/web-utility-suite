@@ -254,10 +254,14 @@ function site_ai_change(string $instruction): array
 {
     $instruction = mb_substr(trim(strip_tags($instruction)), 0, 1200);
     if (preg_match('/^\s*(undo|go back|revert)\b/i', $instruction)) {
-        return [site_undo(), ['/']];
+        $m = site_undo();
+        site_audit('site.undo', ['result' => $m]);
+        return [$m, ['/']];
     }
     if (preg_match('/^\s*reset (the )?(design|theme|look)\b/i', $instruction)) {
-        return [site_reset_design(), ['/']];
+        $m = site_reset_design();
+        site_audit('site.reset_design', []);
+        return [$m, ['/']];
     }
     $routes = wus_all_routes();
     $tools = [];
@@ -301,21 +305,22 @@ function site_ai_change(string $instruction): array
             if (!($c['set'] ?? []) && !$newPages && !$delete) {
                 return [site_clean_text($c['reply'] ?? 'I could not turn that into a change. Try saying it differently.', 600, 'reply'), []];
             }
-            auto_progress('Checks passed, saving (a snapshot is kept for undo)', 80);
-            site_history_push(mb_substr($instruction, 0, 120));
-            file_put_contents(site_dir() . '/settings.json', json_encode($s, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
-            foreach ($newPages as $slug => $p) {
-                file_put_contents(site_dir('pages') . "/$slug.json", json_encode($p, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+            auto_progress('Checks passed, saved as a DRAFT (nothing is public until you click Publish)', 85);
+            $changes = [];
+            $before = site_settings(true);
+            foreach ($s as $k => $v) {
+                if ($v !== $before[$k]) {
+                    $changes[] = $k;
+                }
             }
-            foreach ($delete as $slug) {
-                @unlink(site_dir('pages') . "/$slug.json");
-            }
-            if ($newPages) {
-                auto_indexnow(array_map(static fn ($x) => '/' . $x, array_keys($newPages)));
-            }
-            $links = array_merge(['/'], array_map(static fn ($x) => '/' . $x, array_keys($newPages)));
-            $reply = trim(strip_tags((string) ($c['reply'] ?? 'Done.')));
-            return [mb_substr($reply, 0, 600) . ' Type "undo" to change it back.', $links];
+            $reply = mb_substr(trim(strip_tags((string) ($c['reply'] ?? 'Done.'))), 0, 600);
+            $draft = [
+                'token' => bin2hex(random_bytes(24)), 'created' => time(), 'instruction' => mb_substr($instruction, 0, 300),
+                'reply' => $reply, 'settings' => $s, 'pages' => $newPages, 'delete' => $delete, 'changed' => $changes,
+            ];
+            file_put_contents(site_dir() . '/draft.json', json_encode($draft, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+            site_audit('site.draft', ['instruction' => $draft['instruction'], 'changed' => $changes, 'pages' => array_keys($newPages), 'delete' => $delete]);
+            return [$reply . ' This is a draft: click Preview to see it on the site, then Publish (or Discard).', []];
         } catch (Throwable $e) {
             $last = $e->getMessage();
             auto_log("site change attempt $try rejected: $last");
@@ -325,4 +330,52 @@ function site_ai_change(string $instruction): array
         }
     }
     return ['I could not make that change safely (last reason: ' . $last . '). Try saying it a bit differently.', []];
+}
+
+function site_draft(): ?array
+{
+    $f = site_dir() . '/draft.json';
+    $d = is_file($f) ? (json_decode((string) file_get_contents($f), true) ?: null) : null;
+    return $d ?: null;
+}
+
+/** Makes the draft live (snapshot first, so "undo" works). Returns a message. */
+function site_publish(): array
+{
+    $d = site_draft();
+    if (!$d) {
+        return ['There is no draft to publish.', []];
+    }
+    site_history_push(mb_substr((string) $d['instruction'], 0, 120));
+    file_put_contents(site_dir() . '/settings.json', json_encode($d['settings'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+    foreach ($d['pages'] as $slug => $p) {
+        if (preg_match('/^[a-z0-9-]+$/', (string) $slug)) {
+            file_put_contents(site_dir('pages') . "/$slug.json", json_encode($p, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+        }
+    }
+    foreach ($d['delete'] as $slug) {
+        if (preg_match('/^[a-z0-9-]+$/', (string) $slug)) {
+            @unlink(site_dir('pages') . "/$slug.json");
+        }
+    }
+    @unlink(site_dir() . '/draft.json');
+    site_audit('site.publish', ['instruction' => $d['instruction'], 'changed' => $d['changed'], 'pages' => array_keys($d['pages']), 'delete' => $d['delete']]);
+    $links = array_merge(['/'], array_map(static fn ($x) => '/' . $x, array_keys($d['pages'])));
+    if ($d['pages']) {
+        try {
+            auto_indexnow(array_map(static fn ($x) => '/' . $x, array_keys($d['pages'])));
+        } catch (Throwable $e) {
+        }
+    }
+    return ['Published. The change is live now. Type "undo" to change it back.', $links];
+}
+
+function site_discard(): string
+{
+    $d = site_draft();
+    @unlink(site_dir() . '/draft.json');
+    if ($d) {
+        site_audit('site.discard', ['instruction' => $d['instruction']]);
+    }
+    return $d ? 'Draft discarded. Nothing on the site changed.' : 'There was no draft.';
 }

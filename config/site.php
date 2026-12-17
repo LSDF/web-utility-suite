@@ -45,12 +45,37 @@ function site_dir(string $sub = ''): string
     return $d;
 }
 
+/**
+ * The unpublished draft, if this browser is previewing it. Preview needs the
+ * draft's random token in a cookie that only the admin chat hands out.
+ */
+function site_preview_draft(): ?array
+{
+    static $d = false;
+    if ($d !== false) {
+        return $d;
+    }
+    $d = null;
+    $tok = (string) ($_COOKIE['site_preview'] ?? '');
+    $f = WUS_ROOT . '/storage/site/draft.json';
+    if ($tok !== '' && is_file($f)) {
+        $draft = json_decode((string) file_get_contents($f), true) ?: [];
+        if (!empty($draft['token']) && hash_equals((string) $draft['token'], $tok)) {
+            $d = $draft;
+        }
+    }
+    return $d;
+}
+
 function site_settings(bool $fresh = false): array
 {
     static $s = null;
     if ($s === null || $fresh) {
         $f = WUS_ROOT . '/storage/site/settings.json';
         $saved = is_file($f) ? (json_decode((string) file_get_contents($f), true) ?: []) : [];
+        if (!$fresh && ($draft = site_preview_draft())) {
+            $saved = $draft['settings'];
+        }
         $s = array_replace(SITE_DEFAULTS, array_intersect_key($saved, SITE_DEFAULTS));
         foreach (['banner', 'hero'] as $k) {
             $s[$k] = array_replace(SITE_DEFAULTS[$k], is_array($s[$k]) ? $s[$k] : []);
@@ -67,8 +92,19 @@ function site_pages(): array
         return $pages;
     }
     $pages = [];
+    $files = [];
     foreach (glob(WUS_ROOT . '/storage/site/pages/*.json') ?: [] as $f) {
-        $p = json_decode((string) file_get_contents($f), true);
+        $files[basename($f, '.json')] = json_decode((string) file_get_contents($f), true);
+    }
+    if ($draft = site_preview_draft()) {
+        foreach ($draft['delete'] ?? [] as $gone) {
+            unset($files[$gone]);
+        }
+        foreach ($draft['pages'] ?? [] as $slug => $p) {
+            $files[$slug] = $p;
+        }
+    }
+    foreach ($files as $p) {
         if (is_array($p) && !empty($p['slug']) && empty($p['disabled'])) {
             $pages[$p['slug']] = [
                 'slug' => $p['slug'], 'type' => 'page', 'category' => 'Company', 'nav' => $p['nav'] ?? $p['h1'],
@@ -155,6 +191,12 @@ function site_head_css(): string
 
 function site_banner_html(): string
 {
+    $pre = site_preview_draft() ? '<div style="position:sticky;top:0;z-index:60;background:#f59e0b;color:#111827;text-align:center;font:600 13px/1.4 system-ui,sans-serif;padding:7px 12px">Preview of unpublished changes (only you see this). <a href="/admin/build" style="text-decoration:underline">Back to the chat to publish or discard</a> · <a href="/admin/build?preview=off" style="text-decoration:underline">Exit preview</a></div>' : '';
+    return $pre . site_banner_inner();
+}
+
+function site_banner_inner(): string
+{
     $b = site_settings()['banner'];
     if (empty($b['on']) || trim((string) $b['text']) === '') {
         return '';
@@ -195,4 +237,28 @@ function site_parts_end(): void
             echo $parts[$k] ?? '';
         }
     }
+}
+
+/** Append-only audit log of every admin chat action (storage/site/audit.log, one JSON per line). */
+function site_audit(string $action, array $detail = []): void
+{
+    $u = function_exists('current_user') ? current_user() : null;
+    $line = json_encode([
+        'at' => date('c'),
+        'user' => $u ? ['id' => (int) $u['id'], 'email' => (string) $u['email']] : (PHP_SAPI === 'cli' ? 'cron' : null),
+        'ip' => $_SERVER['REMOTE_ADDR'] ?? 'cli',
+        'action' => $action,
+        'detail' => $detail,
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    @file_put_contents(site_dir() . '/audit.log', $line . "\n", FILE_APPEND | LOCK_EX);
+}
+
+function site_audit_tail(int $n = 15): array
+{
+    $f = WUS_ROOT . '/storage/site/audit.log';
+    if (!is_file($f)) {
+        return [];
+    }
+    $lines = array_slice(file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [], -$n);
+    return array_reverse(array_map(static fn ($l) => json_decode($l, true) ?: [], $lines));
 }

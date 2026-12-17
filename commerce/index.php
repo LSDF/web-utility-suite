@@ -970,6 +970,18 @@ function chat_locked_until(): int
 function page_admin_build(): void
 {
     require_admin();
+    if (isset($_GET['preview'])) {
+        $secure = (($_SERVER['HTTPS'] ?? '') === 'on') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+        $opts = ['path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax'];
+        require_once WUS_ROOT . '/autobuild/site-editor.php';
+        $d = site_draft();
+        if ($_GET['preview'] === 'on' && $d && chat_unlocked()) {
+            setcookie('site_preview', (string) $d['token'], $opts + ['expires' => time() + 3600]);
+            redirect('/');
+        }
+        setcookie('site_preview', '', $opts + ['expires' => time() - 3600]);
+        redirect('/admin/build');
+    }
     if (isset($_GET['progress'])) {
         header('Content-Type: application/json');
         header('Cache-Control: no-store');
@@ -988,7 +1000,13 @@ function page_admin_build(): void
     $unlocked = $pinSet && chat_unlocked();
     $lockedUntil = chat_locked_until();
     $history = array_slice(chat_read('chat.json'), -30);
-    shop_page('Build chat', static function () use ($pinSet, $unlocked, $lockedUntil, $history): void { ?>
+    $draft = null;
+    if ($unlocked) {
+        require_once WUS_ROOT . '/autobuild/site-editor.php';
+        $draft = site_draft();
+    }
+    $previewing = isset($_COOKIE['site_preview']);
+    shop_page('Build chat', static function () use ($pinSet, $unlocked, $lockedUntil, $history, $draft, $previewing): void { ?>
 <p class="mt-1 text-slate-600 dark:text-slate-400">Tell the site what to build. It writes the tool with Gemini, checks it, and publishes it straight away.</p>
 <?php if (!$pinSet): ?>
   <div class="card mt-6"><p>The chat is off until you add <code>'ADMIN_CHAT_PIN' => 'your PIN',</code> to <code>config/secrets.php</code> and Deploy.</p></div>
@@ -1012,6 +1030,20 @@ function page_admin_build(): void
       </div>
     <?php endforeach; ?>
   </div>
+  <?php if ($draft): ?>
+  <div class="card mt-4" style="border:2px solid #f59e0b">
+    <p class="text-sm font-semibold">Draft waiting (not public yet)</p>
+    <p class="mt-1 text-sm">You asked: <em><?= e($draft['instruction']) ?></em></p>
+    <p class="mt-1 text-sm"><?= e($draft['reply']) ?></p>
+    <p class="mt-1 text-xs text-slate-500">Changes: <?= e(implode(', ', array_merge($draft['changed'], array_map(static fn ($x) => 'page /' . $x, array_keys($draft['pages'])), array_map(static fn ($x) => 'DELETE page /' . $x, $draft['delete']))) ?: 'none') ?></p>
+    <div class="mt-3 flex flex-wrap gap-2">
+      <a class="btn btn-ghost btn-sm" href="/admin/build?preview=on">Preview on the site</a>
+      <form method="post" action="/admin/build"><?= csrf_field() ?><input type="hidden" name="do" value="publish"><button class="btn btn-primary btn-sm" type="submit"<?= $draft['delete'] ? ' onclick="return confirm(\'This draft deletes pages. Publish anyway?\')"' : '' ?>>Publish</button></form>
+      <form method="post" action="/admin/build"><?= csrf_field() ?><input type="hidden" name="do" value="discard"><button class="btn btn-ghost btn-sm" type="submit">Discard</button></form>
+      <?php if ($previewing): ?><a class="btn btn-ghost btn-sm" href="/admin/build?preview=off">Exit preview</a><?php endif; ?>
+    </div>
+  </div>
+  <?php endif; ?>
   <form method="post" action="/admin/build" class="card mt-4" id="buildform">
     <?= csrf_field() ?><input type="hidden" name="do" value="say">
     <label class="block text-sm font-semibold" for="msg">What should the site build or change?</label>
@@ -1080,6 +1112,7 @@ function admin_build_post(): void
     }
     if ($do === 'lock') {
         unset($_SESSION['chat_ok']);
+        site_audit('chat.lock', []);
         redirect('/admin/build');
     }
     if ($do === 'pin') {
@@ -1089,6 +1122,7 @@ function admin_build_post(): void
         if (hash_equals($pin, (string) ($_POST['pin'] ?? ''))) {
             session_regenerate_id(true);
             $_SESSION['chat_ok'] = time();
+            site_audit('chat.unlock', []);
             chat_write('pin-lock.json', []);
         } else {
             $l = chat_read('pin-lock.json');
@@ -1100,6 +1134,7 @@ function admin_build_post(): void
                 notify_admin('Build chat locked', 'Five wrong PINs were entered on /admin/build from ' . ($_SERVER['REMOTE_ADDR'] ?? '?') . '. It is locked for 15 minutes.');
             }
             chat_write('pin-lock.json', $l);
+            site_audit('chat.wrong_pin', []);
             flash('error', 'Wrong PIN.');
         }
         redirect('/admin/build');
@@ -1123,12 +1158,61 @@ function admin_build_post(): void
     if ($do === 'step') {
         $json(job_step(static function (string $reply, array $links) use ($say): void {
             $say('site', $reply, $links);
+            site_audit('chat.result', ['reply' => mb_substr($reply, 0, 300), 'links' => $links]);
         }));
     }
-    $msg = trim((string) ($_POST['msg'] ?? ''));
-    if (preg_match('/^(remove|delete|take down)\s+\/?([a-z0-9-]+)\s*$/i', $msg, $m)) {
+    if ($do === 'publish' || $do === 'discard') {
+        require_once WUS_ROOT . '/autobuild/site-editor.php';
+        if ($do === 'publish') {
+            [$m, $links] = site_publish();
+            $say('site', $m, $links);
+        } else {
+            $say('site', site_discard());
+        }
+        redirect('/admin/build');
+    }
+    // Rate limit: 40 chat messages per hour per IP, even for the admin.
+    if (!shop_throttle('build-chat', 40, 3600)) {
+        $say('site', 'Too many messages in the last hour. Wait a bit and try again.');
+        $ajax ? $json(['job' => false]) : redirect('/admin/build');
+    }
+    $msg = mb_substr(trim((string) ($_POST['msg'] ?? '')), 0, 1200);
+    site_audit('chat.message', ['msg' => $msg, 'mode' => (string) ($_POST['mode'] ?? 'auto')]);
+    if (preg_match('/^(history|audit|log)\b/i', $msg)) {
+        $lines = [];
+        foreach (site_audit_tail(15) as $a) {
+            $lines[] = substr((string) ($a['at'] ?? ''), 0, 16) . '  ' . ($a['user']['email'] ?? (is_string($a['user'] ?? null) ? $a['user'] : '?')) . '  ' . ($a['ip'] ?? '') . '  ' . ($a['action'] ?? '') . '  ' . mb_substr(json_encode($a['detail'] ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), 0, 120);
+        }
         $say('you', $msg);
-        $say('site', auto_remove($m[2]));
+        $say('site', $lines ? "Last admin actions (newest first):\n" . implode("\n", $lines) : 'No actions logged yet.');
+        $ajax ? $json(['job' => false]) : redirect('/admin/build');
+    }
+    if (preg_match('/^(confirm\s+)?(remove|delete|take down)\s+\/?([a-z0-9-]+)\s*$/i', $msg, $m)) {
+        $say('you', $msg);
+        if (trim($m[1]) === '') {
+            $say('site', 'Removing /' . strtolower($m[3]) . ' takes it off the site. To confirm, type: confirm remove ' . strtolower($m[3]) . '  (you can bring it back later with: restore ' . strtolower($m[3]) . ')');
+        } else {
+            $r = auto_remove($m[3]);
+            site_audit('page.remove', ['slug' => strtolower($m[3]), 'result' => $r]);
+            $say('site', $r);
+        }
+        $ajax ? $json(['job' => false]) : redirect('/admin/build');
+    }
+    if (preg_match('/^(restore|bring back|unremove)\s+\/?([a-z0-9-]+)\s*$/i', $msg, $m)) {
+        $slug = strtolower($m[2]);
+        $done = false;
+        foreach (['tools', 'guides'] as $d) {
+            $f = WUS_ROOT . "/storage/autobuild/$d/$slug.json";
+            if (preg_match('/^[a-z0-9-]{3,80}$/', $slug) && is_file($f)) {
+                $sp = json_decode((string) file_get_contents($f), true) ?: [];
+                unset($sp['disabled']);
+                file_put_contents($f, json_encode($sp, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+                $done = true;
+            }
+        }
+        site_audit('page.restore', ['slug' => $slug, 'ok' => $done]);
+        $say('you', $msg);
+        $say('site', $done ? "Restored /$slug, it is live again." : "I only restore pages the builder made, and /$slug is not one of them.", $done ? ['/' . $slug] : []);
         $ajax ? $json(['job' => false]) : redirect('/admin/build');
     }
     if (preg_match('/^(list|show|what did you build)\b/i', $msg)) {
