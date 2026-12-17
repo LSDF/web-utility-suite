@@ -13,7 +13,7 @@ foreach (glob($dir . '/*.json') ?: [] as $file) {
     if (!is_array($s) || empty($s['slug']) || (!$isApp && (empty($s['fields']) || empty($s['outputs'])))) {
         continue;
     }
-    if ($isApp && (!empty($s['disabled']) || !is_file($dir . '/../apps/' . $s['slug'] . '.html'))) {
+    if (!empty($s['disabled']) || ($isApp && !is_file($dir . '/../apps/' . $s['slug'] . '.html'))) {
         continue;
     }
     $out[$s['slug']] = [

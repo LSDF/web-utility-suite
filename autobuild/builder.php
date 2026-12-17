@@ -272,13 +272,14 @@ function auto_demand(): array
     return $out;
 }
 
-function auto_build_tool(array $existing): array
+function auto_build_tool(array $existing, string $request = ''): array
 {
     $names = implode(', ', array_values($existing));
     $demand = auto_demand();
     $sys = AUTO_VOICE . ' Reply with one JSON object only.';
+    $demand = $request !== '' ? [] : $demand;
     $user = ($demand ? 'Market research: real visitors searched the site for these and found no tool (most searched first): ' . implode('; ', $demand) . '. If one of them can be a calculator-style tool, build that one. ' : '')
-        . 'Invent ONE new, genuinely useful calculator-style web tool for small business owners, marketers, social media managers, freelancers, students or UAE residents. '
+        . ($request !== '' ? 'The site owner asked for this exact tool, build it as closely as the rules allow: "' . $request . '". ' : 'Invent ONE new, genuinely useful calculator-style web tool for small business owners, marketers, social media managers, freelancers, students or UAE residents. ')
         . 'It must not duplicate or closely overlap any existing page on the site: ' . $names . '. '
         . 'The tool works only with numeric inputs and arithmetic formulas. JSON shape: '
         . '{"slug":"lowercase-hyphen-words","category":one of ' . json_encode(AUTO_CATEGORIES) . ',"nav":"short menu name (max 40 chars)",'
@@ -367,13 +368,14 @@ function auto_validate_app(array $s, array $existing): array
     ];
 }
 
-function auto_build_app(array $existing): array
+function auto_build_app(array $existing, string $request = ''): array
 {
     $names = implode(', ', array_values($existing));
-    $demand = auto_demand();
+    $demand = $request !== '' ? [] : auto_demand();
     $sys = AUTO_VOICE . ' You are also a careful front-end developer. Reply with one JSON object only.';
     $user = ($demand ? 'Market research: visitors searched the site for these and found no tool: ' . implode('; ', $demand) . '. Prefer building one of them if it fits the rules. ' : '')
-        . 'Build ONE new, genuinely useful interactive browser tool (text tool, generator, converter, formatter, checker, planner, timer, picker, small game-like helper for work or study...) that does NOT duplicate any of these existing pages: ' . $names . '. '
+        . ($request !== '' ? 'The site owner asked for this exact tool, build it as closely as the rules allow: "' . $request . '". Its slug and name must not clash with these existing pages: ' . $names . '. '
+            : 'Build ONE new, genuinely useful interactive browser tool (text tool, generator, converter, formatter, checker, planner, timer, picker, small game-like helper for work or study...) that does NOT duplicate any of these existing pages: ' . $names . '. ')
         . 'It must work 100% offline inside a locked sandbox: NO network requests, NO external files, scripts, fonts, images or links, NO cookies or storage, NO popups, alerts, new windows or navigation, NO eval or dynamic code, NO forms. '
         . 'Write plain HTML elements (labels, inputs, textareas, selects, buttons, divs) styled with these existing classes if useful: card, row, result, primary; plus at most one small <style> block, and exactly one inline <script> with vanilla JavaScript (no import, no frameworks) that wires everything up with addEventListener. Downloads may use Blob + URL.createObjectURL + an <a download>. Copy buttons may use navigator.clipboard.writeText. Keep the code under 25 KB, handle empty or invalid input gracefully, and never throw errors. '
         . 'JSON shape: {"slug":"lowercase-hyphen-words","category":one of ' . json_encode(AUTO_CATEGORIES) . ',"nav":"short menu name","title":"30-70 chars","h1":"heading","description":"100-160 chars","keywords":"comma separated","intro":"2-3 sentences, first person as Shehan","html":"the tool body HTML including the <style> and <script>","steps":[3-5],"uses":[3-4],"tips":[2-3],"faq":[[q,a] x 3-5]}.';
@@ -394,6 +396,98 @@ function auto_retire_broken(): void
             auto_log("retired broken app /$slug after $n crash reports");
         }
     }
+}
+
+/**
+ * Builds exactly what the site owner typed in the admin chat (/admin/build).
+ * $mode: auto | tool (numbers + formulas) | app (code-written, sandboxed).
+ * The same safety checks as the daily run apply. Returns [message, paths].
+ */
+function auto_build_requested(string $request, string $mode = 'auto', bool $withGuide = true): array
+{
+    $request = trim(preg_replace('/\s+/', ' ', strip_tags($request)) ?? '');
+    $request = mb_substr(str_replace('"', "'", $request), 0, 600);
+    if (mb_strlen($request) < 4) {
+        return ['Tell me what to build, for example: "a gym membership cost calculator".', []];
+    }
+    if (preg_match(AUTO_BANNED, $request)) {
+        return ['I can\'t build that one: it touches a topic AdSense does not allow (hacking, spying, gambling, adult, weapons, drugs, downloaders, fake documents...).', []];
+    }
+    if ($mode === 'auto') {
+        $mode = preg_match('/\b(calculat|calc|cost|price|pricing|profit|margin|rate|percent|%|tax|vat|salary|loan|interest|budget|roi|fee|commission|break.?even|converter? .*(unit|currency))/i', $request) ? 'tool' : 'app';
+    }
+    $made = [];
+    $promos = [];
+    $errors = [];
+    $item = null;
+    for ($try = 1; $try <= 3 && !$item; $try++) {
+        try {
+            if ($mode === 'tool') {
+                $item = auto_build_tool(auto_existing(), $request);
+                file_put_contents(auto_dir('tools') . '/' . $item['slug'] . '.json', json_encode($item, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+            } else {
+                $item = auto_build_app(auto_existing(), $request);
+                file_put_contents(auto_dir('apps') . '/' . $item['slug'] . '.html', $item['html'], LOCK_EX);
+                unset($item['html']);
+                file_put_contents(auto_dir('tools') . '/' . $item['slug'] . '.json', json_encode($item, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+            }
+        } catch (Throwable $e) {
+            $item = null;
+            $errors[] = $e->getMessage();
+            auto_log("admin request attempt $try rejected: " . $e->getMessage());
+            if ($e instanceof RuntimeException && strpos($e->getMessage(), 'AI_API_KEY') !== false) {
+                return [$e->getMessage(), []];
+            }
+        }
+    }
+    if (!$item) {
+        return ['Gemini\'s answer did not pass the safety checks 3 times, so nothing was published. Try saying it a bit differently. Last reason: ' . end($errors), []];
+    }
+    auto_log('admin chat published /' . $item['slug']);
+    $made[] = '/' . $item['slug'];
+    $guideSlug = '';
+    if ($withGuide && $mode === 'tool') {
+        for ($try = 1; $try <= 2; $try++) {
+            try {
+                $guide = auto_build_guide(auto_existing(), $item);
+                file_put_contents(auto_dir('guides') . '/' . $guide['slug'] . '.json', json_encode($guide, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+                $made[] = '/' . $guide['slug'];
+                $guideSlug = $guide['slug'];
+                try {
+                    promo_image($guide['slug'], $guide['h1'], 'New guide', 'Practical, step by step.');
+                } catch (Throwable $e) {
+                }
+                break;
+            } catch (Throwable $e) {
+                auto_log("admin guide attempt $try rejected: " . $e->getMessage());
+            }
+        }
+    }
+    try {
+        promo_item($item + ['kind' => 'tool'], $guideSlug);
+    } catch (Throwable $e) {
+        auto_log('promotion failed for /' . $item['slug'] . ': ' . $e->getMessage());
+    }
+    auto_indexnow($made);
+    $kind = $mode === 'tool' ? 'calculator' : 'code-written tool';
+    return ['Done. I built "' . $item['nav'] . '" as a ' . $kind . ($guideSlug ? ' with a guide' : '') . ' and it is live now.', $made];
+}
+
+/** Takes an auto-built page down (the admin chat's "remove" command). Files are kept, only switched off. */
+function auto_remove(string $slug): string
+{
+    $slug = strtolower(trim($slug, " /\t"));
+    foreach (['tools', 'guides'] as $d) {
+        $f = auto_dir($d) . "/$slug.json";
+        if (preg_match('/^[a-z0-9-]{3,80}$/', $slug) && is_file($f)) {
+            $spec = json_decode((string) file_get_contents($f), true) ?: [];
+            $spec['disabled'] = true;
+            file_put_contents($f, json_encode($spec, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+            auto_log("admin chat removed /$slug");
+            return "Removed /$slug from the site.";
+        }
+    }
+    return "I only remove pages the builder made, and /$slug is not one of them.";
 }
 
 /** One full run. Returns a summary string. */

@@ -80,6 +80,8 @@ return [
     'AUTOBUILD_MIN_WORDS'      => 900,
     'AUTOBUILD_MODEL'          => '',     // optional: a stronger model than AI_MODEL for writing
 
+    'ADMIN_CHAT_PIN'     => '',   // PIN for the build chat at /admin/build (admin login needed too)
+
     // ------------------------------------------------------------- Promotion
     // New pages are auto-posted to a Facebook Page and Instagram (Business/Creator).
     'PROMOTE_AUTOPOST'   => true,

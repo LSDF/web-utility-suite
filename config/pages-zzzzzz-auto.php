@@ -3,7 +3,7 @@
 $out = [];
 foreach (glob(dirname(__DIR__) . '/storage/autobuild/guides/*.json') ?: [] as $file) {
     $g = json_decode((string) file_get_contents($file), true);
-    if (!is_array($g) || empty($g['slug']) || empty($g['body'])) {
+    if (!is_array($g) || empty($g['slug']) || empty($g['body']) || !empty($g['disabled'])) {
         continue;
     }
     $out[$g['slug']] = [

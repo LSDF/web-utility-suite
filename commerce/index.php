@@ -71,6 +71,7 @@ switch (true) {
     case $path === '/admin/product' && $isPost:                     admin_product_post(); break;
     case $path === '/admin/payouts' && $isPost:                     admin_payouts_post(); break;
     case $path === '/admin/order' && $isPost:                       admin_order_post(); break;
+    case $path === '/admin/build':                                  $isPost ? admin_build_post() : page_admin_build(); break;
 
     default:
         require WUS_ROOT . '/index.php';
@@ -808,6 +809,7 @@ function page_admin(): void
         'users' => (int) val('SELECT COUNT(*) FROM users'),
     ];
     shop_page('Shop admin', static function () use ($pendingSellers, $pendingProducts, $sellers, $own, $orders, $stats) { ?>
+<p class="mt-2"><a class="btn btn-primary btn-sm" href="/admin/build">Open the build chat</a></p>
 <div class="mt-4 grid gap-3 sm:grid-cols-4">
 <div class="stat"><p class="stat-label">Sales (paid)</p><p class="stat-value"><?= e(money_fmt($stats['revenue'])) ?></p></div>
 <div class="stat"><p class="stat-label">Your income</p><p class="stat-value is-accent"><?= e(money_fmt($stats['commission'])) ?></p></div>
@@ -917,3 +919,164 @@ function admin_payouts_post(): void
     }
     redirect('/admin');
 }
+
+
+/* =========================================================================
+ * Admin build chat (/admin/build): the owner types what to build and the
+ * site writes it with the AI, using the same safety checks as the daily run.
+ * Needs the admin account AND the chat PIN (ADMIN_CHAT_PIN in secrets.php).
+ * Five wrong PINs lock the chat for 15 minutes.
+ * ====================================================================== */
+
+function chat_store(string $name): string
+{
+    $dir = WUS_ROOT . '/storage/autobuild';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+    return $dir . '/' . $name;
+}
+
+function chat_read(string $name): array
+{
+    $f = chat_store($name);
+    return is_file($f) ? (json_decode((string) file_get_contents($f), true) ?: []) : [];
+}
+
+function chat_write(string $name, array $data): void
+{
+    file_put_contents(chat_store($name), json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+}
+
+function chat_unlocked(): bool
+{
+    shop_session();
+    return isset($_SESSION['chat_ok']) && (time() - (int) $_SESSION['chat_ok']) < 7200;
+}
+
+function chat_locked_until(): int
+{
+    $l = chat_read('pin-lock.json');
+    return (int) ($l['until'] ?? 0) > time() ? (int) $l['until'] : 0;
+}
+
+function page_admin_build(): void
+{
+    require_admin();
+    $pinSet = (string) env('ADMIN_CHAT_PIN', '') !== '';
+    $unlocked = $pinSet && chat_unlocked();
+    $lockedUntil = chat_locked_until();
+    $history = array_slice(chat_read('chat.json'), -30);
+    shop_page('Build chat', static function () use ($pinSet, $unlocked, $lockedUntil, $history): void { ?>
+<p class="mt-1 text-slate-600 dark:text-slate-400">Tell the site what to build. It writes the tool with Gemini, checks it, and publishes it straight away.</p>
+<?php if (!$pinSet): ?>
+  <div class="card mt-6"><p>The chat is off until you add <code>'ADMIN_CHAT_PIN' => 'your PIN',</code> to <code>config/secrets.php</code> and Deploy.</p></div>
+<?php elseif ($lockedUntil): ?>
+  <div class="card mt-6"><p>Too many wrong PINs. The chat is locked until <?= e(date('H:i', $lockedUntil)) ?> (server time).</p></div>
+<?php elseif (!$unlocked): ?>
+  <form method="post" action="/admin/build" class="card mt-6 max-w-sm">
+    <?= csrf_field() ?><input type="hidden" name="do" value="pin">
+    <label class="block text-sm font-semibold" for="pin">Chat PIN</label>
+    <input class="field mt-2 w-full" id="pin" name="pin" type="password" inputmode="numeric" autocomplete="off" required autofocus>
+    <button class="btn btn-primary mt-3" type="submit">Open the chat</button>
+  </form>
+<?php else: ?>
+  <div class="card mt-6 space-y-3" id="chatlog">
+    <?php if (!$history): ?><p class="text-sm text-slate-500">No messages yet. Try: <em>"a gym membership cost calculator"</em>, <em>"a tool that turns a list of names into random teams"</em>, <em>"list"</em> or <em>"remove some-page-slug"</em>.</p><?php endif; ?>
+    <?php foreach ($history as $m): ?>
+      <div class="<?= $m['who'] === 'you' ? 'ml-auto bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800' ?> max-w-[85%] rounded-2xl px-4 py-2 text-sm" style="<?= $m['who'] === 'you' ? 'margin-left:auto' : '' ?>">
+        <p class="whitespace-pre-line"><?= e($m['text']) ?></p>
+        <?php foreach ($m['links'] ?? [] as $l): ?><a class="mt-1 block font-semibold underline" href="<?= e($l) ?>" target="_blank" rel="noopener">shehanly.com<?= e($l) ?></a><?php endforeach; ?>
+        <p class="mt-1 text-[11px] opacity-70"><?= e($m['at']) ?></p>
+      </div>
+    <?php endforeach; ?>
+  </div>
+  <form method="post" action="/admin/build" class="card mt-4" id="buildform">
+    <?= csrf_field() ?><input type="hidden" name="do" value="say">
+    <label class="block text-sm font-semibold" for="msg">What should the site build?</label>
+    <textarea class="field mt-2 w-full" id="msg" name="msg" rows="3" maxlength="600" required placeholder="e.g. a calculator for how much to charge a restaurant client per month for social media"></textarea>
+    <div class="mt-3 flex flex-wrap items-center gap-4 text-sm">
+      <label>Type <select class="field ml-1" name="mode"><option value="auto">Let the site decide</option><option value="tool">Calculator (numbers and formulas)</option><option value="app">Code-written tool</option></select></label>
+      <label><input type="checkbox" name="guide" value="1" checked> Also write a guide (calculators only)</label>
+    </div>
+    <button class="btn btn-primary mt-3" type="submit" id="buildbtn">Build it</button>
+    <p class="mt-2 text-xs text-slate-500">Building takes 30 seconds to 2 minutes. Keep this page open.</p>
+  </form>
+  <form method="post" action="/admin/build" class="mt-2"><?= csrf_field() ?><input type="hidden" name="do" value="lock"><button class="btn btn-ghost btn-sm" type="submit">Lock the chat</button></form>
+  <script>document.getElementById('buildform').addEventListener('submit',function(){var b=document.getElementById('buildbtn');b.disabled=true;b.textContent='Building... please wait';});var c=document.getElementById('chatlog');c.scrollTop=c.scrollHeight;</script>
+<?php endif; ?>
+<?php }, ['noindex' => true, 'crumbs' => [['Admin', '/admin'], ['Build chat', null]]]);
+}
+
+function admin_build_post(): void
+{
+    require_admin();
+    csrf_check();
+    $do = (string) ($_POST['do'] ?? '');
+    $pin = (string) env('ADMIN_CHAT_PIN', '');
+    if ($pin === '') {
+        redirect('/admin/build');
+    }
+    if ($do === 'lock') {
+        unset($_SESSION['chat_ok']);
+        redirect('/admin/build');
+    }
+    if ($do === 'pin') {
+        if (chat_locked_until()) {
+            redirect('/admin/build');
+        }
+        if (hash_equals($pin, (string) ($_POST['pin'] ?? ''))) {
+            session_regenerate_id(true);
+            $_SESSION['chat_ok'] = time();
+            chat_write('pin-lock.json', []);
+        } else {
+            $l = chat_read('pin-lock.json');
+            $fails = array_values(array_filter($l['fails'] ?? [], static fn ($t) => $t > time() - 900));
+            $fails[] = time();
+            $l = ['fails' => $fails];
+            if (count($fails) >= 5) {
+                $l = ['fails' => [], 'until' => time() + 900];
+                notify_admin('Build chat locked', 'Five wrong PINs were entered on /admin/build from ' . ($_SERVER['REMOTE_ADDR'] ?? '?') . '. It is locked for 15 minutes.');
+            }
+            chat_write('pin-lock.json', $l);
+            flash('error', 'Wrong PIN.');
+        }
+        redirect('/admin/build');
+    }
+    if (!chat_unlocked()) {
+        redirect('/admin/build');
+    }
+    $msg = trim((string) ($_POST['msg'] ?? ''));
+    $history = chat_read('chat.json');
+    $history[] = ['who' => 'you', 'text' => mb_substr($msg, 0, 600), 'at' => date('Y-m-d H:i')];
+    $links = [];
+    require_once WUS_ROOT . '/autobuild/builder.php';
+    if (preg_match('/^(remove|delete|take down)\s+\/?([a-z0-9-]+)\s*$/i', $msg, $m)) {
+        $reply = auto_remove($m[2]);
+    } elseif (preg_match('/^(list|show|what did you build)\b/i', $msg)) {
+        $items = [];
+        foreach (['tools', 'guides'] as $d) {
+            foreach (glob(WUS_ROOT . "/storage/autobuild/$d/*.json") ?: [] as $f) {
+                $sp = json_decode((string) file_get_contents($f), true) ?: [];
+                if (!empty($sp['slug']) && empty($sp['disabled'])) {
+                    $items[filemtime($f) . $sp['slug']] = '/' . $sp['slug'];
+                }
+            }
+        }
+        krsort($items);
+        $links = array_slice(array_values($items), 0, 20);
+        $reply = $links ? 'Newest pages the site built (' . count($items) . ' live in total). To take one down, type: remove its-slug' : 'The site has not built anything yet.';
+    } else {
+        @set_time_limit(300);
+        @ignore_user_abort(true);
+        try {
+            [$reply, $links] = auto_build_requested($msg, (string) ($_POST['mode'] ?? 'auto'), !empty($_POST['guide']));
+        } catch (Throwable $e) {
+            $reply = 'Something went wrong: ' . $e->getMessage();
+        }
+    }
+    $history[] = ['who' => 'site', 'text' => $reply, 'links' => $links, 'at' => date('Y-m-d H:i')];
+    chat_write('chat.json', array_slice($history, -100));
+    redirect('/admin/build');
+}
+
