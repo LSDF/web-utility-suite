@@ -157,6 +157,9 @@ function job_step(callable $finish): array
                     } catch (Throwable $e) {
                         $j['fails'] = ($j['fails'] ?? 0) + 1;
                         auto_log('guide rejected: ' . $e->getMessage());
+                        if ($e instanceof AiLimitException) {
+                            return $end($j, ($j['made'] ? 'Wrote ' . count($j['made']) . ' guides, then stopped. ' : '') . $e->getMessage(), $j['made'], (bool) $j['made']);
+                        }
                     }
                     if (count($j['made']) >= $j['want'] || ($j['fails'] ?? 0) >= 4) {
                         $left = count(auto_tools_without_guides());
@@ -213,6 +216,9 @@ function job_step(callable $finish): array
                     }
                 } catch (Throwable $e) {
                     auto_log("attempt $try rejected: " . $e->getMessage());
+                    if ($e instanceof AiLimitException) {
+                        return $end($j, $e->getMessage() . ' Nothing was published.', [], false);
+                    }
                     if (strpos($e->getMessage(), 'AI_API_KEY') !== false || $try >= 3) {
                         return $end($j, strpos($e->getMessage(), 'AI_API_KEY') !== false ? $e->getMessage()
                             : 'Gemini\'s answer did not pass the checks 3 times, so nothing was published. Try saying it a bit differently. Last reason: ' . $e->getMessage(), [], false);
@@ -245,7 +251,10 @@ function job_step(callable $finish): array
                     $j['stage'] = 'promo';
                 } catch (Throwable $e) {
                     auto_log('guide attempt ' . $j['gtries'] . ' rejected: ' . $e->getMessage());
-                    if ($j['gtries'] >= 2) {
+                    if ($e instanceof AiLimitException) {
+                        auto_progress('Skipping the guide (Gemini limit), the tool is live anyway');
+                        $j['stage'] = 'promo';
+                    } elseif ($j['gtries'] >= 2) {
                         auto_progress('Skipping the guide, the tool is live anyway');
                         $j['stage'] = 'promo';
                     }

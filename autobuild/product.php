@@ -388,7 +388,7 @@ function auto_make_product(string $request = ''): array
         } catch (Throwable $e) {
             $why = $e->getMessage();
             auto_log("product attempt $try rejected: $why");
-            if (strpos($why, 'AI_API_KEY') !== false) {
+            if (strpos($why, 'AI_API_KEY') !== false || $e instanceof AiLimitException) {
                 return [$why, []];
             }
         }

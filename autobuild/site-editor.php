@@ -325,6 +325,9 @@ function site_ai_change(string $instruction): array
             site_audit('site.draft', ['instruction' => $draft['instruction'], 'changed' => $changes, 'pages' => array_keys($newPages), 'delete' => $delete]);
             return [$reply . ' This is a draft: click Preview to see it on the site, then Publish (or Discard).', []];
         } catch (Throwable $e) {
+            if ($e instanceof AiLimitException) {
+                return [$e->getMessage() . ' Nothing was changed.', []];
+            }
             $last = $e->getMessage();
             auto_log("site change attempt $try rejected: $last");
             if (strpos($last, 'AI_API_KEY') !== false) {

@@ -135,6 +135,35 @@ function auto_log(string $msg): void
     }
 }
 
+/** Gemini said "too many requests" (HTTP 429). Retrying right away won't help. */
+final class AiLimitException extends RuntimeException
+{
+}
+
+function auto_ai_cooldowns(): array
+{
+    return json_decode((string) @file_get_contents(auto_dir('') . '/ai-cooldown.json'), true) ?: [];
+}
+
+/** A model whose daily free quota is used up is skipped until Google resets it (midnight Pacific time). */
+function auto_ai_cooldown(string $model): void
+{
+    $c = auto_ai_cooldowns();
+    $reset = new DateTime('tomorrow', new DateTimeZone('America/Los_Angeles'));
+    $c[$model] = $reset->getTimestamp() + 120;
+    @file_put_contents(auto_dir('') . '/ai-cooldown.json', json_encode($c), LOCK_EX);
+}
+
+function auto_ai_limit_message(bool $daily): string
+{
+    if ($daily) {
+        $reset = new DateTime('tomorrow', new DateTimeZone('America/Los_Angeles'));
+        $reset->setTimezone(new DateTimeZone((string) env('OWNER_TIMEZONE', 'Asia/Dubai')));
+        return 'Gemini limit reached: the free daily quota on your Gemini API key is used up (HTTP 429). It resets at ' . $reset->format('g:i A') . ' your time, and the daily builds carry on after that by themselves. To never hit this, turn on billing for the key in Google AI Studio (pay as you go, roughly a few cents per build).';
+    }
+    return 'Gemini limit reached: too many requests in one minute (HTTP 429). Wait 1-2 minutes and send it again.';
+}
+
 function auto_ai(string $system, string $user): array
 {
     $key = (string) env('AI_API_KEY', '');
@@ -153,17 +182,27 @@ function auto_ai(string $system, string $user): array
         $payload['reasoning_effort'] = 'low'; // much faster on Gemini, keeps cron runs short
     }
     $timeout = PHP_SAPI === 'cli' ? 300 : 160;
-    $models = array_values(array_unique(array_filter([$model, (string) env('AI_FALLBACK_MODEL', strpos($base, 'generativelanguage') !== false ? 'gemini-flash-latest' : '')])));
+    $gemini = strpos($base, 'generativelanguage') !== false;
+    $fallbacks = array_map('trim', explode(',', (string) env('AI_FALLBACK_MODELS', (string) env('AI_FALLBACK_MODEL', $gemini ? 'gemini-flash-lite-latest,gemini-flash-latest' : ''))));
+    $models = array_values(array_unique(array_filter(array_merge([$model], $fallbacks))));
+    $cool = auto_ai_cooldowns();
+    $usable = array_values(array_filter($models, static fn ($m) => ($cool[$m] ?? 0) < time()));
+    if (!$usable) {
+        throw new AiLimitException(auto_ai_limit_message(true));
+    }
     $t0 = microtime(true);
     $tStart = $t0;
     $cli = PHP_SAPI === 'cli';
     $res = ['status' => 0];
-    foreach ($models as $mi => $m) {
-        if ($mi > 0 && !$cli && microtime(true) - $tStart > 60) {
+    $limited = false;
+    $daily = false;
+    $why = '';
+    foreach ($usable as $mi => $m) {
+        if ($mi > 0 && !$cli && microtime(true) - $tStart > 70) {
             break; // a web step must stay short; the next step tries again
         }
         $payload['model'] = $m;
-        for ($attempt = 1; $attempt <= ($cli ? 2 : 1); $attempt++) {
+        for ($attempt = 1; $attempt <= 2; $attempt++) {
             auto_progress('$ gemini --model ' . $m . '  (writing... this is the slow part)', null);
             $t0 = microtime(true);
             $res = http_json('POST', $base . '/chat/completions', $payload, ['Authorization: Bearer ' . $key], $timeout);
@@ -176,21 +215,47 @@ function auto_ai(string $system, string $user): array
             if ($res['status'] >= 200 && $res['status'] < 300) {
                 break 2;
             }
-            $busy = in_array($res['status'], [0, 429, 500, 502, 503, 504], true);
-            auto_progress('  Gemini ' . ($res['status'] === 0 ? 'timed out' : 'returned HTTP ' . $res['status']) . ($busy ? ' (busy), retrying' : ''));
+            $err = $res['json']['error']['message'] ?? $res['json'][0]['error']['message'] ?? '';
+            $why = mb_substr(trim(strip_tags((string) $err)), 0, 220);
+            if ($res['status'] === 429) {
+                $limited = true;
+                $daily = (bool) preg_match('/per ?day|PerDay|daily|RequestsPerDay|exceeded your current quota/i', (string) ($res['body'] ?? $err));
+                $wait = preg_match('/retry in ([0-9.]+)\s*s/i', (string) ($res['body'] ?? ''), $mm) ? (int) ceil((float) $mm[1])
+                    : (preg_match('/"retryDelay"\s*:\s*"([0-9.]+)s"/', (string) ($res['body'] ?? ''), $mm) ? (int) ceil((float) $mm[1]) : 0);
+                if ($daily) {
+                    auto_ai_cooldown($m);
+                    auto_progress('  ' . $m . ': free daily limit used up' . ($mi + 1 < count($usable) ? ', trying the next model' : ''));
+                    continue 2;
+                }
+                // Per-minute limit: wait it out once if that is short enough.
+                $wait = max(8, min($wait ?: 20, 60));
+                if ($attempt === 1 && ($cli || (microtime(true) - $tStart + $wait) < 75)) {
+                    auto_progress("  Gemini says too many requests per minute, waiting {$wait}s");
+                    sleep($wait);
+                    continue;
+                }
+                continue 2;
+            }
+            $busy = in_array($res['status'], [0, 500, 502, 503, 504], true);
+            auto_progress('  Gemini ' . ($res['status'] === 0 ? 'timed out' : 'returned HTTP ' . $res['status']) . ($why !== '' ? ': ' . $why : '') . ($busy ? ' (busy), retrying' : ''));
             if (!$busy) {
                 break 2;
             }
-            if ($cli && $attempt < 2) {
-                sleep(15);
+            if ($attempt < 2 && ($cli || microtime(true) - $tStart < 40)) {
+                sleep($cli ? 15 : 4);
+            } else {
+                break;
             }
         }
-        if ($mi + 1 < count($models)) {
-            auto_progress('  switching to the backup model ' . $models[$mi + 1]);
+        if ($mi + 1 < count($usable)) {
+            auto_progress('  switching to the backup model ' . $usable[$mi + 1]);
         }
     }
     if ($res['status'] < 200 || $res['status'] >= 300) {
-        throw new RuntimeException('AI provider returned HTTP ' . $res['status']);
+        if ($limited) {
+            throw new AiLimitException(auto_ai_limit_message($daily));
+        }
+        throw new RuntimeException('AI provider returned HTTP ' . $res['status'] . ($why !== '' ? ' (' . $why . ')' : ''));
     }
     $text = (string) ($res['json']['choices'][0]['message']['content'] ?? '');
     $clean = preg_replace('/^```(?:json)?|```$/m', '', trim($text));
@@ -680,7 +745,8 @@ function autobuild_run(string $only = ''): string
     $made = [];
     $promos = []; // [itemForPromo, guideSlug]
     $guidesMade = 0;
-    for ($n = 0; $n < $toolsWanted; $n++) {
+    $aiLimit = '';
+    for ($n = 0; $n < $toolsWanted && $aiLimit === ''; $n++) {
         $tool = null;
         for ($try = 1; $try <= 3 && !$tool; $try++) {
             try {
@@ -689,6 +755,10 @@ function autobuild_run(string $only = ''): string
                 auto_log("tool attempt $try rejected: " . $e->getMessage());
                 if ($e instanceof RuntimeException && strpos($e->getMessage(), 'AI_API_KEY') !== false) {
                     return $e->getMessage();
+                }
+                if ($e instanceof AiLimitException) {
+                    $aiLimit = $e->getMessage();
+                    break;
                 }
             }
         }
@@ -717,11 +787,15 @@ function autobuild_run(string $only = ''): string
                     break;
                 } catch (Throwable $e) {
                     auto_log("guide attempt $try rejected: " . $e->getMessage());
+                    if ($e instanceof AiLimitException) {
+                        $aiLimit = $e->getMessage();
+                        break;
+                    }
                 }
             }
         }
     }
-    for ($n = 0; $n < $appsWanted; $n++) {
+    for ($n = 0; $n < $appsWanted && $aiLimit === ''; $n++) {
         for ($try = 1; $try <= 2; $try++) {
             try {
                 $app = auto_build_app(auto_existing());
@@ -734,6 +808,10 @@ function autobuild_run(string $only = ''): string
                 break;
             } catch (Throwable $e) {
                 auto_log("app attempt $try rejected: " . $e->getMessage());
+                if ($e instanceof AiLimitException) {
+                    $aiLimit = $e->getMessage();
+                    break;
+                }
             }
         }
     }
@@ -748,7 +826,7 @@ function autobuild_run(string $only = ''): string
     if ($made) {
         auto_indexnow($made);
     }
-    $summary = $made ? 'Published: ' . implode(', ', array_map(static fn ($p) => rtrim((string) env('SITE_URL', 'https://shehanly.com'), '/') . $p, $made)) : 'Nothing passed the checks this run (see storage/autobuild/log.txt).';
+    $summary = $made ? 'Published: ' . implode(', ', array_map(static fn ($p) => rtrim((string) env('SITE_URL', 'https://shehanly.com'), '/') . $p, $made)) : ($aiLimit !== '' ? $aiLimit : 'Nothing passed the checks this run (see storage/autobuild/log.txt).');
     $to = (string) env('ADMIN_EMAIL', '');
     if ($made && $to !== '') {
         @mail($to, 'Shehanly built new pages', $summary . "\n\nTo remove one, delete its file in public_html/storage/autobuild/.", 'From: ' . ((string) env('SHOP_MAIL_FROM', '') ?: 'Shehanly <no-reply@shehanly.com>'));
@@ -833,6 +911,9 @@ function auto_guide_for_next_tool(): array
     try {
         $guide = auto_build_guide(auto_existing(), $tool);
     } catch (Throwable $e) {
+        if ($e instanceof AiLimitException) {
+            throw $e;
+        }
         $skip[$slug] = ($skip[$slug] ?? 0) + 1;
         @file_put_contents(auto_dir('') . '/guide-skip.json', json_encode($skip), LOCK_EX);
         throw $e;

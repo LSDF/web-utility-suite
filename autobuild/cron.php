@@ -38,7 +38,7 @@ if ($only === 'guides') {
             $links = [];
         }
         echo $msg . ($links ? ' ' . implode(', ', $links) : '') . "\n";
-        if (!$links && strpos($msg, 'failed') === false) {
+        if (strpos($msg, 'Gemini limit') !== false || (!$links && strpos($msg, 'failed') === false)) {
             break;
         }
     }
