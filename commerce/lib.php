@@ -57,9 +57,12 @@ function shop_storage(string $sub = ''): string
  * Database
  * ---------------------------------------------------------------------- */
 
-function db(): PDO
+function db(bool $reconnect = false): PDO
 {
     static $pdo = null;
+    if ($reconnect) {
+        $pdo = null;
+    }
     if ($pdo instanceof PDO) {
         return $pdo;
     }
@@ -70,14 +73,25 @@ function db(): PDO
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES   => false,
     ]);
-    shop_migrate($pdo);
+    if (!$reconnect) {
+        shop_migrate($pdo);
+    }
     return $pdo;
 }
 
 function q(string $sql, array $args = []): PDOStatement
 {
-    $st = db()->prepare($sql);
-    $st->execute($args);
+    try {
+        $st = db()->prepare($sql);
+        $st->execute($args);
+    } catch (PDOException $e) {
+        // The host closes idle connections (e.g. while waiting for Gemini): reconnect once.
+        if (!preg_match('/server has gone away|Lost connection|2006|2013/i', $e->getMessage())) {
+            throw $e;
+        }
+        $st = db(true)->prepare($sql);
+        $st->execute($args);
+    }
     return $st;
 }
 function row(string $sql, array $args = []): ?array { $r = q($sql, $args)->fetch(); return $r === false ? null : $r; }
