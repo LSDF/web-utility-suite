@@ -42,3 +42,4 @@ $cssVer    = @filemtime(WUS_ROOT . '/assets/css/app.css') ?: 1;
 <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/app.css?v=<?= (int) $cssVer ?>">
 <link rel="stylesheet" href="/assets/css/styles.css?v=<?= (int) (@filemtime(WUS_ROOT . '/assets/css/styles.css') ?: 1) ?>">
+<?= site_head_css() ?>

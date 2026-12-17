@@ -1,0 +1,198 @@
+<?php
+/**
+ * config/site.php - site-wide look and content the owner changes from the
+ * build chat ("Site editor"). Stored in storage/site/, never in git, so
+ * deploys don't overwrite it.
+ *
+ *   storage/site/settings.json   theme, banner, homepage, menus, hidden tools...
+ *   storage/site/pages/*.json    pages created from the chat (Services, FAQ...)
+ *   storage/site/history/*.json  a snapshot before every change (for "undo")
+ *
+ * Everything here is data rendered with escaping; the chat can't add server code.
+ */
+
+declare(strict_types=1);
+
+const SITE_HOME_PARTS = ['favs', 'recent', 'new', 'popular', 'categories', 'why', 'about', 'guides', 'faq'];
+const SITE_FONTS = [
+    'inter' => "'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+    'system' => "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif",
+    'rounded' => "ui-rounded,'SF Pro Rounded','Nunito','Varela Round','Inter',system-ui,sans-serif",
+    'serif' => "Georgia,'Times New Roman',ui-serif,serif",
+    'mono' => "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",
+];
+const SITE_DEFAULTS = [
+    'brand_color' => '#2c56c9',
+    'font' => 'inter',
+    'corners' => 'normal',        // sharp | normal | round
+    'theme_mode' => 'auto',       // auto | light | dark
+    'banner' => ['on' => false, 'text' => '', 'link' => '', 'style' => 'promo'], // promo | info | warning
+    'hero' => ['badge' => '', 'headline' => '', 'intro' => ''],
+    'home_order' => SITE_HOME_PARTS,
+    'home_hidden' => [],
+    'hidden_tools' => [],
+    'nav_links' => [],            // [{label, url}] up to 5, shown in the top menu
+    'footer_note' => '',
+    'custom_css' => '',
+];
+
+function site_dir(string $sub = ''): string
+{
+    $d = WUS_ROOT . '/storage/site' . ($sub !== '' ? '/' . $sub : '');
+    if (!is_dir($d)) {
+        @mkdir($d, 0755, true);
+    }
+    return $d;
+}
+
+function site_settings(bool $fresh = false): array
+{
+    static $s = null;
+    if ($s === null || $fresh) {
+        $f = WUS_ROOT . '/storage/site/settings.json';
+        $saved = is_file($f) ? (json_decode((string) file_get_contents($f), true) ?: []) : [];
+        $s = array_replace(SITE_DEFAULTS, array_intersect_key($saved, SITE_DEFAULTS));
+        foreach (['banner', 'hero'] as $k) {
+            $s[$k] = array_replace(SITE_DEFAULTS[$k], is_array($s[$k]) ? $s[$k] : []);
+        }
+    }
+    return $s;
+}
+
+/** Pages made from the chat, as routes (type "page", listed under Company). */
+function site_pages(): array
+{
+    static $pages = null;
+    if ($pages !== null) {
+        return $pages;
+    }
+    $pages = [];
+    foreach (glob(WUS_ROOT . '/storage/site/pages/*.json') ?: [] as $f) {
+        $p = json_decode((string) file_get_contents($f), true);
+        if (is_array($p) && !empty($p['slug']) && empty($p['disabled'])) {
+            $pages[$p['slug']] = [
+                'slug' => $p['slug'], 'type' => 'page', 'category' => 'Company', 'nav' => $p['nav'] ?? $p['h1'],
+                'title' => $p['title'], 'h1' => $p['h1'], 'description' => $p['description'],
+                'keywords' => $p['keywords'] ?? '', 'intro' => $p['intro'] ?? '', 'body' => $p['body'] ?? [], 'faq' => [],
+                'site_page' => true,
+            ];
+        }
+    }
+    return $pages;
+}
+
+/** Removes hidden tools and adds chat-made pages. */
+function site_filter_routes(array $routes): array
+{
+    foreach (site_settings()['hidden_tools'] as $slug) {
+        if (isset($routes[$slug]) && ($routes[$slug]['type'] ?? 'tool') === 'tool') {
+            unset($routes[$slug]);
+        }
+    }
+    foreach (site_pages() as $slug => $p) {
+        if (!isset($routes[$slug]) || !empty($routes[$slug]['site_page'])) {
+            $routes[$slug] = $p;
+        }
+    }
+    return $routes;
+}
+
+function site_hex_rgb(string $hex): array
+{
+    $hex = ltrim($hex, '#');
+    return [hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2))];
+}
+
+/** A 50-900 palette around one colour (used as shade 600). */
+function site_palette(string $hex): array
+{
+    [$r, $g, $b] = site_hex_rgb($hex);
+    $mix = static fn (array $to, float $t) => [(int) round($r + ($to[0] - $r) * $t), (int) round($g + ($to[1] - $g) * $t), (int) round($b + ($to[2] - $b) * $t)];
+    $w = [255, 255, 255];
+    $k = [0, 0, 0];
+    return [
+        50 => $mix($w, 0.93), 100 => $mix($w, 0.86), 200 => $mix($w, 0.72), 300 => $mix($w, 0.52), 400 => $mix($w, 0.3),
+        500 => $mix($w, 0.12), 600 => [$r, $g, $b], 700 => $mix($k, 0.17), 800 => $mix($k, 0.3), 900 => $mix($k, 0.42),
+    ];
+}
+
+/** <style> with the owner's theme. Printed in <head> on every page. */
+function site_head_css(): string
+{
+    $s = site_settings();
+    $css = '';
+    if (strtolower($s['brand_color']) !== SITE_DEFAULTS['brand_color']) {
+        $p = site_palette($s['brand_color']);
+        $hex = static fn (array $c) => sprintf('#%02x%02x%02x', $c[0], $c[1], $c[2]);
+        $vars = '';
+        foreach ($p as $n => $c) {
+            $vars .= "--b-$n:{$c[0]} {$c[1]} {$c[2]};";
+        }
+        $vars .= '--brand-400:' . $hex($p[400]) . ';--brand-500:' . $hex($p[500]) . ';--brand-600:' . $hex($p[600]) . ';--brand-700:' . $hex($p[700]) . ';';
+        $vars .= '--ring:rgba(' . $p[600][0] . ',' . $p[600][1] . ',' . $p[600][2] . ',0.35);';
+        $vars .= '--brand-50:' . $hex($p[50]) . ';';
+        $rgba = static fn (array $c, float $a) => 'rgba(' . $c[0] . ',' . $c[1] . ',' . $c[2] . ',' . $a . ')';
+        $css .= ':root{' . $vars . '}.dark{--brand-500:' . $hex($p[400]) . ';}'
+            . '.logo-mark{background:linear-gradient(135deg,' . $hex($p[500]) . ',' . $hex($p[800]) . ') !important;}'
+            . '.hero-glow{background:radial-gradient(closest-side,' . $rgba($p[400], 0.16) . ',transparent),radial-gradient(closest-side at 70% 40%,' . $rgba($p[600], 0.14) . ',transparent) !important;}'
+            . 'html.dark .hero{background:linear-gradient(180deg,' . $rgba($p[400], 0.1) . ' 0%,transparent 75%) !important;}';
+    }
+    if ($s['font'] !== 'inter' && isset(SITE_FONTS[$s['font']])) {
+        $css .= 'html,body,.font-sans{font-family:' . SITE_FONTS[$s['font']] . ' !important;}';
+    }
+    if ($s['corners'] === 'sharp') {
+        $css .= '.rounded,.rounded-md,.rounded-lg,.rounded-xl,.rounded-2xl,.rounded-3xl,.btn,.card,.field,.chip,.post-card,.tool-card,.cat-tile,.feature,.tool-panel{border-radius:4px !important;}';
+    } elseif ($s['corners'] === 'round') {
+        $css .= '.rounded-lg,.rounded-xl,.btn,.field,.chip{border-radius:999px !important;}.rounded-2xl,.rounded-3xl,.card,.post-card,.tool-card,.cat-tile,.feature,.tool-panel{border-radius:28px !important;}';
+    }
+    if ($s['custom_css'] !== '') {
+        $css .= "\n" . $s['custom_css'];
+    }
+    $mode = $s['theme_mode'];
+    $out = $mode !== 'auto' ? '<script>(function(){try{if(!localStorage.getItem(\'wus-theme\'))document.documentElement.classList.toggle(\'dark\',' . ($mode === 'dark' ? 'true' : 'false') . ');}catch(e){}})();</script>' . "\n" : '';
+    return $out . ($css !== '' ? '<style id="site-theme">' . str_replace('</', '<\/', $css) . '</style>' . "\n" : '');
+}
+
+function site_banner_html(): string
+{
+    $b = site_settings()['banner'];
+    if (empty($b['on']) || trim((string) $b['text']) === '') {
+        return '';
+    }
+    $colors = ['promo' => 'background:var(--brand-600,#2c56c9);color:#fff', 'info' => 'background:#0f172a;color:#e2e8f0', 'warning' => 'background:#f59e0b;color:#111827'];
+    $style = $colors[$b['style']] ?? $colors['promo'];
+    $text = e((string) $b['text']);
+    $inner = $b['link'] !== '' ? '<a href="' . e((string) $b['link']) . '" style="color:inherit;text-decoration:underline;text-underline-offset:3px">' . $text . '</a>' : $text;
+    return '<div class="site-banner" style="' . $style . ';text-align:center;font-size:14px;font-weight:600;padding:8px 16px">' . $inner . '</div>';
+}
+
+/* ----------------------------------------- homepage sections, in any order */
+
+function site_part(string $name): void
+{
+    $GLOBALS['SITE_PARTS'][$GLOBALS['SITE_PART']] = ($GLOBALS['SITE_PARTS'][$GLOBALS['SITE_PART']] ?? '') . ob_get_clean();
+    $GLOBALS['SITE_PART'] = $name;
+    ob_start();
+}
+
+function site_parts_begin(string $first): void
+{
+    $GLOBALS['SITE_PARTS'] = [];
+    $GLOBALS['SITE_PART'] = $first;
+    ob_start();
+}
+
+function site_parts_end(): void
+{
+    site_part('_end');
+    ob_end_clean();
+    $s = site_settings();
+    $parts = $GLOBALS['SITE_PARTS'];
+    echo $parts['hero'] ?? '';
+    $order = array_values(array_unique(array_merge(array_intersect($s['home_order'], SITE_HOME_PARTS), SITE_HOME_PARTS)));
+    foreach ($order as $k) {
+        if (!in_array($k, $s['home_hidden'], true)) {
+            echo $parts[$k] ?? '';
+        }
+    }
+}

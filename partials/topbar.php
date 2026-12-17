@@ -14,6 +14,7 @@
 $cats = wus_categories();
 $quick = ['File Converters', 'Image Tools', 'Document Converters', 'Mac Tools'];
 ?>
+<?= site_banner_html() ?>
 <header class="site-header" data-site-header>
   <div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
 
@@ -31,6 +32,9 @@ $quick = ['File Converters', 'Image Tools', 'Document Converters', 'Mac Tools'];
       <a class="topnav-link" href="/<?= e($cats[$q]['slug']) ?>"><?= e($cats[$q]['nav']) ?></a>
       <?php endforeach; ?>
       <a class="topnav-link" href="/blog">Blog</a>
+      <?php foreach (site_settings()['nav_links'] as $nl): ?>
+      <a class="topnav-link" href="<?= e($nl['url']) ?>"><?= e($nl['label']) ?></a>
+      <?php endforeach; ?>
     </nav>
 
     <div class="ml-auto flex items-center gap-1">

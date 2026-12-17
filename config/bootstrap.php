@@ -290,6 +290,7 @@ function wus_all_routes(): array
     foreach (array_keys(wus_redirects()) as $gone) {
         unset($all[$gone]);
     }
+    $all = site_filter_routes($all);
     return $all;
 }
 
@@ -340,3 +341,5 @@ function wus_posts(array $routes, int $limit = 0): array
     usort($posts, static fn ($a, $b) => strcmp((string) $b['published'], (string) $a['published']));
     return $limit > 0 ? array_slice($posts, 0, $limit) : $posts;
 }
+
+require_once __DIR__ . '/site.php';

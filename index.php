@@ -21,7 +21,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/config/bootstrap.php';
 require_once __DIR__ . '/config/layout.php';
 
-$routes = require __DIR__ . '/config/routes.php';
+$routes = site_filter_routes(require __DIR__ . '/config/routes.php');
 $routes = array_replace($routes, wus_hub_routes());
 $routes['home'] = wus_fill_tokens($routes['home'], wus_tool_counts($routes));
 
@@ -294,13 +294,14 @@ function wus_faq(array $faq): void
 <?php include __DIR__ . '/partials/breadcrumb.php'; ?>
 
 <?php if ($isHome): /* ================================================ HOME */ ?>
+<?php $siteHero = site_settings()['hero']; site_parts_begin('hero'); ?>
 
 <section class="hero">
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="relative mx-auto max-w-3xl text-center">
-    <p class="hero-badge"><?= wus_icon('bolt', 'h-3.5 w-3.5') ?> <?= e(wus_tool_counts($routes)['{n}']) ?> free tools &middot; no sign-up &middot; private</p>
-    <h1 data-seo="h1" class="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white"><?= e($is404 ? 'Page not found' : $route['h1']) ?></h1>
-    <p data-seo="intro" class="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-400"><?= e($is404 ? 'The link you followed does not match any page on this site. Search for a tool below or pick one from the list.' : $route['intro']) ?></p>
+    <p class="hero-badge"><?= wus_icon('bolt', 'h-3.5 w-3.5') ?> <?= $siteHero['badge'] !== '' ? e($siteHero['badge']) : e(wus_tool_counts($routes)['{n}']) . ' free tools &middot; no sign-up &middot; private' ?></p>
+    <h1 data-seo="h1" class="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white"><?= e($is404 ? 'Page not found' : ($siteHero['headline'] !== '' ? $siteHero['headline'] : $route['h1'])) ?></h1>
+    <p data-seo="intro" class="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-400"><?= e($is404 ? 'The link you followed does not match any page on this site. Search for a tool below or pick one from the list.' : ($siteHero['intro'] !== '' ? $siteHero['intro'] : $route['intro'])) ?></p>
     <div class="site-search site-search-lg mx-auto mt-7 max-w-xl text-left" data-search>
       <label for="home-search" class="sr-only">Search tools</label>
       <?= wus_icon('search', 'pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400') ?>
@@ -314,17 +315,20 @@ function wus_faq(array $faq): void
     </div>
   </div>
 </section>
+<?php site_part('favs'); ?>
 
 <section class="section hidden" data-favs aria-label="Your favourite tools">
   <h2 class="section-kicker">&#9733; Your favourites</h2>
   <div class="mt-2 flex flex-wrap gap-2" data-favs-list></div>
 </section>
 
+<?php site_part('recent'); ?>
 <section class="section hidden" data-recent aria-label="Recently used tools">
   <h2 class="section-kicker">Recently used</h2>
   <div class="mt-2 flex flex-wrap gap-2" data-recent-list></div>
 </section>
 
+<?php site_part('new'); ?>
 <?php
   // Newest pages the site built by itself (autobuild/), newest first.
   $newItems = [];
@@ -351,6 +355,7 @@ function wus_faq(array $faq): void
 </section>
 <?php endif; ?>
 
+<?php site_part('popular'); ?>
 <section class="section" aria-labelledby="popular-title">
   <div class="section-head">
     <h2 id="popular-title" class="section-title">Popular tools</h2>
@@ -362,6 +367,7 @@ function wus_faq(array $faq): void
 
 <?php if ($showAds) { wus_ad('top'); } ?>
 
+<?php site_part('categories'); ?>
 <section id="tools" class="section scroll-mt-24" aria-labelledby="all-tools-title">
   <h2 id="all-tools-title" class="section-title">Browse by category</h2>
   <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -395,6 +401,7 @@ function wus_faq(array $faq): void
 <?php endforeach; ?>
 
 <?php if (!$is404): ?>
+<?php site_part('why'); ?>
 <section class="section grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Why Shehanly">
   <?php foreach ([
       ['check', 'No sign-up, ever', 'Every tool works the moment the page loads. No account, no email, no password.'],
@@ -410,6 +417,7 @@ function wus_faq(array $faq): void
   <?php endforeach; ?>
 </section>
 
+<?php site_part('about'); ?>
 <?php if (!empty($route['body'])): ?>
 <section class="section prose-block">
   <h2 class="section-title">About Shehanly</h2>
@@ -417,6 +425,7 @@ function wus_faq(array $faq): void
 </section>
 <?php endif; ?>
 
+<?php site_part('guides'); ?>
 <?php if ($latestPosts): ?>
 <section class="section">
   <div class="section-head">
@@ -435,8 +444,10 @@ function wus_faq(array $faq): void
 </section>
 <?php endif; ?>
 
+<?php site_part('faq'); ?>
 <div class="mx-auto max-w-3xl"><?php wus_faq($route['faq'] ?? []); ?></div>
 <?php endif; ?>
+<?php site_parts_end(); ?>
 
 <?php if ($showAds) { wus_ad('bottom'); } ?>
 
@@ -494,7 +505,9 @@ function wus_faq(array $faq): void
     <?php foreach ($route['body'] as $para): ?>
       <?php if (is_string($para)): ?><p><?= e($para) ?></p>
       <?php elseif (!empty($para['h2'])): ?><h2><?= e($para['h2']) ?></h2>
+      <?php elseif (!empty($para['h3'])): ?><h3><?= e($para['h3']) ?></h3>
       <?php elseif (!empty($para['ul'])): ?><ul><?php foreach ($para['ul'] as $li): ?><li><?= e($li) ?></li><?php endforeach; ?></ul>
+      <?php elseif (!empty($para['link']['href'])): ?><p><a class="font-semibold text-brand-600 hover:underline" href="<?= e($para['link']['href']) ?>"><?= e($para['link']['text'] ?? $para['link']['href']) ?></a></p>
       <?php endif; ?>
     <?php endforeach; ?>
     <?php if ($route['slug'] === 'contact'): ?>

@@ -30,6 +30,7 @@ $cats = wus_categories();
           <ul class="mt-2 space-y-1.5">
             <li><a href="/about">About</a></li>
             <li><a href="/contact">Contact</a></li>
+            <?php foreach (site_pages() as $sp): ?><li><a href="/<?= e($sp['slug']) ?>"><?= e($sp['nav']) ?></a></li><?php endforeach; ?>
             <li><a href="/blog">Blog</a></li>
             <li><a href="https://blog.shehanly.com/">Tool guides blog</a></li>
             <li><a href="/education-guides">Education guides</a></li>
@@ -47,6 +48,7 @@ $cats = wus_categories();
       <a href="/terms">Terms of Service</a>
       <a href="/disclaimer">Disclaimer</a>
       <a href="#" data-consent-settings>Privacy and cookie settings</a>
+      <?php if (site_settings()['footer_note'] !== ''): ?><span class="text-xs text-slate-500"><?= e(site_settings()['footer_note']) ?></span><?php endif; ?>
       <span class="sm:ml-auto text-xs text-slate-500">&copy; <?= date('Y') ?> <?= e($siteName) ?>. Free tools supported by advertising.</span>
     </div>
   </div>

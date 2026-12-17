@@ -1003,7 +1003,7 @@ function page_admin_build(): void
   </form>
 <?php else: ?>
   <div class="card mt-6 space-y-3" id="chatlog">
-    <?php if (!$history): ?><p class="text-sm text-slate-500">No messages yet. Try: <em>"a gym membership cost calculator"</em>, <em>"a tool that turns a list of names into random teams"</em>, <em>"product: 30-day Instagram caption pack for restaurants"</em>, <em>"list"</em> or <em>"remove some-page-slug"</em>.</p><?php endif; ?>
+    <?php if (!$history): ?><p class="text-sm text-slate-500">No messages yet. Try: <em>"a gym membership cost calculator"</em>, <em>"a tool that turns a list of names into random teams"</em>, <em>"product: 30-day Instagram caption pack for restaurants"</em>, <em>"make the theme dark green with round buttons"</em>, <em>"add a banner: 20% off in the shop this week"</em>, <em>"add a Services page"</em>, <em>"undo"</em>, <em>"list"</em> or <em>"remove some-page-slug"</em>.</p><?php endif; ?>
     <?php foreach ($history as $m): ?>
       <div class="<?= $m['who'] === 'you' ? 'ml-auto bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800' ?> max-w-[85%] rounded-2xl px-4 py-2 text-sm" style="<?= $m['who'] === 'you' ? 'margin-left:auto' : '' ?>">
         <p class="whitespace-pre-line"><?= e($m['text']) ?></p>
@@ -1014,10 +1014,10 @@ function page_admin_build(): void
   </div>
   <form method="post" action="/admin/build" class="card mt-4" id="buildform">
     <?= csrf_field() ?><input type="hidden" name="do" value="say">
-    <label class="block text-sm font-semibold" for="msg">What should the site build?</label>
+    <label class="block text-sm font-semibold" for="msg">What should the site build or change?</label>
     <textarea class="field mt-2 w-full" id="msg" name="msg" rows="3" maxlength="600" required placeholder="e.g. a calculator for how much to charge a restaurant client per month for social media"></textarea>
     <div class="mt-3 flex flex-wrap items-center gap-4 text-sm">
-      <label>Type <select class="field ml-1" name="mode"><option value="auto">Let the site decide</option><option value="tool">Calculator (numbers and formulas)</option><option value="app">Code-written tool</option><option value="product">Digital product to sell (PDF)</option></select></label>
+      <label>Type <select class="field ml-1" name="mode"><option value="auto">Let the site decide</option><option value="tool">Calculator (numbers and formulas)</option><option value="app">Code-written tool</option><option value="product">Digital product to sell (PDF)</option><option value="site">Change the site (design, homepage, pages, menus)</option></select></label>
       <label><input type="checkbox" name="guide" value="1" checked> Also write a guide (calculators only)</label>
     </div>
     <button class="btn btn-primary mt-3" type="submit" id="buildbtn">Build it</button>
@@ -1148,6 +1148,14 @@ function admin_build_post(): void
         $ajax ? $json(['job' => false]) : redirect('/admin/build');
     }
     $mode = (string) ($_POST['mode'] ?? 'auto');
+    if ($mode === 'auto' && preg_match('/^\s*(undo|revert|reset the (design|theme|look))\b|\b(theme|colou?r|font|banner|home ?page|headline|hero|footer|menu|navigation|nav bar|hide|unhide|corners?|dark mode|light mode|css|section|page called|add a page|new page|about page|delete the page|layout|style|design|logo text|announcement)\b/i', $msg)
+        && !preg_match('/\b(calculator|tool|generator|converter|checker|planner)\b/i', $msg)) {
+        $mode = 'site';
+    }
+    if (preg_match('/^(site|design|change)\s*:\s*/i', $msg)) {
+        $mode = 'site';
+        $msg = (string) preg_replace('/^(site|design|change)\s*:\s*/i', '', $msg);
+    }
     if (preg_match('/^(product|sell)\s*:\s*/i', $msg)) {
         $mode = 'product';
         $msg = (string) preg_replace('/^(product|sell)\s*:\s*/i', '', $msg);

@@ -48,13 +48,15 @@ function job_create(string $request, string $mode, bool $withGuide): string
     }
     $request = trim(preg_replace('/\s+/', ' ', strip_tags($request)) ?? '');
     $request = mb_substr(str_replace('"', "'", $request), 0, 600);
-    if ($mode !== 'product' && mb_strlen($request) < 4) {
+    if ($mode !== 'product' && mb_strlen($request) < 4 && !preg_match('/^undo$/i', $request)) {
         return 'Tell me what to build, for example: "a gym membership cost calculator".';
     }
     if ($request !== '' && preg_match(AUTO_BANNED, $request)) {
         return 'I can\'t build that one: it touches a topic AdSense does not allow (hacking, spying, gambling, adult, weapons, drugs, downloaders, fake documents...).';
     }
-    if ($mode === 'product') {
+    if ($mode === 'site') {
+        // handled below
+    } elseif ($mode === 'product') {
         require_once __DIR__ . '/product.php';
         if (!shop_enabled()) {
             return 'The shop is switched off, so I can\'t add products.';
@@ -64,7 +66,7 @@ function job_create(string $request, string $mode, bool $withGuide): string
     }
     auto_progress_start($mode);
     auto_progress('Request: "' . ($request !== '' ? $request : 'site picks from market research') . '"', 3);
-    auto_progress('Type: ' . ['tool' => 'calculator (numbers + formulas)', 'app' => 'code-written tool (sandboxed HTML + JS)', 'product' => 'digital product to sell (PDF)'][$mode]);
+    auto_progress('Type: ' . ['tool' => 'calculator (numbers + formulas)', 'app' => 'code-written tool (sandboxed HTML + JS)', 'product' => 'digital product to sell (PDF)', 'site' => 'site change (design, homepage, pages, menus)'][$mode]);
     job_write(['id' => bin2hex(random_bytes(6)), 'mode' => $mode, 'request' => $request, 'guide' => $withGuide && $mode === 'tool',
         'stage' => 'main', 'tries' => 0, 'gtries' => 0, 'made' => [], 'guideSlug' => '', 'done' => false, 'started' => time()]);
     return '';
@@ -97,6 +99,11 @@ function job_step(callable $finish): array
     try {
         switch ($j['stage']) {
             case 'main':
+                if ($j['mode'] === 'site') {
+                    require_once __DIR__ . '/site-editor.php';
+                    [$reply, $links] = site_ai_change($j['request']);
+                    return $end($j, $reply, $links, (bool) $links);
+                }
                 $j['tries']++;
                 $try = $j['tries'];
                 if ($j['mode'] === 'product') {
