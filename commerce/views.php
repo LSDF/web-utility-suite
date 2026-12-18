@@ -42,7 +42,7 @@ function shop_page(string $title, callable $body, array $opts = []): void
 <meta property="og:title" content="<?= e($title) ?>">
 <meta property="og:description" content="<?= e($desc) ?>">
 <meta name="theme-color" content="#0b1220">
-<?php include WUS_ROOT . '/partials/head-common.php'; ?>
+<?php $GLOBALS['WUS_NO_ADS'] = true; include WUS_ROOT . '/partials/head-common.php'; ?>
 <?= $opts['head'] ?? '' ?>
 </head>
 <body class="min-h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200">

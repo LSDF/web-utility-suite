@@ -106,8 +106,12 @@ function site_pages(): array
     }
     foreach ($files as $p) {
         if (is_array($p) && !empty($p['slug']) && empty($p['disabled'])) {
+            $nav = trim((string) ($p['nav'] ?? ''));
+            if (!preg_match('/\p{L}.*\p{L}/u', $nav)) {
+                $nav = mb_strimwidth((string) $p['h1'], 0, 40, '…');
+            }
             $pages[$p['slug']] = [
-                'slug' => $p['slug'], 'type' => 'page', 'category' => 'Company', 'nav' => $p['nav'] ?? $p['h1'],
+                'slug' => $p['slug'], 'type' => 'page', 'category' => 'Company', 'nav' => $nav,
                 'title' => $p['title'], 'h1' => $p['h1'], 'description' => $p['description'],
                 'keywords' => $p['keywords'] ?? '', 'intro' => $p['intro'] ?? '', 'body' => $p['body'] ?? [], 'faq' => [],
                 'site_page' => true,

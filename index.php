@@ -280,7 +280,7 @@ function wus_faq(array $faq): void
 <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
 <?php endforeach; ?>
 
-<?php include __DIR__ . '/partials/head-common.php'; ?>
+<?php if ($is404) { $GLOBALS['WUS_NO_ADS'] = true; } include __DIR__ . '/partials/head-common.php'; ?>
 </head>
 
 <body class="min-h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200"<?= $isTool ? ' data-tool="' . e($route['slug']) . '"' : '' ?>>

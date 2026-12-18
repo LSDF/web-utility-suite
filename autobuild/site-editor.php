@@ -228,7 +228,7 @@ function site_apply_changes(array $c, array $tools): array
         }
         $pages[$slug] = [
             'slug' => $slug,
-            'nav' => site_clean_text($p['nav'] ?? $p['h1'] ?? $slug, 40, 'menu name') ?: $slug,
+            'nav' => preg_match('/\p{L}.*\p{L}/u', (string) ($p['nav'] ?? '')) ? site_clean_text($p['nav'], 40, 'menu name') : mb_strimwidth(site_clean_text($p['h1'] ?? $slug, 120, 'h1'), 0, 40, '…'),
             'title' => site_clean_text($p['title'] ?? $p['h1'] ?? '', 90, 'title'),
             'h1' => site_clean_text($p['h1'] ?? '', 120, 'h1'),
             'description' => site_clean_text($p['description'] ?? '', 200, 'description'),
@@ -284,7 +284,7 @@ function site_ai_change(string $instruction): array
         . 'home_order (array of ' . implode(', ', SITE_HOME_PARTS) . '; the hero always stays first), home_hidden (array of the same keys to hide), hidden_tools (full list of tool slugs to hide from the site), '
         . 'nav_links (up to 5 [{label, url}] in the top menu), footer_note (short text), custom_css (plain CSS for extra styling; no @import, no url(), no < or >; useful classes: .site-header .hero .hero-badge .section-title .btn .btn-primary .card .tool-card .post-card .cat-tile .feature .site-footer; dark mode via .dark prefix). '
         . 'You can also create or replace pages with pages_upsert [{slug, nav, title (30-70 chars), h1, description (100-160 chars), intro, body: [ "paragraph", {"h2": "..."}, {"h3": "..."}, {"ul": ["..."]}, {"link": {"href": "/page or https://...", "text": "..."}} ]}] and delete them with pages_delete [slugs]. Pages appear in the footer and can be linked from nav_links. '
-        . 'Only change what the owner asked for. For lists (hidden_tools, nav_links, home_order, home_hidden) send the full new list. Write page text in Shehan\'s plain, honest first-person voice, never invent prices, results, clients or reviews. '
+        . 'Only change what the owner asked for. For lists (hidden_tools, nav_links, home_order, home_hidden) send the full new list. Write page text in Shehan\'s plain, honest first-person voice, never invent prices, results, clients, reviews, partner businesses, apps or products that the owner did not name in this message (if the owner asks for a page about things he has not described, write it with clear [fill in: ...] placeholders and say so in "reply"). Everything must be honest enough to pass a Google AdSense review. '
         . 'If the request needs something outside this format (new server code, payments, other sites), do not invent it: leave set empty and explain in "reply" what the owner can do instead (for new tools say: type the tool idea in the build chat). '
         . 'JSON shape: {"set": {only changed keys}, "pages_upsert": [], "pages_delete": [], "reply": "one or two friendly sentences telling the owner what changed"}.';
     $last = '';

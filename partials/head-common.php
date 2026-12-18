@@ -23,7 +23,8 @@ $cssVer    = @filemtime(WUS_ROOT . '/assets/css/app.css') ?: 1;
 <script>(function(){try{var s=localStorage.getItem('wus-theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();</script>
 <meta name="color-scheme" content="light dark">
 <meta name="google-adsense-account" content="<?= e($adsClient) ?>">
-<?php if ($adsClient !== ''): ?>
+<?php /* No ad code on pages without publisher content (404, login, cart, checkout, admin): AdSense policy. */ ?>
+<?php if ($adsClient !== '' && empty($GLOBALS['WUS_NO_ADS'])): ?>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<?= e($adsClient) ?>" crossorigin="anonymous"></script>
 <?php endif; ?>
 <?php if ($gaId !== ''): ?>
