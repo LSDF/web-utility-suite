@@ -422,6 +422,45 @@ function auto_validate_tool(array $s, array $existing): array
     ];
 }
 
+/**
+ * Stops the builder publishing a second page on a topic the site already
+ * covers (e.g. two "restaurant caption" guides). Near-duplicate pages are
+ * what AdSense reviewers flag as low-value or scaled content.
+ */
+function auto_topic_words(string $text): array
+{
+    static $stop = ['the','a','an','and','or','for','to','of','in','on','with','how','your','you','that','this','from','by','is','are','guide','free','online','tool','tools','calculator','generator','practical','complete','ultimate','best','easy','simple','what','why','when','into','without','real','exact','bring','people','through','door','use','using'];
+    preg_match_all('/[a-z0-9]+/', strtolower($text), $m);
+    $w = [];
+    foreach ($m[0] as $t) {
+        if (strlen($t) > 2 && !in_array($t, $stop, true)) {
+            $w[rtrim($t, 's')] = true;
+        }
+    }
+    return $w;
+}
+
+function auto_reject_overlap(string $candidate): void
+{
+    $a = auto_topic_words($candidate);
+    if (count($a) < 2) {
+        return;
+    }
+    foreach (wus_all_routes() as $slug => $r) {
+        if (($r['type'] ?? 'tool') !== 'page' || empty($r['published'])) {
+            continue;
+        }
+        $b = auto_topic_words(($r['title'] ?? '') . ' ' . ($r['h1'] ?? ''));
+        if (!$b) {
+            continue;
+        }
+        $shared = count(array_intersect_key($a, $b));
+        if ($shared / min(count($a), count($b)) >= 0.6) {
+            throw new InvalidArgumentException('guide overlaps the existing page /' . $slug . '; write about a different topic');
+        }
+    }
+}
+
 function auto_validate_guide(array $g, array $existing, array $tool): array
 {
     $slug = strtolower(trim((string) ($g['slug'] ?? '')));
@@ -443,6 +482,7 @@ function auto_validate_guide(array $g, array $existing, array $tool): array
             $body[] = ['ul' => $items];
         }
     }
+    auto_reject_overlap((string) ($g['title'] ?? '') . ' ' . (string) ($g['h1'] ?? ''));
     $min = (int) env('AUTOBUILD_MIN_WORDS', 900);
     if ($words < $min) {
         throw new InvalidArgumentException("guide too short ($words words, need $min)");

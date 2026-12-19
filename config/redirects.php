@@ -18,4 +18,6 @@ return [
     'base64-is-not-encryption-guide'     => 'base64-guide',
     'verify-download-hash-guide'         => 'hash-generator-guide',
     'wifi-qr-code-guide'                 => 'qr-code-guide',
+    // 19 Dec 2026: the auto-builder wrote two guides on the same topic.
+    'restaurant-caption-writing-guide'   => 'restaurant-caption-generator-guide',
 ];
