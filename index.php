@@ -22,6 +22,10 @@ require_once __DIR__ . '/config/bootstrap.php';
 require_once __DIR__ . '/config/layout.php';
 
 $routes = site_filter_routes(require __DIR__ . '/config/routes.php');
+// Merged or retired pages leave the menus, hubs and search (they answer with a 301 below).
+foreach (array_keys(wus_redirects()) as $gone) {
+    unset($routes[$gone]);
+}
 $routes = array_replace($routes, wus_hub_routes());
 $routes['home'] = wus_fill_tokens($routes['home'], wus_tool_counts($routes));
 
@@ -30,6 +34,7 @@ $routes['home'] = wus_fill_tokens($routes['home'], wus_tool_counts($routes));
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
 $slug = trim((string) $path, '/');
 $slug = strtolower(preg_replace('/[^a-z0-9\-]/i', '', $slug));
+wus_redirect_if_merged($slug);
 
 $isHome = ($slug === '');
 $is404 = false;
@@ -253,7 +258,7 @@ function wus_faq(array $faq): void
 <?php if (!empty($route['keywords'])): ?>
 <meta name="keywords" content="<?= e($route['keywords']) ?>">
 <?php endif; ?>
-<meta name="robots" content="<?= $is404 ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1' ?>">
+<meta name="robots" content="<?= ($is404 || wus_is_held_back($route['slug'] ?? '')) ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1' ?>">
 <link rel="canonical" href="<?= e($canonical) ?>">
 
 <!-- Open Graph -->

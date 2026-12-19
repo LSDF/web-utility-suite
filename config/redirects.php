@@ -18,4 +18,9 @@ return [
     'base64-is-not-encryption-guide'     => 'base64-guide',
     'verify-download-hash-guide'         => 'hash-generator-guide',
     'wifi-qr-code-guide'                 => 'qr-code-guide',
+
+    // 19 Dec 2026: near-duplicate pages the auto-builder made (Search Console
+    // "Duplicate, Google chose different canonical than user").
+    'restaurant-caption-writing-guide'   => 'restaurant-caption-generator-guide',
+    'restaurant-menu-pricing-calculator' => 'food-cost-calculator',
 ];

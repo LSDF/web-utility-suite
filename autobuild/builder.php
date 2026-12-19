@@ -727,9 +727,19 @@ function auto_remove(string $slug): string
     return "I only remove pages the builder made, and /$slug is not one of them.";
 }
 
+/** True while config/autobuild-paused.php pauses scheduled runs. */
+function auto_paused(): bool
+{
+    $file = WUS_ROOT . '/config/autobuild-paused.php';
+    return is_file($file) && (require $file) === true;
+}
+
 /** One full run. Returns a summary string. */
 function autobuild_run(string $only = ''): string
 {
+    if (auto_paused()) {
+        return 'Auto-build is paused (config/autobuild-paused.php).';
+    }
     $on = env('AUTOBUILD_ENABLED', false);
     if (!($on === true || $on === 'true' || $on === '1' || $on === 1)) {
         return 'Auto-build is switched off (set AUTOBUILD_ENABLED to true in config/secrets.php).';
