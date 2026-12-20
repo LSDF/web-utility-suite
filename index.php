@@ -81,7 +81,10 @@ foreach (wus_popular_slugs() as $p) {
 $catMeta = $isTool ? ($cats[$route['category']] ?? null) : null;
 
 require __DIR__ . '/partials/ad.php';
-$showAds = !$is404 && !$isStaticPage;
+// No ads beside content we do not control: the temp-mail inbox shows
+// unmoderated messages from third parties (AdSense: publisher-content rule).
+$noAdSlugs = ['temp-mail'];
+$showAds = !$is404 && !$isStaticPage && !in_array($route['slug'] ?? '', $noAdSlugs, true);
 
 /* Long-form tool content (how to, uses, tips, extra FAQ) */
 $toolContent = [];
@@ -285,7 +288,7 @@ function wus_faq(array $faq): void
 <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
 <?php endforeach; ?>
 
-<?php if ($is404) { $GLOBALS['WUS_NO_ADS'] = true; } include __DIR__ . '/partials/head-common.php'; ?>
+<?php if ($is404 || !$showAds && in_array($route['slug'] ?? '', $noAdSlugs, true)) { $GLOBALS['WUS_NO_ADS'] = true; } include __DIR__ . '/partials/head-common.php'; ?>
 </head>
 
 <body class="min-h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200"<?= $isTool ? ' data-tool="' . e($route['slug']) . '"' : '' ?>>
