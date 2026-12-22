@@ -23,4 +23,6 @@ return [
     // "Duplicate, Google chose different canonical than user").
     'restaurant-caption-writing-guide'   => 'restaurant-caption-generator-guide',
     'restaurant-menu-pricing-calculator' => 'food-cost-calculator',
+    // 22 Dec 2026: same inputs and outputs as the Dec 21 calculator.
+    'barcode-label-sheet-calculator'     => 'barcode-batch-printing-cost-calculator',
 ];
