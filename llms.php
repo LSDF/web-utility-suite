@@ -46,7 +46,7 @@ header('Cache-Control: public, max-age=3600');
 
 echo "# Shehanly\n\n";
 echo '> ' . array_sum(array_map('count', $tools)) . " free online tools for PDFs, images, archives, Mac and iPhone files, calculators, developers and everyday tasks. No sign-up and no watermark. Most tools run entirely in the browser, so files are never uploaded.\n\n";
-echo "Shehanly is built and run by Shehan, a developer in Dubai, UAE. Every tool has its own page with instructions and an FAQ. Step-by-step beginner guides live at https://blog.shehanly.com/.\n\n";
+echo "Shehanly is built and run by Shehan, a developer in Dubai, UAE. Every tool has its own page with instructions and an FAQ. Step-by-step beginner guides live at " . $siteUrl . "/blog.\n\n";
 
 echo "## Tool categories\n\n";
 foreach ($hubs as $r) {

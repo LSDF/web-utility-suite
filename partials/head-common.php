@@ -39,6 +39,7 @@ $cssVer    = @filemtime(WUS_ROOT . '/assets/css/app.css') ?: 1;
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <!-- Inter is self-hosted (assets/fonts): no render-blocking request to Google Fonts -->
 <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/app.css?v=<?= (int) $cssVer ?>">

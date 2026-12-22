@@ -121,7 +121,19 @@ const TOOLS = {
   'rotate-flip-image': () => import('./tools/rotate-flip-image.js' + V),
   'add-watermark': () => import('./tools/add-watermark.js' + V),
   'image-to-base64': () => import('./tools/image-to-base64.js' + V),
-  'favicon-generator': () => import('./tools/favicon-generator.js' + V)
+  'favicon-generator': () => import('./tools/favicon-generator.js' + V),
+  'rotate-pdf': () => import('./tools/rotate-pdf.js' + V),
+  'pdf-page-numbers': () => import('./tools/pdf-page-numbers.js' + V),
+  'watermark-pdf': () => import('./tools/watermark-pdf.js' + V),
+  'sign-pdf': () => import('./tools/sign-pdf.js' + V),
+  'remove-photo-metadata': () => import('./tools/remove-photo-metadata.js' + V),
+  'voice-recorder': () => import('./tools/voice-recorder.js' + V),
+  'screen-recorder': () => import('./tools/screen-recorder.js' + V),
+  'svg-to-png': () => import('./tools/svg-to-png.js' + V),
+  'remove-duplicate-lines': () => import('./tools/remove-duplicate-lines.js' + V),
+  'text-to-speech': () => import('./tools/text-to-speech.js' + V),
+  'time-zone-converter': () => import('./tools/time-zone-converter.js' + V),
+  'iban-validator': () => import('./tools/iban-validator.js' + V),
 };
 
 const ROUTES = window.__ROUTES__ || {};
@@ -260,7 +272,10 @@ async function mountTool(slug) {
   root.textContent = '';
   root.dataset.slug = slug;
   // Tools made by the site's auto-builder (autobuild/) carry a JSON spec instead of a module.
-  const loader = TOOLS[slug] || (route.auto
+  // Small tools share a file: config 'module' => 'pack-...' exports { tools: { slug: mount } }.
+  const loader = TOOLS[slug] || (route.module
+    ? () => import('./tools/' + route.module + '.js' + V).then((m) => ({ mount: m.tools[slug] }))
+    : null) || (route.auto
     ? () => import('./tools/shared/auto-tool.js' + V).then((m) => ({
       mount: (r) => (route.auto.app ? m.mountApp(r, slug) : m.mountAuto(r, route.auto)),
     }))
@@ -272,12 +287,22 @@ async function mountTool(slug) {
   root.classList.add('is-loading');
   root.appendChild(h('p', { class: 'flex items-center gap-2 text-sm text-slate-500' }, h('span', { class: 'spinner' }), 'Loading tool...'));
   try {
-    const mod = await loader();
+    let mod;
+    try {
+      mod = await loader();
+    } catch (first) { // a dropped connection: wait a moment and try once more
+      await new Promise((r) => setTimeout(r, 900));
+      mod = await loader();
+    }
     root.textContent = '';
     disposer = mod.mount(root) || null;
   } catch (err) {
     root.textContent = '';
-    root.appendChild(alertBox('error', 'This tool failed to load: ' + err.message));
+    root.appendChild(alertBox('error', navigator.onLine === false
+      ? 'You are offline and this tool is not saved on your device yet. Connect and try again.'
+      : 'This tool did not load. This is usually a short connection problem.'));
+    root.appendChild(h('button', { type: 'button', class: 'btn btn-primary mt-3', text: 'Try again', onclick: () => location.reload() }));
+    console.error(err);
   } finally {
     root.classList.remove('is-loading');
   }
@@ -340,7 +365,11 @@ document.addEventListener('click', (event) => {
 
 window.addEventListener('popstate', (event) => {
   const slug = (event.state && event.state.slug !== undefined) ? event.state.slug : slugFromPath(location.pathname);
-  render(slug in ROUTES ? slug : '', { focus: false });
+  // Jump links ("On this page") also fire popstate. Re-rendering here reset the
+  // tool and threw away the visitor's file, so stay put on the same page.
+  if (slug === currentSlug) return;
+  if (slug in ROUTES) render(slug, { focus: false });
+  else location.reload();
 });
 
 /* Menu, search, theme and share buttons live in assets/js/chrome.js,

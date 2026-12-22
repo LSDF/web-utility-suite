@@ -344,4 +344,9 @@
     topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
     onScroll();
   }
+
+  /* ------------------------------------- offline copy of pages and tools (sw.js) */
+  if ('serviceWorker' in navigator && !/^\/(admin|account|sell|shop)(\/|$)/.test(location.pathname)) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+  }
 })();

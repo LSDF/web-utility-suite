@@ -104,6 +104,24 @@ return [
         ],
     ],
 
+    'Device Tests' => [
+        'slug' => 'device-tests',
+        'icon' => 'device',
+        'nav' => 'Device Tests',
+        'title' => 'Free Device Tests - Keyboard, Mic, Webcam, Screen & Speakers | Shehanly',
+        'h1' => 'Free online device tests',
+        'description' => 'Test your keyboard, mouse, microphone, webcam, speakers, touch screen, monitor and game controller in the browser. Nothing to install, nothing recorded.',
+        'intro' => 'Find out in a minute if something is broken, before a call, before you buy a used device or before you pay for a repair.',
+        'body' => [
+            'Every test runs inside your browser and talks only to your own hardware. The camera and microphone are used only after you allow them, and the picture and sound stay on your device.',
+            'Buying a second-hand laptop? Run the keyboard, dead pixel, webcam, microphone and speaker tests. For a phone, start with the touch screen and dead pixel tests.',
+        ],
+        'faq' => [
+            ['Do I have to install anything?', 'No. The tests use functions that are already in Chrome, Edge, Firefox and Safari.'],
+            ['Can the site see my camera or hear my microphone?', 'No. Your browser shows them to you directly. Nothing is uploaded or saved unless you download it yourself.'],
+        ],
+    ],
+
     'Calculators' => [
         'slug' => 'calculators',
         'icon' => 'calc',

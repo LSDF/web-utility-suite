@@ -19,9 +19,10 @@ $cats = wus_categories();
         <div>
           <a href="<?= e(wus_category_url($category)) ?>" class="footer-head"><?= e($cats[$category]['nav'] ?? $category) ?></a>
           <ul class="mt-2 space-y-1.5">
-            <?php foreach ($items as $item): ?>
+            <?php foreach (wus_top_tools($items, 4) as $item): ?>
             <li><a href="/<?= e($item['slug']) ?>"><?= e($item['nav']) ?></a></li>
             <?php endforeach; ?>
+            <li><a href="<?= e(wus_category_url($category)) ?>">All <?= count($items) ?> &rarr;</a></li>
           </ul>
         </div>
         <?php endforeach; ?>
@@ -32,7 +33,6 @@ $cats = wus_categories();
             <li><a href="/contact">Contact</a></li>
             <?php foreach (site_pages() as $sp): ?><li><a href="/<?= e($sp['slug']) ?>"><?= e($sp['nav']) ?></a></li><?php endforeach; ?>
             <li><a href="/blog">Blog</a></li>
-            <li><a href="https://blog.shehanly.com/">Tool guides blog</a></li>
             <li><a href="/education-guides">Education guides</a></li>
             <?php $shopOn = env('SHOP_ENABLED', false); if (($shopOn === true || $shopOn === 'true' || $shopOn === '1') && (string) env('DB_NAME', '') !== ''): ?>
             <li><a href="/shop">Shop</a></li>
