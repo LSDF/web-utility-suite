@@ -49,6 +49,20 @@ jobs:
           npm ci
           npm run build:css
 
+      # Nothing is uploaded unless every page and script works.
+      - name: Check scripts
+        run: |
+          for f in sw.js assets/js/app.js assets/js/core/*.js assets/js/tools/*.js assets/js/tools/shared/*.js; do
+            cp "$f" /tmp/check.mjs && node --check /tmp/check.mjs || { echo "Broken: $f"; exit 1; }
+          done
+          node --check assets/js/chrome.js
+
+      - name: Check every page
+        run: |
+          SITE_URL=http://127.0.0.1:8099 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8099 -t . scripts/dev-router.php >/tmp/php.log 2>&1 &
+          sleep 2
+          php scripts/smoke.php http://127.0.0.1:8099
+
       # Hostinger's FTP server sometimes doesn't answer within the action's
       # default 30 s, which fails the whole deploy. Wait longer, and try once
       # more after a short pause before giving up.

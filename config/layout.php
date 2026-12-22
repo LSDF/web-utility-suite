@@ -78,6 +78,25 @@ function wus_tool_groups(array $routes): array
     return array_filter($groups);
 }
 
+/**
+ * The first $max tools of a category for menus, popular ones first, always
+ * including the open tool. Listing 200+ tools in every menu made pages heavy;
+ * the category pages, the homepage search and the sitemap still hold them all.
+ */
+function wus_top_tools(array $items, int $max, ?string $current = null): array
+{
+    if (count($items) <= $max) {
+        return $items;
+    }
+    $rank = array_flip(wus_popular_slugs());
+    $top = [];
+    foreach ($items as $i => $t) {
+        $top[] = [$t['slug'] === $current ? -1 : ($rank[$t['slug']] ?? 1000 + $i), $t];
+    }
+    usort($top, static fn ($a, $b) => $a[0] <=> $b[0]);
+    return array_column(array_slice($top, 0, $max), 1);
+}
+
 /** Tools that use a server proxy; everything else runs in the browser. */
 const WUS_SERVER_TOOLS = ['temp-mail', 'ip-dns-lookup', 'text-summarizer', 'code-explainer', 'restaurant-caption-generator'];
 
@@ -153,6 +172,30 @@ function wus_search_index(array $routes): array
         ];
     }
     return $out;
+}
+
+/**
+ * Version for every script URL: the newest change anywhere in assets/js, so a
+ * deploy that touches one tool file is picked up by every browser at once.
+ */
+function wus_js_version(): int
+{
+    static $v = null;
+    if ($v === null) {
+        $v = 1;
+        foreach (['', '/core', '/tools', '/tools/shared'] as $sub) {
+            foreach (glob(WUS_ROOT . '/assets/js' . $sub . '/*.js') ?: [] as $f) {
+                $v = max($v, (int) @filemtime($f));
+            }
+        }
+    }
+    return $v;
+}
+
+/** Search data as a script. Served by search-index.php and cached by browsers. */
+function wus_search_script(array $routes): string
+{
+    return 'window.__TOOLS__ = ' . json_encode(wus_search_index($routes), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . ';';
 }
 
 /** Original line icons (24x24, stroke). */

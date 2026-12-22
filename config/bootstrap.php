@@ -281,7 +281,13 @@ function wus_all_routes(): array
     // pages.php is the oldest file; load it first so later dated files can override it.
     usort($pageFiles, static fn ($a, $b) => [basename($a) !== 'pages.php', $a] <=> [basename($b) !== 'pages.php', $b]);
     foreach ($pageFiles as $pageFile) {
-        $loaded = require $pageFile;
+        // One broken guide file must not take the whole site down: skip it and log.
+        try {
+            $loaded = require $pageFile;
+        } catch (Throwable $e) {
+            error_log('Skipped ' . basename($pageFile) . ': ' . $e->getMessage());
+            continue;
+        }
         if (is_array($loaded)) {
             $all = array_replace($all, $loaded);
         }

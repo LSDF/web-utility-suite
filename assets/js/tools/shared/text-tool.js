@@ -50,7 +50,7 @@ export function textTool(config) {
     if (config.live !== false) input.addEventListener('input', lazy);
     Object.values(opts).forEach((s) => s.addEventListener('change', run));
 
-    root.append(
+    root.append(...[
       optNodes.length ? h('div', { class: 'mb-4 flex flex-wrap gap-3' }, optNodes) : null,
       h('div', { class: 'grid gap-4 lg:grid-cols-2' },
         h('div', {},
@@ -67,8 +67,8 @@ export function textTool(config) {
           output)),
       config.live === false ? h('div', { class: 'mt-3' }, h('button', { type: 'button', class: 'btn btn-primary', text: config.buttonLabel || 'Convert', onclick: run })) : null,
       errors, stats, preview,
-      config.footer ? h('p', { class: 'hint mt-3', text: config.footer }) : null
-    );
+      config.footer ? h('p', { class: 'hint mt-3', text: config.footer }) : null,
+    ].filter(Boolean)); // append(null) would print the word "null"
     return () => {};
   };
 }

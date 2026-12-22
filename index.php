@@ -48,6 +48,12 @@ $isTool = $type === 'tool';
 $isHub = $type === 'hub';
 $isStaticPage = $type === 'page';
 
+/* A missing file (image, script, old asset) gets a tiny 404, not a full page. */
+if ($is404 && preg_match('/\.[a-z0-9]{2,5}$/i', (string) $path) && !preg_match('/\.(html?|php)$/i', (string) $path)) {
+    header('Content-Type: text/plain; charset=utf-8');
+    exit("404 Not Found\n");
+}
+
 /* ------------------------------------------------------------ SEO values */
 
 $siteName = 'Shehanly';
@@ -84,7 +90,7 @@ $showAds = !$is404 && !$isStaticPage && !in_array($route['slug'] ?? '', $noAdSlu
 /* Long-form tool content (how to, uses, tips, extra FAQ) */
 $toolContent = [];
 if ($isTool) {
-    $allContent = array_replace(require __DIR__ . '/config/tool-content.php', require __DIR__ . '/config/tool-content-more.php', require __DIR__ . '/config/tool-content-archive.php', require __DIR__ . '/config/tool-content-mac.php', require __DIR__ . '/config/tool-content-pro.php', require __DIR__ . '/config/tool-content-growth.php', require __DIR__ . '/config/tool-content-auto.php');
+    $allContent = array_replace(require __DIR__ . '/config/tool-content.php', require __DIR__ . '/config/tool-content-more.php', require __DIR__ . '/config/tool-content-archive.php', require __DIR__ . '/config/tool-content-mac.php', require __DIR__ . '/config/tool-content-pro.php', require __DIR__ . '/config/tool-content-growth.php', require __DIR__ . '/config/tool-content-dec22.php', require __DIR__ . '/config/tool-content-auto.php');
     $toolContent = $allContent[$route['slug']] ?? [];
     if (!empty($toolContent['faq'])) {
         $route['faq'] = array_merge($route['faq'] ?? [], $toolContent['faq']);
@@ -207,8 +213,9 @@ if ($isTool) {
 
 /* ---------------------------------------------- metadata handed to the SPA */
 
+/* Only the tool on this page: sending every route added ~100 KB to each page. */
 $clientRoutes = [];
-foreach ($routes as $item) {
+foreach ($isTool ? [$route] : [] as $item) {
     $clientRoutes[$item['slug']] = [
         'slug' => $item['slug'],
         'type' => $item['type'] ?? 'tool',
@@ -218,8 +225,11 @@ foreach ($routes as $item) {
         'h1' => $item['h1'],
         'description' => $item['description'],
         'intro' => $item['intro'],
-        'faq' => $item['slug'] === $route['slug'] ? ($route['faq'] ?? []) : ($item['faq'] ?? []),
+        'faq' => $route['faq'] ?? [],
     ];
+    if (!empty($item['module'])) {
+        $clientRoutes[$item['slug']]['module'] = $item['module'];
+    }
     if (!empty($item['auto'])) {
         $clientRoutes[$item['slug']]['auto'] = $item['auto'];
     }
@@ -284,6 +294,13 @@ function wus_faq(array $faq): void
 <?php endforeach; ?>
 
 <?php if ($is404 || !$showAds && in_array($route['slug'] ?? '', $noAdSlugs, true)) { $GLOBALS['WUS_NO_ADS'] = true; } include __DIR__ . '/partials/head-common.php'; ?>
+<?php if ($isTool): /* fetch the tool's own scripts early instead of one after another */ ?>
+<link rel="modulepreload" href="/assets/js/app.js?v=<?= wus_js_version() ?>">
+<link rel="modulepreload" href="/assets/js/core/dom.js">
+<?php $toolFile = $route['module'] ?? $route['slug']; if (is_file(__DIR__ . '/assets/js/tools/' . $toolFile . '.js')): ?>
+<link rel="modulepreload" href="/assets/js/tools/<?= e($toolFile) ?>.js?v=<?= wus_js_version() ?>">
+<?php endif; ?>
+<?php endif; ?>
 </head>
 
 <body class="min-h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200"<?= $isTool ? ' data-tool="' . e($route['slug']) . '"' : '' ?>>
@@ -296,7 +313,7 @@ function wus_faq(array $faq): void
 
 <?php include __DIR__ . '/partials/breadcrumb.php'; ?>
 
-<?php if ($isHome): /* ================================================ HOME */ ?>
+<?php if ($isHome || $is404): /* ================================================ HOME */ ?>
 <?php $siteHero = site_settings()['hero']; site_parts_begin('hero'); ?>
 
 <section class="hero">
@@ -375,7 +392,7 @@ function wus_faq(array $faq): void
   <h2 id="all-tools-title" class="section-title">Browse by category</h2>
   <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
     <?php foreach ($toolGroups as $category => $items): $c = $cats[$category]; ?>
-    <a class="cat-tile" href="#cat-<?= e($c['slug']) ?>">
+    <a class="cat-tile" href="<?= $is404 ? '/' : '#cat-' ?><?= e($c['slug']) ?>">
       <span class="tool-icon tool-icon-<?= e($c['icon']) ?>"><?= wus_icon($c['icon']) ?></span>
       <span class="cat-tile-name"><?= e($c['nav']) ?></span>
       <span class="cat-tile-count"><?= count($items) ?> tool<?= count($items) === 1 ? '' : 's' ?></span>
@@ -384,8 +401,8 @@ function wus_faq(array $faq): void
   </div>
 </section>
 
-<?php $ci = 0; foreach ($toolGroups as $category => $items): $c = $cats[$category]; $ci++; ?>
-<section id="cat-<?= e($c['slug']) ?>" class="section scroll-mt-24" aria-labelledby="h-<?= e($c['slug']) ?>">
+<?php $ci = 0; foreach ($is404 ? [] : $toolGroups as $category => $items): $c = $cats[$category]; $ci++; ?>
+<section id="cat-<?= e($c['slug']) ?>" class="section lazy-section scroll-mt-24" aria-labelledby="h-<?= e($c['slug']) ?>">
   <div class="section-head">
     <div class="flex items-center gap-3">
       <span class="tool-icon tool-icon-<?= e($c['icon']) ?>"><?= wus_icon($c['icon']) ?></span>
@@ -397,8 +414,9 @@ function wus_faq(array $faq): void
     <a href="/<?= e($c['slug']) ?>" class="see-all">View all <?= wus_icon('arrow', 'h-4 w-4') ?></a>
   </div>
   <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-    <?php foreach ($items as $item) { wus_tool_card($item); } ?>
+    <?php foreach (wus_top_tools($items, 6) as $item) { wus_tool_card($item); } ?>
   </div>
+  <?php if (count($items) > 6): ?><p class="mt-4"><a href="/<?= e($c['slug']) ?>" class="btn btn-ghost">See all <?= count($items) ?> <?= e($c['nav']) ?></a></p><?php endif; ?>
 </section>
 <?php if ($ci === 4 && $showAds) { wus_ad('after_tool'); } ?>
 <?php endforeach; ?>
@@ -650,20 +668,22 @@ function wus_faq(array $faq): void
 
 <?php include __DIR__ . '/partials/footer.php'; ?>
 
+<?php if ($isTool): ?>
 <script>
   window.__SITE__ = <?= json_encode(['name' => $siteName, 'url' => $siteUrl], JSON_UNESCAPED_SLASHES) ?>;
   window.__ROUTES__ = <?= json_encode($clientRoutes, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
   window.__SLUG__ = <?= json_encode($route['slug']) ?>;
 </script>
+<?php endif; ?>
 <?php include __DIR__ . '/partials/scripts.php'; ?>
 <?php if ($isTool): ?>
 <?php if (in_array($route['slug'], ['qr-generator'], true)): ?>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js" defer></script>
+<script src="/assets/vendor/qrcode.min.js" defer></script>
 <?php endif; ?>
 <?php if (in_array($route['slug'], ['barcode-generator'], true)): ?>
-<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
+<script src="/assets/vendor/jsbarcode.min.js" defer></script>
 <?php endif; ?>
-<script type="module" src="/assets/js/app.js?v=<?= (int) (@filemtime(__DIR__ . '/assets/js/app.js') ?: 1) ?>"></script>
+<script type="module" src="/assets/js/app.js?v=<?= wus_js_version() ?>"></script>
 <?php endif; ?>
 </body>
 </html>

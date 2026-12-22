@@ -15,18 +15,18 @@ Tailwind CSS (Play CDN, cdn.tailwindcss.com)
     Licensed under the MIT License.
     https://github.com/tailwindlabs/tailwindcss
 
-qrcode / node-qrcode 1.5.3 (jsDelivr) - used by the QR code generator
+qrcode / node-qrcode 1.4.4 (assets/vendor/qrcode.min.js) - used by the QR code generator
     Copyright (c) 2012 Ryan Day
     Licensed under the MIT License.
     https://github.com/soldair/node-qrcode
 
-JsBarcode 3.11.6 (jsDelivr) - used by the barcode generator
+JsBarcode 3.11.6 (assets/vendor/jsbarcode.min.js) - used by the barcode generator
     Copyright (c) Johan Lindell
     Licensed under the MIT License.
     https://github.com/lindell/JsBarcode
 
-No third-party library is vendored into this repository; each one is fetched
-from its public CDN at runtime and remains the property of its authors.
+These libraries are served from this site (assets/vendor/) and remain the
+property of their authors.
 
 --------------------------------------------------------------------------
 2. Optional third-party services

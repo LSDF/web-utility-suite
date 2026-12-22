@@ -80,10 +80,10 @@ $quick = ['File Converters', 'Image Tools', 'Document Converters', 'Mac Tools'];
             <svg class="mega-chevron h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg>
           </summary>
           <ul class="mt-2 space-y-0.5">
-            <?php foreach ($items as $item): $active = ($item['slug'] === ($route['slug'] ?? null)); ?>
+            <?php foreach (wus_top_tools($items, 6, $route['slug'] ?? null) as $item): $active = ($item['slug'] === ($route['slug'] ?? null)); ?>
             <li><a href="/<?= e($item['slug']) ?>" class="mega-link<?= $active ? ' is-active' : '' ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= e($item['nav']) ?></a></li>
             <?php endforeach; ?>
-            <li><a href="<?= e(wus_category_url($category)) ?>" class="mega-link mega-all">All <?= e($c['nav'] ?? $category) ?> &rarr;</a></li>
+            <li><a href="<?= e(wus_category_url($category)) ?>" class="mega-link mega-all">All <?= count($items) ?> <?= e($c['nav'] ?? $category) ?> &rarr;</a></li>
           </ul>
         </details>
         <?php endforeach; ?>

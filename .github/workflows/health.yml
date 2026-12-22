@@ -1,0 +1,21 @@
+name: Daily health check
+
+# Opens the live homepage, key files and 20 random pages once a day.
+# If something is broken the run fails and GitHub emails the repository owner.
+
+on:
+  schedule:
+    - cron: '17 4 * * *'   # 08:17 in Dubai
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check shehanly.com
+        run: php scripts/smoke.php https://shehanly.com 20

@@ -92,11 +92,11 @@ export function formTool(config) {
 
     Object.values(inputs).forEach(({ el }) => { el.addEventListener('input', update); el.addEventListener('change', update); });
 
-    root.append(
+    root.append(...[
       h('section', { class: 'card' }, h('div', { class: 'grid gap-4 sm:grid-cols-2' }, fieldNodes)),
       h('section', { class: 'mt-4' }, table, textWrap, preview, note),
-      config.footer ? h('p', { class: 'hint mt-3', text: config.footer }) : null
-    );
+      config.footer ? h('p', { class: 'hint mt-3', text: config.footer }) : null,
+    ].filter(Boolean)); // append(null) would print the word "null"
     update();
     return () => {};
   };
