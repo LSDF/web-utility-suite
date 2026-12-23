@@ -103,8 +103,8 @@ const WUS_SERVER_TOOLS = ['temp-mail', 'ip-dns-lookup', 'text-summarizer', 'code
 /**
  * New or machine-written pages that are kept out of Google and carry no ad code
  * until they have been expanded and read by a person (AdSense: thin content).
- * They still work for visitors. To release a tool, add its slug to
- * config/reviewed.php. HOLD_NEW_PAGES=false in secrets.php releases everything.
+ * They still work for visitors. To release a tool, use
+ * /admin/tools (or add its slug to config/reviewed.php). HOLD_NEW_PAGES=false in secrets.php releases everything.
  */
 function wus_is_held(array $r): bool
 {
@@ -116,6 +116,10 @@ function wus_is_held(array $r): bool
         $reviewed = array_flip(require __DIR__ . '/reviewed.php');
     }
     $slug = (string) ($r['slug'] ?? '');
+    $rule = site_index_rules()[$slug] ?? ''; // set by the owner on /admin/tools
+    if ($slug !== '' && $rule !== '') {
+        return $rule === 'hold';
+    }
     if (!$on || $slug === '' || isset($reviewed[$slug])) {
         return false;
     }

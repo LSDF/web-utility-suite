@@ -4,3 +4,5 @@ storage/*.jsonl*
 storage/shop/
 storage/autobuild/
 storage/site/
+storage/stats/
+storage/feedback-done.json

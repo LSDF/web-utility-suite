@@ -84,6 +84,17 @@ function site_settings(bool $fresh = false): array
     return $s;
 }
 
+/** The owner's choices on /admin/tools: slug => 'show' (open to Google and ads) or 'hold' (keep out). */
+function site_index_rules(): array
+{
+    static $r = null;
+    if ($r === null) {
+        $f = WUS_ROOT . '/storage/site/index.json';
+        $r = is_file($f) ? (json_decode((string) file_get_contents($f), true) ?: []) : [];
+    }
+    return $r;
+}
+
 /** Pages made from the chat, as routes (type "page", listed under Company). */
 function site_pages(): array
 {

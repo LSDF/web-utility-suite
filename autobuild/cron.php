@@ -23,6 +23,9 @@ if (PHP_SAPI !== 'cli') {
     header('Content-Type: text/plain');
 }
 @set_time_limit(600);
+if (is_file(WUS_ROOT . '/storage/autobuild/paused')) {
+    exit("Auto-build is paused in the admin panel (/admin/builder).\n");
+}
 $only = PHP_SAPI === 'cli' ? (string) ($argv[1] ?? '') : (string) ($_GET['only'] ?? '');
 if ($only === 'guides') {
     $on = env('AUTOBUILD_ENABLED', false);

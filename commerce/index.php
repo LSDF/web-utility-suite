@@ -16,6 +16,7 @@ if (!shop_enabled()) {
 
 require __DIR__ . '/paypal.php';
 require __DIR__ . '/views.php';
+require __DIR__ . '/admin.php';
 
 $path   = '/' . trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -66,7 +67,14 @@ switch (true) {
     case $path === '/sell/product/new':                             $isPost ? product_save(0) : page_product_form(0); break;
     case (bool) preg_match('#^/sell/product/(\d+)$#', $path, $m):   $isPost ? product_save((int) $m[1]) : page_product_form((int) $m[1]); break;
 
-    case $path === '/admin':                                        page_admin(); break;
+    case $path === '/admin':                                        page_admin_home(); break;
+    case $path === '/admin/tools':                                  $isPost ? admin_tools_post() : page_admin_tools(); break;
+    case $path === '/admin/site':                                   $isPost ? admin_site_post() : page_admin_site(); break;
+    case $path === '/admin/feedback':                               $isPost ? admin_feedback_post() : page_admin_feedback(); break;
+    case $path === '/admin/builder':                                $isPost ? admin_builder_post() : page_admin_builder(); break;
+    case $path === '/admin/users':                                  $isPost ? admin_users_post() : page_admin_users(); break;
+    case $path === '/admin/activity':                               page_admin_activity(); break;
+    case $path === '/admin/shop':                                   page_admin(); break;
     case $path === '/admin/seller' && $isPost:                      admin_seller_post(); break;
     case $path === '/admin/product' && $isPost:                     admin_product_post(); break;
     case $path === '/admin/payouts' && $isPost:                     admin_payouts_post(); break;
@@ -787,7 +795,7 @@ function product_save(int $id): void
     } else {
         flash('ok', $status === 'approved' ? 'Saved and live in the shop.' : 'Saved.');
     }
-    redirect($ownProduct ? '/admin' : '/sell/dashboard');
+    redirect($ownProduct ? '/admin/shop' : '/sell/dashboard');
 }
 
 /* =========================================================================
@@ -808,8 +816,7 @@ function page_admin(): void
         'owed' => (int) val("SELECT COALESCE(SUM(oi.seller_cents),0) FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE o.status = 'paid' AND oi.payout_id IS NULL"),
         'users' => (int) val('SELECT COUNT(*) FROM users'),
     ];
-    shop_page('Shop admin', static function () use ($pendingSellers, $pendingProducts, $sellers, $own, $orders, $stats) { ?>
-<p class="mt-2"><a class="btn btn-primary btn-sm" href="/admin/build">Open the build chat</a></p>
+    admin_page('Shop', static function () use ($pendingSellers, $pendingProducts, $sellers, $own, $orders, $stats) { ?>
 <div class="mt-4 grid gap-3 sm:grid-cols-4">
 <div class="stat"><p class="stat-label">Sales (paid)</p><p class="stat-value"><?= e(money_fmt($stats['revenue'])) ?></p></div>
 <div class="stat"><p class="stat-label">Your income</p><p class="stat-value is-accent"><?= e(money_fmt($stats['commission'])) ?></p></div>
@@ -865,10 +872,10 @@ function admin_seller_post(): void
 {
     require_admin();
     $s = row('SELECT s.*, u.email, u.name FROM sellers s JOIN users u ON u.id = s.user_id WHERE s.id = ?', [(int) ($_POST['id'] ?? 0)]);
-    if (!$s) redirect('/admin');
+    if (!$s) redirect('/admin/shop');
     $do = (string) ($_POST['do'] ?? ''); $note = post('note', 1000);
     $map = ['approve' => 'approved', 'reject' => 'rejected', 'suspend' => 'suspended'];
-    if (!isset($map[$do])) redirect('/admin');
+    if (!isset($map[$do])) redirect('/admin/shop');
     q('UPDATE sellers SET status = ?, admin_note = ?, reviewed_at = NOW() WHERE id = ?', [$map[$do], $note ?: null, $s['id']]);
     if ($do === 'approve') {
         send_mail($s['email'], 'You are approved to sell on Shehanly', "Hi {$s['name']},\n\nGood news: your seller account \"{$s['store_name']}\" is approved.\nAdd your first product here: " . shop_site_url() . "/sell/dashboard\n\nEach product is reviewed before it goes live.");
@@ -876,17 +883,17 @@ function admin_seller_post(): void
         send_mail($s['email'], 'Your Shehanly seller application', "Hi {$s['name']},\n\nThank you for applying to sell on Shehanly. I am not able to approve the application right now." . ($note ? "\n\nNote: {$note}" : '') . "\n\nYou are welcome to reply with any questions.");
     }
     flash('ok', 'Seller ' . $map[$do] . '.');
-    redirect('/admin');
+    redirect('/admin/shop');
 }
 
 function admin_product_post(): void
 {
     require_admin();
     $p = row('SELECT p.*, u.email, u.name FROM products p LEFT JOIN sellers s ON s.id = p.seller_id LEFT JOIN users u ON u.id = s.user_id WHERE p.id = ?', [(int) ($_POST['id'] ?? 0)]);
-    if (!$p) redirect('/admin');
+    if (!$p) redirect('/admin/shop');
     $do = (string) ($_POST['do'] ?? ''); $note = post('note', 1000);
     if ($do === 'file' && $p['file_path']) send_stored_file($p['file_path'], $p['file_name'] ?: 'file');
-    if (!in_array($do, ['approve', 'reject'], true)) redirect('/admin');
+    if (!in_array($do, ['approve', 'reject'], true)) redirect('/admin/shop');
     q('UPDATE products SET status = ?, admin_note = ? WHERE id = ?', [$do === 'approve' ? 'approved' : 'rejected', $note ?: null, $p['id']]);
     if ($p['email']) {
         send_mail($p['email'], $do === 'approve' ? 'Your product is live on Shehanly' : 'Your product needs changes',
@@ -901,7 +908,7 @@ function admin_product_post(): void
         }
     }
     flash('ok', 'Product ' . ($do === 'approve' ? 'approved and promoted' : 'rejected') . '.');
-    redirect('/admin');
+    redirect('/admin/shop');
 }
 
 function admin_order_post(): void
@@ -911,7 +918,7 @@ function admin_order_post(): void
         q('UPDATE orders SET status = "refunded", refunded_at = NOW() WHERE id = ? AND status = "paid"', [(int) ($_POST['id'] ?? 0)]);
         flash('ok', 'Order marked as refunded. Downloads are blocked and the seller share will not be paid out.');
     }
-    redirect('/admin');
+    redirect('/admin/shop');
 }
 
 function admin_payouts_post(): void
@@ -924,7 +931,7 @@ function admin_payouts_post(): void
     } catch (Throwable $e) {
         flash('error', $e->getMessage());
     }
-    redirect('/admin');
+    redirect('/admin/shop');
 }
 
 
@@ -1006,7 +1013,7 @@ function page_admin_build(): void
         $draft = site_draft();
     }
     $previewing = isset($_COOKIE['site_preview']);
-    shop_page('Build chat', static function () use ($pinSet, $unlocked, $lockedUntil, $history, $draft, $previewing): void { ?>
+    admin_page('Build chat', static function () use ($pinSet, $unlocked, $lockedUntil, $history, $draft, $previewing): void { ?>
 <p class="mt-1 text-slate-600 dark:text-slate-400">Tell the site what to build. It writes the tool with Gemini, checks it, and publishes it straight away.</p>
 <?php if (!$pinSet): ?>
   <div class="card mt-6"><p>The chat is off until you add <code>'ADMIN_CHAT_PIN' => 'your PIN',</code> to <code>config/secrets.php</code> and Deploy.</p></div>
