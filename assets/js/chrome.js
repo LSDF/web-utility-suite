@@ -93,6 +93,17 @@
     });
   });
 
+  /* Menu links that do not fit in the header are cut off by the CSS; hide them from the keyboard too. */
+  var nav = $('.topnav');
+  function fitNav() {
+    if (!nav || !nav.firstElementChild) return;
+    var top = nav.firstElementChild.offsetTop;
+    $$('.topnav-link', nav).forEach(function (a) { a.style.visibility = a.offsetTop > top + 8 ? 'hidden' : ''; });
+  }
+  fitNav();
+  window.addEventListener('resize', fitNav);
+  if (d.fonts && d.fonts.ready) d.fonts.ready.then(fitNav);
+
   /* ---------------------------------------------------------------- search */
   function score(tool, words) {
     var name = tool.n.toLowerCase();
