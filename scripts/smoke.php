@@ -55,7 +55,7 @@ foreach ($paths as $p) {
         $file = preg_match('#"module":"([a-z-]+)"#', $html, $mod) ? $mod[1] : $t[1];
         if (!is_file($root . $file . '.js')) {
             $bad[] = "script $file.js is missing";
-        } elseif (isset($mod[1]) && !preg_match("#^  '" . preg_quote($t[1], '#') . "':#m", (string) file_get_contents($root . $file . '.js'))) {
+        } elseif (isset($mod[1]) && strpos($mod[1], 'kit-') !== 0 /* checked by scripts/kits.mjs */ && !preg_match("#^  '" . preg_quote($t[1], '#') . "':#m", (string) file_get_contents($root . $file . '.js'))) {
             $bad[] = "$file.js has no tool called " . $t[1];
         } elseif (!isset($mod[1]) && strpos((string) file_get_contents($root . '../app.js'), "'" . $t[1] . "':") === false) {
             $bad[] = 'not registered in app.js';

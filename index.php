@@ -126,7 +126,7 @@ foreach ($crumbs as $i => [$label, $href]) {
 
 $schemas = [];
 if ($isHome && !$is404) {
-    $allTools = array_merge(...array_values($toolGroups));
+    $allTools = array_values(array_filter(array_merge(...array_values($toolGroups)), static fn ($t) => !wus_is_held($t)));
     $schemas[] = [
         '@context' => 'https://schema.org',
         '@graph' => [
@@ -166,7 +166,7 @@ if ($isHome && !$is404) {
         'isPartOf' => ['@type' => 'WebSite', 'name' => $siteName, 'url' => $siteUrl . '/'],
         'mainEntity' => ['@type' => 'ItemList', 'itemListElement' => array_map(
             static fn ($t, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => $siteUrl . '/' . $t['slug'], 'name' => $t['nav']],
-            $hubTools, array_keys($hubTools)
+            array_slice($hubTools, 0, 60), array_keys(array_slice($hubTools, 0, 60))
         )],
     ];
 }
@@ -420,9 +420,9 @@ function wus_faq(array $faq): void
     <a href="/<?= e($c['slug']) ?>" class="see-all">View all <?= wus_icon('arrow', 'h-4 w-4') ?></a>
   </div>
   <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-    <?php foreach (wus_top_tools($items, 6) as $item) { wus_tool_card($item); } ?>
+    <?php foreach (wus_top_tools($items, 3) as $item) { wus_tool_card($item); } ?>
   </div>
-  <?php if (count($items) > 6): ?><p class="mt-4"><a href="/<?= e($c['slug']) ?>" class="btn btn-ghost">See all <?= count($items) ?> <?= e($c['nav']) ?></a></p><?php endif; ?>
+  <?php if (count($items) > 3): ?><p class="mt-4"><a href="/<?= e($c['slug']) ?>" class="btn btn-ghost">See all <?= count($items) ?> <?= e($c['nav']) ?></a></p><?php endif; ?>
 </section>
 <?php if ($ci === 4 && $showAds) { wus_ad('after_tool'); } ?>
 <?php endforeach; ?>
@@ -493,7 +493,9 @@ function wus_faq(array $faq): void
 
 <section class="section" aria-label="<?= e($route['nav']) ?>">
   <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-    <?php foreach ($hubTools as $t) { wus_tool_card($t); } ?>
+    <?php foreach ($hubTools as $t): if (count($hubTools) > 100): /* long lists: names only, so the page stays light */ ?>
+    <a href="/<?= e($t['slug']) ?>" class="tool-card"><span class="tool-card-title"><?= e($t['nav']) ?></span></a>
+    <?php else: wus_tool_card($t); endif; endforeach; ?>
   </div>
 </section>
 
@@ -511,7 +513,7 @@ function wus_faq(array $faq): void
     <?php foreach ($toolGroups as $category => $items): if ($category === $route['hub']) continue; $c = $cats[$category]; ?>
     <a href="/<?= e($c['slug']) ?>" class="tool-card">
       <span class="tool-icon tool-icon-<?= e($c['icon']) ?>"><?= wus_icon($c['icon']) ?></span>
-      <span class="min-w-0"><span class="tool-card-title"><?= e($c['nav']) ?></span><span class="tool-card-desc"><?= e(implode(', ', array_map(static fn ($i) => $i['nav'], $items))) ?></span></span>
+      <span class="min-w-0"><span class="tool-card-title"><?= e($c['nav']) ?></span><span class="tool-card-desc"><?= e(implode(', ', array_map(static fn ($i) => $i['nav'], array_slice($items, 0, 8)))) ?></span></span>
     </a>
     <?php endforeach; ?>
   </div>

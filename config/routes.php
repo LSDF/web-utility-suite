@@ -600,6 +600,7 @@ $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-auto.php'); // 
 
 $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-prompt.php');
 $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-editable-pdf.php');
+$wusRoutes += require __DIR__ . '/tools-kits.php'; // made by scripts/kits.mjs
 $wusRoutes['shehan-dinushan'] = require __DIR__ . '/profile.php';
 
 /* Keep the Company pages at the end of the array. */

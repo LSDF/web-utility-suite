@@ -547,6 +547,7 @@ export function mount(root) {
   const go = btn('Download PDF', { disabled: true, onclick: make });
 
   const onPaste = (e) => {
+    if (e.defaultPrevented) return; // chrome.js already passed the picture on
     const f = Array.from((e.clipboardData && e.clipboardData.files) || []).filter((x) => /^image\//.test(x.type));
     if (f.length) { e.preventDefault(); add(f); }
   };

@@ -57,6 +57,9 @@ jobs:
           done
           node --check assets/js/chrome.js
 
+      - name: Check the tool kits
+        run: node scripts/kits.mjs
+
       - name: Check every page
         run: |
           SITE_URL=http://127.0.0.1:8099 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8099 -t . scripts/dev-router.php >/tmp/php.log 2>&1 &
