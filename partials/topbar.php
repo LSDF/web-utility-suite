@@ -19,8 +19,8 @@ $quick = ['File Converters', 'Image Tools', 'Document Converters', 'Mac Tools'];
   <div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
 
     <a href="/" class="mr-2 flex flex-none items-center gap-2 font-bold text-slate-900 dark:text-white" aria-label="<?= e($siteName) ?> home">
-      <span class="logo-mark">SH</span>
-      <span class="text-lg tracking-tight"><?= e($siteName) ?></span>
+      <span class="logo-mark" aria-hidden="true">SH</span>
+      <span class="logo-word"><?= e($siteName) ?></span>
     </a>
 
     <nav aria-label="Main" class="hidden items-center gap-1 lg:flex">
@@ -50,6 +50,11 @@ $quick = ['File Converters', 'Image Tools', 'Document Converters', 'Mac Tools'];
       <button type="button" class="icon-btn md:hidden" data-search-open aria-label="Search tools">
         <?= wus_icon('search', 'h-5 w-5') ?>
       </button>
+
+      <div class="mytools" data-mytools>
+        <button type="button" class="mytools-btn" data-mytools-toggle aria-expanded="false" aria-controls="mytools-panel"><?= wus_icon('pin', 'h-5 w-5') ?><span>My tools</span></button>
+        <div class="mytools-panel hidden" id="mytools-panel" data-mytools-panel></div>
+      </div>
 
       <button type="button" data-theme-toggle class="icon-btn" aria-label="Toggle dark mode">
         <svg class="h-5 w-5 dark:hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>

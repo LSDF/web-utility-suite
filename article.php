@@ -27,6 +27,12 @@ if (!function_exists('e')) {
     }
 }
 
+/** Anchor for a heading: "Step 1: cost one portion" -> "step-1-cost-one-portion". */
+function art_id(string $h): string
+{
+    return trim(substr((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($h)), 0, 60), '-') ?: 'part';
+}
+
 function render_body_block($block): void
 {
     if (is_string($block)) {
@@ -37,7 +43,7 @@ function render_body_block($block): void
         return;
     }
     if (!empty($block['h2'])) {
-        echo '<h2>' . e((string) $block['h2']) . '</h2>';
+        echo '<h2 id="' . e(art_id((string) $block['h2'])) . '">' . e((string) $block['h2']) . '</h2>';
         return;
     }
     if (!empty($block['h3'])) {
@@ -76,6 +82,13 @@ $isHeld = wus_is_held($route);
 if ($isHeld) { $GLOBALS['WUS_NO_ADS'] = true; }
 $showAds = !$isHeld;
 $toc = [];
+$words = str_word_count((string) $route['intro']);
+foreach ($slug === 'blog' ? [] : (array) ($route['body'] ?? []) as $b) {
+    if (is_array($b) && !empty($b['h2'])) { $toc[] = [art_id((string) $b['h2']), (string) $b['h2']]; }
+    $words += str_word_count(is_string($b) ? $b : implode(' ', (array) ($b['ul'] ?? [])));
+}
+if (count($toc) < 3) { $toc = []; }
+$minutes = max(1, (int) round($words / 220));
 $isBlogIndex = ($slug === 'blog');
 $allPosts = array_values(array_filter(wus_posts($routes), static fn ($p) => !wus_is_held($p)));
 $morePosts = array_slice(array_values(array_filter($allPosts, static fn ($p) => $p['slug'] !== $slug && !wus_is_held($p))), 0, 4);
@@ -136,7 +149,7 @@ $breadcrumb = [
 <?php endif; ?>
 <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_SLASHES) ?></script>
 <script type="application/ld+json"><?= json_encode($breadcrumb, JSON_UNESCAPED_SLASHES) ?></script>
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#0b4241">
 <?php include __DIR__ . '/partials/head-common.php'; ?>
 </head>
 <body class="min-h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200">
@@ -150,11 +163,10 @@ $breadcrumb = [
 <div class="page-grid">
 <div class="page-content">
 <header class="page-head">
-<p class="page-kicker"><?= e($isArticle ? 'Guide' : ($route['category'] ?? 'Guides')) ?></p>
 <h1 class="page-title"><?= e($route['h1']) ?></h1>
 <p class="page-intro"><?= e($route['intro']) ?></p>
 <?php if ($isArticle): ?>
-<div class="byline"><span><?= !empty($route['auto_guide']) || !empty($route['ai_draft']) ? 'AI-assisted draft, published by' : 'By' ?> <a href="/shehan-dinushan">Shehan Dinushan</a> &middot; <time datetime="<?= e($route['published']) ?>"><?= e(date('j F Y', strtotime((string) $route['published']))) ?></time></span></div>
+<div class="byline"><span><?= !empty($route['auto_guide']) || !empty($route['ai_draft']) ? 'AI-assisted draft, published by' : 'By' ?> <a href="/shehan-dinushan">Shehan Dinushan</a> &middot; <time datetime="<?= e($route['published']) ?>"><?= e(date('j F Y', strtotime((string) $route['published']))) ?></time> &middot; <?= $minutes ?> min read</span></div>
 <?php endif; ?>
 </header>
 <?php if ($showAds) { wus_ad('top'); } ?>
@@ -184,7 +196,10 @@ $breadcrumb = [
       }
   }
 ?>
-<article class="article-body section">
+<?php if ($toc): ?>
+<details class="toc-inline"><summary>What is in this guide</summary><ol><?php foreach ($toc as [$id, $label]): ?><li><a href="#<?= e($id) ?>"><?= e($label) ?></a></li><?php endforeach; ?></ol></details>
+<?php endif; ?>
+<article class="article-body section" data-read>
 <?php foreach ($blocks as $i => $block): ?>
 <?php if ($showAds && $i === $adAt) { wus_ad('in_article'); } ?>
 <?php render_body_block($block); ?>
@@ -203,7 +218,7 @@ $breadcrumb = [
 <?php endif; ?>
 <?php if ($isArticle && $morePosts): ?>
 <section class="section">
-<h2 class="section-title">More guides</h2>
+<h2 class="section-title">Keep reading</h2>
 <div class="mt-4 grid gap-3 sm:grid-cols-2">
 <?php foreach ($morePosts as $post): ?>
 <a href="/<?= e($post['slug']) ?>" class="post-card"><h3><?= e($post['h1']) ?></h3><p><?= e($post['description']) ?></p></a>

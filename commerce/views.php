@@ -46,7 +46,7 @@ function shop_page(string $title, callable $body, array $opts = []): void
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="<?= e($title) ?>">
 <meta property="og:description" content="<?= e($desc) ?>">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#0b4241">
 <?php $GLOBALS['WUS_NO_ADS'] = true; include WUS_ROOT . '/partials/head-common.php'; ?>
 <?php if (empty($opts['noindex'])):
     $ld = [];

@@ -28,10 +28,10 @@ $wusRoutes = [
             'nav' => 'Home',
             /* {n} = number of tools, {client} = tools that run fully in the browser, {server} = the rest. index.php fills them in. */
             'title' => 'Shehanly - {n} Free Online Tools: PDF, Image, Calculators & Dev',
-            'h1' => 'Free online tools that work instantly, with no sign-up',
+            'h1' => 'Free online tools. Type it, drop it, done.',
             'description' => '{n} free online tools in one place: PDF to Word, image compressor, QR codes, loan EMI and percentage calculators, JSON formatter, UAE VAT and gratuity calculators and more. Private, fast and no sign-up.',
             'keywords' => 'free online tools, shehanly, image compressor, pdf to word, calculators, developer tools, uae vat calculator',
-            'intro' => 'Shehanly brings {n} practical tools for students, freelancers, developers and small businesses together on one fast site. Every tool has its own page, works without an account, and most never send your data anywhere.',
+            'intro' => 'Ask for an answer, drop a file or look for one of {n} tools. No account, and most tools keep your files on your own device.',
             'body' => [
                 'Most tool directories bury a handful of useful utilities under pop-ups, forced sign-ups and heavy scripts. Shehanly is built the other way round: {client} of the {n} tools run entirely inside your browser tab, and the {server} that need a server go through a small PHP layer so no third-party API key ever reaches your browser.',
                 'Tools are grouped into PDF and Word converters, image tools, calculators, UAE tools, developer utilities, text tools, everyday generators, security helpers and AI assistants. New tools are added based on what people actually search for and ask about.',
@@ -382,7 +382,7 @@ $wusRoutes = [
             array (
               'h2' => 'What you will find here',
             ),
-            5 => 'There are now more than 200 tools, grouped by the job they do: PDF and Word converters, image tools, Mac and iPhone helpers, archive converters, calculators, UAE tools, developer utilities, text tools, QR code and barcode generators and a few AI helpers. I add new tools when people ask for them or when I keep needing something that does not exist yet.',
+            5 => 'There are now more than 1,000 tools, grouped by the job they do: PDF and Word converters, image tools, Mac and iPhone helpers, archive converters, calculators, UAE tools, developer utilities, text tools, QR code and barcode generators and a few AI helpers. I add new tools when people ask for them or when I keep needing something that does not exist yet.',
             6 => 'The UAE tools are there because I live here. The VAT calculator and the end of service gratuity calculator follow the current UAE rules, and I wrote a full guide for each so you can check the numbers yourself instead of just trusting a box on a website.',
             7 => 
             array (

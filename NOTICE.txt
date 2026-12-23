@@ -62,7 +62,7 @@ Third-party libraries bundled in assets/vendor/ (used only by the converters):
   html2canvas 1.4 (N. von Hertzen) - MIT
   DOMPurify (cure53)            - Apache License 2.0 / MPL 2.0
   libarchive.js 2.0 (N. Begiashvili) / libarchive - MIT / BSD   - assets/vendor/libarchive/LICENSE
-  Inter (Rasmus Andersson) - SIL Open Font License 1.1 - assets/fonts/LICENSE-Inter.txt
+  Archivo (Rasmus Andersson) - SIL Open Font License 1.1 - assets/fonts/LICENSE-Archivo.txt
   pdf-lib 1.17 (A. Dillon)      - MIT                      - assets/vendor/LICENSE-pdf-lib.md
   tesseract.js 7.0 / tesseract.js-core 7.0 / Tesseract OCR data (eng, ara) - Apache License 2.0 - assets/vendor/tesseract/LICENSE.md
   jsdiff 9 (K. Decker)          - BSD 3-Clause             - assets/vendor/LICENSE-diff

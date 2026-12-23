@@ -193,7 +193,7 @@ return [
 
     'Business & Daily Tools' => [
         'slug' => 'everyday-tools',
-        'icon' => 'spark',
+        'icon' => 'case',
         'nav' => 'Everyday Tools',
         'title' => 'Free Everyday Tools - QR Code, Barcode & Password Generator | Shehanly',
         'h1' => 'Free everyday business tools',
@@ -260,7 +260,7 @@ return [
     ],
     'Marketing Tools' => [
         'slug' => 'marketing-tools',
-        'icon' => 'search',
+        'icon' => 'horn',
         'nav' => 'Marketing Tools',
         'title' => 'Free Marketing Tools - UTM Builder, ROAS, CPM & Meta Tags | Shehanly',
         'h1' => 'Free marketing tools',
@@ -277,7 +277,7 @@ return [
 
     'Social Media Tools' => [
         'slug' => 'social-media-tools',
-        'icon' => 'spark',
+        'icon' => 'heart',
         'nav' => 'Social Media Tools',
         'title' => 'Free Social Media Tools - Hashtags, Bios, Fonts & Image Sizes | Shehanly',
         'h1' => 'Free social media tools',
@@ -294,7 +294,7 @@ return [
 
     'Unit Converters' => [
         'slug' => 'unit-converters',
-        'icon' => 'calc',
+        'icon' => 'ruler',
         'nav' => 'Unit Converters',
         'title' => 'Free Unit Converters - Length, Weight, Area, Temperature | Shehanly',
         'h1' => 'Free unit converters',
@@ -309,7 +309,7 @@ return [
 
     'Student Tools' => [
         'slug' => 'student-tools',
-        'icon' => 'text',
+        'icon' => 'cap',
         'nav' => 'Student Tools',
         'title' => 'Free Student Tools - Flashcards, Citations, Practice | Shehanly',
         'h1' => 'Free study tools for students',
@@ -324,7 +324,7 @@ return [
 
     'Math Calculators' => [
         'slug' => 'math-calculators',
-        'icon' => 'calc',
+        'icon' => 'sigma',
         'nav' => 'Math',
         'title' => 'Free Math Calculators - Fractions, Percent, Algebra | Shehanly',
         'h1' => 'Free math calculators',
@@ -339,7 +339,7 @@ return [
 
     'Finance Calculators' => [
         'slug' => 'finance-calculators',
-        'icon' => 'calc',
+        'icon' => 'coin',
         'nav' => 'Money & Tax',
         'title' => 'Free Finance Calculators - EMI, Loan, VAT, Savings | Shehanly',
         'h1' => 'Free finance calculators',
@@ -354,7 +354,7 @@ return [
 
     'Health Calculators' => [
         'slug' => 'health-calculators',
-        'icon' => 'check',
+        'icon' => 'pulse',
         'nav' => 'Health & Fitness',
         'title' => 'Free Health Calculators - BMI, Due Date, Pace | Shehanly',
         'h1' => 'Free health and fitness calculators',
@@ -369,7 +369,7 @@ return [
 
     'Science Calculators' => [
         'slug' => 'science-calculators',
-        'icon' => 'bolt',
+        'icon' => 'flask',
         'nav' => 'Science & Electrical',
         'title' => 'Free Science Calculators - Ohm\'s Law, Molar Mass | Shehanly',
         'h1' => 'Free science and electrical calculators',
@@ -384,7 +384,7 @@ return [
 
     'Home & DIY' => [
         'slug' => 'home-diy-calculators',
-        'icon' => 'device',
+        'icon' => 'hammer',
         'nav' => 'Home & DIY',
         'title' => 'Free Home and DIY Calculators - Concrete, AC, Fuel | Shehanly',
         'h1' => 'Free home and DIY calculators',
@@ -414,7 +414,7 @@ return [
 
     'Generators & Pickers' => [
         'slug' => 'generators',
-        'icon' => 'spark',
+        'icon' => 'dice',
         'nav' => 'Generators & Pickers',
         'title' => 'Free Random Pickers, QR Codes and Generators | Shehanly',
         'h1' => 'Free generators and random pickers',
