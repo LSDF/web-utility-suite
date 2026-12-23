@@ -91,7 +91,7 @@ $showAds = !$is404 && !$isHeld && !$isStaticPage && !in_array($route['slug'] ?? 
 /* Long-form tool content (how to, uses, tips, extra FAQ) */
 $toolContent = [];
 if ($isTool) {
-    $allContent = array_replace(require __DIR__ . '/config/tool-content.php', require __DIR__ . '/config/tool-content-more.php', require __DIR__ . '/config/tool-content-archive.php', require __DIR__ . '/config/tool-content-mac.php', require __DIR__ . '/config/tool-content-pro.php', require __DIR__ . '/config/tool-content-growth.php', require __DIR__ . '/config/tool-content-dec22.php', require __DIR__ . '/config/tool-content-auto.php', require __DIR__ . '/config/tool-content-prompt.php', require __DIR__ . '/config/tool-content-editable-pdf.php');
+    $allContent = array_replace(require __DIR__ . '/config/tool-content.php', require __DIR__ . '/config/tool-content-more.php', require __DIR__ . '/config/tool-content-archive.php', require __DIR__ . '/config/tool-content-mac.php', require __DIR__ . '/config/tool-content-pro.php', require __DIR__ . '/config/tool-content-growth.php', require __DIR__ . '/config/tool-content-dec22.php', require __DIR__ . '/config/tool-content-auto.php', require __DIR__ . '/config/tool-content-prompt.php', require __DIR__ . '/config/tool-content-editable-pdf.php', require __DIR__ . '/config/tool-content-top.php');
     $toolContent = $allContent[$route['slug']] ?? [];
     if (!empty($toolContent['faq'])) {
         $route['faq'] = array_merge($route['faq'] ?? [], $toolContent['faq']);
@@ -609,7 +609,9 @@ function wus_faq(array $faq): void
     <?php
       // "PDF to Word converter", "image compressor", "UAE VAT calculator"
       $howName = preg_replace('/\s*\(.*\)\s*$/', '', (string) $route['h1']);
-      if (!preg_match('/^[A-Z0-9]{2,}\b/', $howName)) { $howName = lcfirst($howName); }
+      if (!empty($route['kit'])) { // kit names are in Title Case: "BMI Calculator" -> "BMI calculator"
+          $howName = preg_replace_callback('/\b(?!Celsius|Fahrenheit|Pomodoro)[A-Z][a-z]+\b/', static fn ($m) => strtolower($m[0]), $howName);
+      } elseif (!preg_match('/^[A-Z0-9]{2,}\b/', $howName)) { $howName = lcfirst($howName); }
     ?>
     <h2 class="section-title">How to use the <?= e($howName) ?></h2>
     <ol class="mt-4 space-y-3">
