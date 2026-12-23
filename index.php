@@ -91,7 +91,7 @@ $showAds = !$is404 && !$isHeld && !$isStaticPage && !in_array($route['slug'] ?? 
 /* Long-form tool content (how to, uses, tips, extra FAQ) */
 $toolContent = [];
 if ($isTool) {
-    $allContent = array_replace(require __DIR__ . '/config/tool-content.php', require __DIR__ . '/config/tool-content-more.php', require __DIR__ . '/config/tool-content-archive.php', require __DIR__ . '/config/tool-content-mac.php', require __DIR__ . '/config/tool-content-pro.php', require __DIR__ . '/config/tool-content-growth.php', require __DIR__ . '/config/tool-content-dec22.php', require __DIR__ . '/config/tool-content-auto.php', require __DIR__ . '/config/tool-content-prompt.php');
+    $allContent = array_replace(require __DIR__ . '/config/tool-content.php', require __DIR__ . '/config/tool-content-more.php', require __DIR__ . '/config/tool-content-archive.php', require __DIR__ . '/config/tool-content-mac.php', require __DIR__ . '/config/tool-content-pro.php', require __DIR__ . '/config/tool-content-growth.php', require __DIR__ . '/config/tool-content-dec22.php', require __DIR__ . '/config/tool-content-auto.php', require __DIR__ . '/config/tool-content-prompt.php', require __DIR__ . '/config/tool-content-editable-pdf.php');
     $toolContent = $allContent[$route['slug']] ?? [];
     if (!empty($toolContent['faq'])) {
         $route['faq'] = array_merge($route['faq'] ?? [], $toolContent['faq']);

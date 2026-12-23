@@ -65,6 +65,7 @@ const TOOLS = {
   'split-pdf': () => import('./tools/split-pdf.js' + V),
   'compress-pdf': () => import('./tools/compress-pdf.js' + V),
   'jpg-to-pdf': () => import('./tools/jpg-to-pdf.js' + V),
+  'image-to-editable-pdf': () => import('./tools/image-to-editable-pdf.js' + V),
   'pdf-to-jpg': () => import('./tools/pdf-to-jpg.js' + V),
   'image-to-text': () => import('./tools/image-to-text.js' + V),
   'image-editor': () => import('./tools/image-editor.js' + V),

@@ -599,6 +599,7 @@ $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-dec22.php');
 $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-auto.php'); // made by autobuild/
 
 $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-prompt.php');
+$wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-editable-pdf.php');
 $wusRoutes['shehan-dinushan'] = require __DIR__ . '/profile.php';
 
 /* Keep the Company pages at the end of the array. */
