@@ -91,6 +91,7 @@ const TOOLS = {
   'invoice-generator': () => import('./tools/invoice-generator.js' + V),
   'email-signature-generator': () => import('./tools/email-signature-generator.js' + V),
   'whatsapp-link-generator': () => import('./tools/whatsapp-link-generator.js' + V),
+  'ai-prompt-builder': () => import('./tools/ai-prompt-builder.js' + V),
   'utm-builder': () => import('./tools/utm-builder.js' + V),
   'roas-calculator': () => import('./tools/roas-calculator.js' + V),
   'cpm-calculator': () => import('./tools/cpm-calculator.js' + V),

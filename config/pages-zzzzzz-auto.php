@@ -10,7 +10,7 @@ foreach (glob(dirname(__DIR__) . '/storage/autobuild/guides/*.json') ?: [] as $f
         'slug' => $g['slug'], 'category' => 'Guides', 'type' => 'page', 'nav' => $g['nav'] ?? $g['h1'],
         'published' => $g['published'], 'title' => $g['title'], 'h1' => $g['h1'],
         'description' => $g['description'], 'keywords' => $g['keywords'] ?? '', 'intro' => $g['intro'],
-        'body' => $g['body'], 'faq' => $g['faq'] ?? [],
+        'body' => $g['body'], 'auto_guide' => true, 'faq' => $g['faq'] ?? [],
     ];
 }
 return $out;

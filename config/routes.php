@@ -382,7 +382,7 @@ $wusRoutes = [
             array (
               'h2' => 'What you will find here',
             ),
-            5 => 'There are now more than 50 tools, grouped by the job they do: PDF and Word converters, image tools, Mac and iPhone helpers, archive converters, calculators, UAE tools, developer utilities, text tools, QR code and barcode generators and a few AI helpers. I add new tools when people ask for them or when I keep needing something that does not exist yet.',
+            5 => 'There are now more than 200 tools, grouped by the job they do: PDF and Word converters, image tools, Mac and iPhone helpers, archive converters, calculators, UAE tools, developer utilities, text tools, QR code and barcode generators and a few AI helpers. I add new tools when people ask for them or when I keep needing something that does not exist yet.',
             6 => 'The UAE tools are there because I live here. The VAT calculator and the end of service gratuity calculator follow the current UAE rules, and I wrote a full guide for each so you can check the numbers yourself instead of just trusting a box on a website.',
             7 => 
             array (
@@ -400,8 +400,9 @@ $wusRoutes = [
             array (
               'h2' => 'Who is behind it',
             ),
-            14 => 'Shehanly is not a company with a team. It is me, Shehan Dinushan. I write the code, I write the guides on the blog and I answer the emails. If something is broken, wrong or confusing, I am the person who will fix it.',
+            14 => 'Shehanly is not a company with a team. It is me, Shehan Dinushan. I build the tools, publish the guides and answer the emails, and I use AI tools to help with the code and the drafts. If something is broken, wrong or confusing, I am the person who will fix it.',
             15 => 'If a tool does not work for you, if you spot a mistake in a guide, or if there is a tool you wish existed, email me at shehandinushan7@gmail.com. I read every message.',
+            'profile' => ['link' => ['href' => '/shehan-dinushan', 'text' => 'More about Shehan Dinushan and the work I take on']],
             16 => 
             array (
               'link' => 
@@ -437,7 +438,7 @@ $wusRoutes = [
             1 => 
             array (
               0 => 'Who runs Shehanly?',
-              1 => 'Shehan Dinushan, an independent developer based in Dubai, UAE. There is no team; I build and maintain everything myself.',
+              1 => 'Shehan Dinushan, an independent developer based in Dubai, UAE. There is no team; I build and maintain the site on my own, with help from AI tools.',
             ),
             2 => 
             array (
@@ -597,8 +598,11 @@ $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-growth.php');
 $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-dec22.php');
 $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-auto.php'); // made by autobuild/
 
+$wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-prompt.php');
+$wusRoutes['shehan-dinushan'] = require __DIR__ . '/profile.php';
+
 /* Keep the Company pages at the end of the array. */
-foreach (['about', 'contact', 'privacy-policy', 'terms', 'disclaimer'] as $wusKey) {
+foreach (['about', 'shehan-dinushan', 'contact', 'privacy-policy', 'terms', 'disclaimer'] as $wusKey) {
     if (isset($wusRoutes[$wusKey])) { $wusRow = $wusRoutes[$wusKey]; unset($wusRoutes[$wusKey]); $wusRoutes[$wusKey] = $wusRow; }
 }
 

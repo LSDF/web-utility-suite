@@ -45,7 +45,7 @@ $blogBody = [];
 foreach ($previousBlog['body'] as $i => $block) {
     $blogBody[] = $block;
     if (is_array($block) && ($block['h2'] ?? '') === 'Latest posts') {
-        $blogBody[] = 'I write every guide here myself. Each one comes from a problem I, a client or a friend actually ran into, and it ends with the free tool that solves it.';
+        $blogBody[] = 'The guides cover problems that come up in everyday work, and each one ends with the free tool that solves it. I use AI tools to help draft some of them. If you spot a mistake, tell me and I will correct it.';
         foreach ($newPosts as $p) {
             $blogBody[] = $p;
         }

@@ -30,6 +30,7 @@ $cats = wus_categories();
           <p class="footer-head">Company</p>
           <ul class="mt-2 space-y-1.5">
             <li><a href="/about">About</a></li>
+            <li><a href="/shehan-dinushan">Shehan Dinushan</a></li>
             <li><a href="/contact">Contact</a></li>
             <?php foreach (site_pages() as $sp): ?><li><a href="/<?= e($sp['slug']) ?>"><?= e($sp['nav']) ?></a></li><?php endforeach; ?>
             <li><a href="/blog">Blog</a></li>
