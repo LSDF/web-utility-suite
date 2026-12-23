@@ -291,4 +291,140 @@ return [
             ['Are the AI generators free?', 'Yes, with a fair-use limit per minute.'],
         ],
     ],
+
+    'Unit Converters' => [
+        'slug' => 'unit-converters',
+        'icon' => 'calc',
+        'nav' => 'Unit Converters',
+        'title' => 'Free Unit Converters - Length, Weight, Area, Temperature | Shehanly',
+        'h1' => 'Free unit converters',
+        'description' => 'Two-way unit converters for length, weight, volume, area, temperature, speed, data, energy, pressure and cooking, each with its formula and a table.',
+        'intro' => 'Pick the two units you have and type a number. Every converter works in both directions and shows how the answer was found.',
+        'body' => [],
+        'faq' => [
+            ['Are these tools free?', 'Yes. There is no sign-up, no watermark and no daily limit.'],
+            ['Is my data private?', 'Yes. These tools run in your browser, so what you type or open stays on your device.'],
+        ],
+    ],
+
+    'Student Tools' => [
+        'slug' => 'student-tools',
+        'icon' => 'text',
+        'nav' => 'Student Tools',
+        'title' => 'Free Student Tools - Flashcards, Citations, Practice | Shehanly',
+        'h1' => 'Free study tools for students',
+        'description' => 'Flashcards, quizzes, citation generators, study planner, timetable, periodic table, graphing calculator and practice drills. Free for every student.',
+        'intro' => 'Everything here is made to save study time: remember facts, check your work, plan the weeks before an exam and format references. No account is needed.',
+        'body' => [],
+        'faq' => [
+            ['Are these tools free?', 'Yes. There is no sign-up, no watermark and no daily limit.'],
+            ['Is my data private?', 'Yes. These tools run in your browser, so what you type or open stays on your device.'],
+        ],
+    ],
+
+    'Math Calculators' => [
+        'slug' => 'math-calculators',
+        'icon' => 'calc',
+        'nav' => 'Math',
+        'title' => 'Free Math Calculators - Fractions, Percent, Algebra | Shehanly',
+        'h1' => 'Free math calculators',
+        'description' => 'Scientific, fraction, percentage, average, quadratic, triangle, matrix and geometry calculators with clear answers.',
+        'intro' => 'From quick percentages to matrices, these calculators show the answer as you type, and the formula where it helps.',
+        'body' => [],
+        'faq' => [
+            ['Are these tools free?', 'Yes. There is no sign-up, no watermark and no daily limit.'],
+            ['Is my data private?', 'Yes. These tools run in your browser, so what you type or open stays on your device.'],
+        ],
+    ],
+
+    'Finance Calculators' => [
+        'slug' => 'finance-calculators',
+        'icon' => 'calc',
+        'nav' => 'Money & Tax',
+        'title' => 'Free Finance Calculators - EMI, Loan, VAT, Savings | Shehanly',
+        'h1' => 'Free finance calculators',
+        'description' => 'EMI, loan, savings, salary, discount, profit and fee calculators, plus VAT and GST for 32 countries.',
+        'intro' => 'Check a loan, a price, a salary or a tax before you decide. Results are estimates to help you plan, not financial advice.',
+        'body' => [],
+        'faq' => [
+            ['Are these tools free?', 'Yes. There is no sign-up, no watermark and no daily limit.'],
+            ['Is my data private?', 'Yes. These tools run in your browser, so what you type or open stays on your device.'],
+        ],
+    ],
+
+    'Health Calculators' => [
+        'slug' => 'health-calculators',
+        'icon' => 'check',
+        'nav' => 'Health & Fitness',
+        'title' => 'Free Health Calculators - BMI, Due Date, Pace | Shehanly',
+        'h1' => 'Free health and fitness calculators',
+        'description' => 'BMI, BMR, body fat, heart rate zones, due date, ovulation, sleep and running pace calculators for adults.',
+        'intro' => 'Quick estimates from well-known formulas. They are a general guide and cannot replace a doctor.',
+        'body' => [],
+        'faq' => [
+            ['Are these tools free?', 'Yes. There is no sign-up, no watermark and no daily limit.'],
+            ['Is my data private?', 'Yes. These tools run in your browser, so what you type or open stays on your device.'],
+        ],
+    ],
+
+    'Science Calculators' => [
+        'slug' => 'science-calculators',
+        'icon' => 'bolt',
+        'nav' => 'Science & Electrical',
+        'title' => 'Free Science Calculators - Ohm\'s Law, Molar Mass | Shehanly',
+        'h1' => 'Free science and electrical calculators',
+        'description' => 'Ohm\'s law, watts to amps, voltage drop, molar mass, density, force and other physics and chemistry calculators.',
+        'intro' => 'Useful for homework, lab work and planning electrical jobs. Real wiring must follow local rules and a licensed electrician.',
+        'body' => [],
+        'faq' => [
+            ['Are these tools free?', 'Yes. There is no sign-up, no watermark and no daily limit.'],
+            ['Is my data private?', 'Yes. These tools run in your browser, so what you type or open stays on your device.'],
+        ],
+    ],
+
+    'Home & DIY' => [
+        'slug' => 'home-diy-calculators',
+        'icon' => 'device',
+        'nav' => 'Home & DIY',
+        'title' => 'Free Home and DIY Calculators - Concrete, AC, Fuel | Shehanly',
+        'h1' => 'Free home and DIY calculators',
+        'description' => 'Concrete, bricks, flooring, AC size, water tank, curtain, tyre and recipe calculators for everyday jobs.',
+        'intro' => 'Work out how much to buy before you go to the shop.',
+        'body' => [],
+        'faq' => [
+            ['Are these tools free?', 'Yes. There is no sign-up, no watermark and no daily limit.'],
+            ['Is my data private?', 'Yes. These tools run in your browser, so what you type or open stays on your device.'],
+        ],
+    ],
+
+    'Time & Date' => [
+        'slug' => 'time-date-tools',
+        'icon' => 'clock',
+        'nav' => 'Time & Date',
+        'title' => 'Free Timers, World Time and Date Calculators | Shehanly',
+        'h1' => 'Free time and date tools',
+        'description' => 'Online timers, stopwatch, Pomodoro, countdowns, time zone converters and date calculators.',
+        'intro' => 'Start a timer, count the days to an event or find a good hour to call another country.',
+        'body' => [],
+        'faq' => [
+            ['Are these tools free?', 'Yes. There is no sign-up, no watermark and no daily limit.'],
+            ['Is my data private?', 'Yes. These tools run in your browser, so what you type or open stays on your device.'],
+        ],
+    ],
+
+    'Generators & Pickers' => [
+        'slug' => 'generators',
+        'icon' => 'spark',
+        'nav' => 'Generators & Pickers',
+        'title' => 'Free Random Pickers, QR Codes and Generators | Shehanly',
+        'h1' => 'Free generators and random pickers',
+        'description' => 'Random numbers, names, dice and wheels, QR codes for WiFi and contacts, passphrases and simple lists.',
+        'intro' => 'Fair picks for games, classes and giveaways, plus QR codes that never expire.',
+        'body' => [],
+        'faq' => [
+            ['Are these tools free?', 'Yes. There is no sign-up, no watermark and no daily limit.'],
+            ['Is my data private?', 'Yes. These tools run in your browser, so what you type or open stays on your device.'],
+        ],
+    ],
+
 ];

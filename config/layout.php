@@ -100,6 +100,32 @@ function wus_top_tools(array $items, int $max, ?string $current = null): array
 /** Tools that use a server proxy; everything else runs in the browser. */
 const WUS_SERVER_TOOLS = ['temp-mail', 'ip-dns-lookup', 'text-summarizer', 'code-explainer', 'restaurant-caption-generator'];
 
+/**
+ * New or machine-written pages that are kept out of Google and carry no ad code
+ * until they have been expanded and read by a person (AdSense: thin content).
+ * They still work for visitors. To release a tool, use
+ * /admin/tools (or add its slug to config/reviewed.php). HOLD_NEW_PAGES=false in secrets.php releases everything.
+ */
+function wus_is_held(array $r): bool
+{
+    static $dec22 = null, $reviewed = null, $on = null;
+    if ($on === null) {
+        $flag = env('HOLD_NEW_PAGES', true);
+        $on = !($flag === false || $flag === 'false' || $flag === '0');
+        $dec22 = require __DIR__ . '/tools-dec22.php';
+        $reviewed = array_flip(require __DIR__ . '/reviewed.php');
+    }
+    $slug = (string) ($r['slug'] ?? '');
+    $rule = site_index_rules()[$slug] ?? ''; // set by the owner on /admin/tools
+    if ($slug !== '' && $rule !== '') {
+        return $rule === 'hold';
+    }
+    if (!$on || $slug === '' || isset($reviewed[$slug])) {
+        return false;
+    }
+    return !empty($r['auto']) || !empty($r['auto_guide']) || !empty($r['kit']) || isset($dec22[$slug]) || wus_is_held_back($slug);
+}
+
 /** Counts used in the homepage copy: {n}, {client}, {server}. */
 function wus_tool_counts(array $routes): array
 {

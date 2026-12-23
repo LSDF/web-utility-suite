@@ -45,7 +45,7 @@ function site_restore(array $snap): void
 
 function site_history_push(string $what): void
 {
-    $file = site_dir('history') . '/' . date('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.json';
+    $file = site_dir('history') . '/' . date('Ymd-His') . '-' . sprintf('%06d', (int) (fmod(microtime(true), 1) * 1e6)) . bin2hex(random_bytes(2)) . '.json';
     file_put_contents($file, json_encode(['what' => $what, 'snap' => site_snapshot()], JSON_UNESCAPED_UNICODE), LOCK_EX);
     $all = glob(site_dir('history') . '/*.json') ?: [];
     sort($all);

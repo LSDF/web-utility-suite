@@ -9,6 +9,7 @@ require_once __DIR__ . '/config/bootstrap.php';
 require_once __DIR__ . '/config/layout.php';
 
 $routes = array_replace(wus_all_routes(), wus_hub_routes()); // tools, pages, posts + category hubs
+$routes = array_filter($routes, static fn ($r) => !wus_is_held($r)); // noindex pages do not belong in a sitemap
 $siteUrl = rtrim((string) env('SITE_URL', 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost')), '/');
 $today = gmdate('Y-m-d');
 $contentUpdated = '2026-12-12'; // bump when tool pages get new content
@@ -22,7 +23,6 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 ?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <?php foreach ($routes as $route): ?>
-<?php if (wus_is_held_back((string) $route['slug'])) { continue; } ?>
   <url>
     <loc><?= htmlspecialchars($siteUrl . ($route['slug'] === '' ? '/' : '/' . $route['slug']), ENT_XML1) ?></loc>
     <lastmod><?= e_xml((string) ($route['updated'] ?? $route['published'] ?? $contentUpdated)) ?></lastmod>

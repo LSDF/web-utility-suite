@@ -5,20 +5,8 @@
  * browser with self-hosted English and Arabic models; nothing is uploaded.
  */
 import { h, btn, ghost, copy, download, alertBox, toast } from '../core/dom.js';
-import { script, openPdfjs, renderPage, seg } from './shared/pdf-common.js';
-
-const T = '/assets/vendor/tesseract/';
-const workers = {};
-function getWorker(lang, onProgress) {
-  if (!workers[lang]) {
-    workers[lang] = script(T + 'tesseract.min.js').then(() => window.Tesseract.createWorker(lang.split('+'), 1, {
-      workerPath: T + 'worker.min.js', corePath: T, langPath: T + 'lang', gzip: false,
-      logger: (m) => { if (workers[lang].onProgress) workers[lang].onProgress(m); },
-    }));
-  }
-  workers[lang].onProgress = onProgress;
-  return workers[lang];
-}
+import { openPdfjs, renderPage, seg } from './shared/pdf-common.js';
+import { getWorker } from './shared/ocr.js';
 
 export function mount(root) {
   let lang = 'eng';

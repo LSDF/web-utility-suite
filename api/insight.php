@@ -9,9 +9,35 @@ declare(strict_types=1);
 require __DIR__ . '/../config/bootstrap.php';
 
 require_method('POST');
-rate_limit('insight', 10);
-
 $body = json_body(500);
+
+// One more open of a tool: a number per tool per day, nothing about the visitor.
+if (isset($body['seen'])) {
+    rate_limit('seen', 30);
+    $slug = (string) $body['seen'];
+    $r = preg_match('/^[a-z0-9-]{2,80}$/', $slug) ? (wus_all_routes()[$slug] ?? null) : null;
+    if ($r && ($r['type'] ?? 'tool') === 'tool') {
+        $dir = WUS_ROOT . '/storage/stats';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+        $fp = @fopen($dir . '/' . gmdate('Y-m-d') . '.json', 'c+');
+        if ($fp && flock($fp, LOCK_EX)) {
+            $d = json_decode((string) stream_get_contents($fp), true) ?: [];
+            $d[$slug] = (int) ($d[$slug] ?? 0) + 1;
+            ftruncate($fp, 0);
+            rewind($fp);
+            fwrite($fp, json_encode($d));
+            fflush($fp);
+            flock($fp, LOCK_UN);
+        }
+        if ($fp) {
+            fclose($fp);
+        }
+    }
+    ok();
+}
+rate_limit('insight', 10);
 
 // A sandboxed auto-built tool crashed in a visitor's browser.
 if (isset($body['broken'])) {

@@ -79,7 +79,7 @@ $ogImage = $siteUrl . '/assets/img/og/' . $ogSlug . '.png';
 $allRoutes = wus_all_routes();
 $toolGroups = wus_tool_groups($routes);
 $cats = wus_categories();
-$latestPosts = wus_posts($allRoutes, 6);
+$latestPosts = array_slice(array_values(array_filter(wus_posts($allRoutes), static fn ($p) => !wus_is_held($p))), 0, 6);
 $popular = [];
 foreach (wus_popular_slugs() as $p) {
     if (isset($routes[$p])) { $popular[] = $routes[$p]; }
@@ -90,13 +90,14 @@ require __DIR__ . '/partials/ad.php';
 // No ads beside content we do not control: the temp-mail inbox shows
 // unmoderated messages from third parties (AdSense: publisher-content rule).
 $noAdSlugs = ['temp-mail'];
-$showAds = !$is404 && !$isStaticPage && !in_array($route['slug'] ?? '', $noAdSlugs, true);
+$isHeld = !$is404 && wus_is_held($route);
+$showAds = !$is404 && !$isHeld && !$isStaticPage && !in_array($route['slug'] ?? '', $noAdSlugs, true);
 
 /* Long-form tool content (how to, uses, tips, extra FAQ) */
 $toolContent = [];
 $explainer = null;
 if ($isTool) {
-    $allContent = array_replace(require __DIR__ . '/config/tool-content.php', require __DIR__ . '/config/tool-content-more.php', require __DIR__ . '/config/tool-content-archive.php', require __DIR__ . '/config/tool-content-mac.php', require __DIR__ . '/config/tool-content-pro.php', require __DIR__ . '/config/tool-content-growth.php', require __DIR__ . '/config/tool-content-dec22.php', require __DIR__ . '/config/tool-content-auto.php');
+    $allContent = array_replace(require __DIR__ . '/config/tool-content.php', require __DIR__ . '/config/tool-content-more.php', require __DIR__ . '/config/tool-content-archive.php', require __DIR__ . '/config/tool-content-mac.php', require __DIR__ . '/config/tool-content-pro.php', require __DIR__ . '/config/tool-content-growth.php', require __DIR__ . '/config/tool-content-dec22.php', require __DIR__ . '/config/tool-content-auto.php', require __DIR__ . '/config/tool-content-prompt.php', require __DIR__ . '/config/tool-content-editable-pdf.php', require __DIR__ . '/config/tool-content-top.php');
     $toolContent = $allContent[$route['slug']] ?? [];
     $explainer = (require __DIR__ . '/config/tool-explainers.php')[$route['slug']] ?? null;
     if (!empty($toolContent['faq'])) {
@@ -132,13 +133,13 @@ foreach ($crumbs as $i => [$label, $href]) {
 
 $schemas = [];
 if ($isHome && !$is404) {
-    $allTools = array_merge(...array_values($toolGroups));
+    $allTools = array_values(array_filter(array_merge(...array_values($toolGroups)), static fn ($t) => !wus_is_held($t)));
     $schemas[] = [
         '@context' => 'https://schema.org',
         '@graph' => [
             ['@type' => 'Organization', '@id' => $siteUrl . '/#org', 'name' => $siteName, 'url' => $siteUrl . '/',
              'logo' => $siteUrl . '/assets/img/icon-512.png', 'email' => 'shehandinushan7@gmail.com',
-             'founder' => ['@type' => 'Person', 'name' => 'Shehan Dinushan']],
+             'founder' => ['@type' => 'Person', '@id' => $siteUrl . '/shehan-dinushan#person', 'name' => 'Shehan Dinushan', 'url' => $siteUrl . '/shehan-dinushan']],
             ['@type' => 'WebSite', '@id' => $siteUrl . '/#website', 'name' => $siteName, 'url' => $siteUrl . '/',
              'publisher' => ['@id' => $siteUrl . '/#org'], 'inLanguage' => 'en'],
             ['@type' => 'ItemList', 'name' => 'Free online tools', 'itemListElement' => array_map(
@@ -157,7 +158,7 @@ if ($isHome && !$is404) {
         'applicationCategory' => 'UtilitiesApplication',
         'operatingSystem' => 'Any (web browser)',
         'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
-        'author' => ['@type' => 'Person', 'name' => 'Shehan Dinushan', 'url' => $siteUrl . '/about'],
+        'author' => ['@type' => 'Person', '@id' => $siteUrl . '/shehan-dinushan#person', 'name' => 'Shehan Dinushan', 'url' => $siteUrl . '/shehan-dinushan'],
         'publisher' => ['@type' => 'Organization', 'name' => $siteName, 'url' => $siteUrl . '/'],
     ];
     if (!empty($route['updated'])) { $app['dateModified'] = $route['updated']; }
@@ -172,9 +173,13 @@ if ($isHome && !$is404) {
         'isPartOf' => ['@type' => 'WebSite', 'name' => $siteName, 'url' => $siteUrl . '/'],
         'mainEntity' => ['@type' => 'ItemList', 'itemListElement' => array_map(
             static fn ($t, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => $siteUrl . '/' . $t['slug'], 'name' => $t['nav']],
-            $hubTools, array_keys($hubTools)
+            array_slice($hubTools, 0, 60), array_keys(array_slice($hubTools, 0, 60))
         )],
     ];
+}
+if (!empty($route['person']) && !$is404) {
+    $schemas[] = ['@context' => 'https://schema.org', '@type' => 'ProfilePage', 'url' => $canonical, 'name' => $route['h1'],
+        'mainEntity' => ['@type' => 'Person', '@id' => $canonical . '#person', 'url' => $canonical] + $route['person']];
 }
 if (!$isHome && !$is404) { $schemas[] = $breadcrumb; }
 if (!empty($route['faq']) && !$is404) {
@@ -274,7 +279,7 @@ function wus_faq(array $faq): void
 <?php if (!empty($route['keywords'])): ?>
 <meta name="keywords" content="<?= e($route['keywords']) ?>">
 <?php endif; ?>
-<meta name="robots" content="<?= ($is404 || wus_is_held_back($route['slug'] ?? '')) ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1' ?>">
+<meta name="robots" content="<?= $is404 || $isHeld ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1' ?>">
 <link rel="canonical" href="<?= e($canonical) ?>">
 
 <!-- Open Graph -->
@@ -301,7 +306,7 @@ function wus_faq(array $faq): void
 <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
 <?php endforeach; ?>
 
-<?php if ($is404 || !$showAds && in_array($route['slug'] ?? '', $noAdSlugs, true)) { $GLOBALS['WUS_NO_ADS'] = true; } include __DIR__ . '/partials/head-common.php'; ?>
+<?php if ($is404 || $isHeld || !$showAds && in_array($route['slug'] ?? '', $noAdSlugs, true)) { $GLOBALS['WUS_NO_ADS'] = true; } include __DIR__ . '/partials/head-common.php'; ?>
 <?php if ($isTool): /* fetch the tool's own scripts early instead of one after another */ ?>
 <link rel="modulepreload" href="/assets/js/app.js?v=<?= wus_js_version() ?>">
 <link rel="modulepreload" href="/assets/js/core/dom.js">
@@ -363,6 +368,7 @@ function wus_faq(array $faq): void
   foreach (array_merge(glob(__DIR__ . '/storage/autobuild/tools/*.json') ?: [], glob(__DIR__ . '/storage/autobuild/guides/*.json') ?: []) as $nf) {
       $ns = json_decode((string) file_get_contents($nf), true);
       if (is_array($ns) && !empty($ns['slug']) && empty($ns['disabled'])) {
+          if (wus_is_held(['slug' => $ns['slug'], 'auto' => true])) { continue; }
           $newItems[] = ['slug' => $ns['slug'], 'h1' => $ns['h1'], 'description' => $ns['description'], 'guide' => isset($ns['body']), 't' => filemtime($nf)];
       }
   }
@@ -422,9 +428,9 @@ function wus_faq(array $faq): void
     <a href="/<?= e($c['slug']) ?>" class="see-all">View all <?= wus_icon('arrow', 'h-4 w-4') ?></a>
   </div>
   <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-    <?php foreach (wus_top_tools($items, 6) as $item) { wus_tool_card($item); } ?>
+    <?php foreach (wus_top_tools($items, 3) as $item) { wus_tool_card($item); } ?>
   </div>
-  <?php if (count($items) > 6): ?><p class="mt-4"><a href="/<?= e($c['slug']) ?>" class="btn btn-ghost">See all <?= count($items) ?> <?= e($c['nav']) ?></a></p><?php endif; ?>
+  <?php if (count($items) > 3): ?><p class="mt-4"><a href="/<?= e($c['slug']) ?>" class="btn btn-ghost">See all <?= count($items) ?> <?= e($c['nav']) ?></a></p><?php endif; ?>
 </section>
 <?php if ($ci === 4 && $showAds) { wus_ad('after_tool'); } ?>
 <?php endforeach; ?>
@@ -495,7 +501,9 @@ function wus_faq(array $faq): void
 
 <section class="section" aria-label="<?= e($route['nav']) ?>">
   <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-    <?php foreach ($hubTools as $t) { wus_tool_card($t); } ?>
+    <?php foreach ($hubTools as $t): if (count($hubTools) > 100): /* long lists: names only, so the page stays light */ ?>
+    <a href="/<?= e($t['slug']) ?>" class="tool-card"><span class="tool-card-title"><?= e($t['nav']) ?></span></a>
+    <?php else: wus_tool_card($t); endif; endforeach; ?>
   </div>
 </section>
 
@@ -513,7 +521,7 @@ function wus_faq(array $faq): void
     <?php foreach ($toolGroups as $category => $items): if ($category === $route['hub']) continue; $c = $cats[$category]; ?>
     <a href="/<?= e($c['slug']) ?>" class="tool-card">
       <span class="tool-icon tool-icon-<?= e($c['icon']) ?>"><?= wus_icon($c['icon']) ?></span>
-      <span class="min-w-0"><span class="tool-card-title"><?= e($c['nav']) ?></span><span class="tool-card-desc"><?= e(implode(', ', array_map(static fn ($i) => $i['nav'], $items))) ?></span></span>
+      <span class="min-w-0"><span class="tool-card-title"><?= e($c['nav']) ?></span><span class="tool-card-desc"><?= e(implode(', ', array_map(static fn ($i) => $i['nav'], array_slice($items, 0, 8)))) ?></span></span>
     </a>
     <?php endforeach; ?>
   </div>
@@ -560,7 +568,7 @@ function wus_faq(array $faq): void
   <p data-seo="intro" class="page-intro" data-clamp><?= e($route['intro']) ?></p>
   <button type="button" class="read-more" data-clamp-toggle hidden>Read more</button>
   <div class="byline">
-    <span>By <a href="/about">Shehan Dinushan</a><?php if (!empty($route['updated'])): ?> &middot; Updated <time datetime="<?= e($route['updated']) ?>"><?= e(date('j M Y', strtotime((string) $route['updated']))) ?></time><?php endif; ?></span>
+    <span>By <a href="/shehan-dinushan">Shehan Dinushan</a><?php if (!empty($route['updated'])): ?> &middot; Updated <time datetime="<?= e($route['updated']) ?>"><?= e(date('j M Y', strtotime((string) $route['updated']))) ?></time><?php endif; ?></span>
     <span class="byline-badge"><?= in_array($route['slug'], WUS_SERVER_TOOLS, true) ? 'Secure server proxy' : 'Runs in your browser' ?></span>
   </div>
 </header>
@@ -609,7 +617,9 @@ function wus_faq(array $faq): void
     <?php
       // "PDF to Word converter", "image compressor", "UAE VAT calculator"
       $howName = preg_replace('/\s*\(.*\)\s*$/', '', (string) $route['h1']);
-      if (!preg_match('/^[A-Z0-9]{2,}\b/', $howName)) { $howName = lcfirst($howName); }
+      if (!empty($route['kit'])) { // kit names are in Title Case: "BMI Calculator" -> "BMI calculator"
+          $howName = preg_replace_callback('/\b(?!Celsius|Fahrenheit|Pomodoro)[A-Z][a-z]+\b/', static fn ($m) => strtolower($m[0]), $howName);
+      } elseif (!preg_match('/^[A-Z0-9]{2,}\b/', $howName)) { $howName = lcfirst($howName); }
     ?>
     <h2 class="section-title">How to use the <?= e($howName) ?></h2>
     <ol class="mt-4 space-y-3">

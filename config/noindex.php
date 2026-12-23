@@ -4,16 +4,18 @@
  * work) but are held back from Google: they get <meta name="robots"
  * content="noindex, follow"> and are left out of /sitemap.xml.
  *
- * Why (19 Dec 2026, extended 22 Dec): the 45 tools added on 16 Dec (config/tools-growth.php)
+ * Why (19 Dec 2026): the 45 tools added on 16 Dec (config/tools-growth.php)
  * each have only about 100-200 words of their own text, and about 60% of each
  * page is the same as its neighbours (shared blocks, related-tool cards).
  * Search Console reported "Duplicate, Google chose different canonical than
  * user" on 17 Dec, and AdSense asks for more original content. Holding these
  * back keeps the stronger pages in front of Google and the AdSense reviewer.
  *
- * To release a page: give it real how-to, examples and FAQ text in
- * config/tool-content-growth.php (aim for 500+ words of its own), then delete
- * its line here.
+ * Read by wus_is_held() in config/layout.php, which already holds the 22 Dec
+ * batch, the kits and auto-built pages; this file adds the 16 Dec batch. To
+ * release a page, give it real how-to, examples and FAQ text (aim for 500+
+ * words of its own), then add its slug to config/reviewed.php or delete its
+ * line here. The owner's choice on /admin/tools always wins.
  */
 return [
     'compound-interest-calculator',
@@ -62,108 +64,4 @@ return [
     'image-to-base64',
     'favicon-generator',
 
-    // 102 tools added on 22 Dec (config/tools-dec22.php): about 120-190 words
-    // of their own text each, the same pattern as the 16 Dec batch.
-    'rotate-pdf',
-    'pdf-page-numbers',
-    'watermark-pdf',
-    'sign-pdf',
-    'pdf-to-text',
-    'pdf-metadata-editor',
-    'pdf-pages-per-sheet',
-    'pdf-booklet-maker',
-    'reorder-pdf-pages',
-    'grayscale-pdf',
-    'dark-mode-pdf',
-    'flatten-pdf-form',
-    'merge-odd-even-pdf',
-    'resize-pdf-to-a4',
-    'file-splitter',
-    'file-joiner',
-    'compare-two-files',
-    'file-type-checker',
-    'base64-to-file',
-    'csv-splitter',
-    'csv-merger',
-    'vcf-to-csv',
-    'csv-to-vcf',
-    'gpx-to-csv',
-    'remove-photo-metadata',
-    'voice-recorder',
-    'screen-recorder',
-    'svg-to-png',
-    'compress-image-to-kb',
-    'split-image-grid',
-    'join-images',
-    'passport-photo-sheet',
-    'circle-crop-image',
-    'image-dpi-changer',
-    'make-background-transparent',
-    'color-blindness-simulator',
-    'compare-two-images',
-    'poster-maker',
-    'reverse-audio',
-    'change-audio-speed',
-    'audio-joiner',
-    'video-frame-extractor',
-    'srt-time-shifter',
-    'srt-to-vtt',
-    'srt-to-text',
-    'time-duration-calculator',
-    'time-card-calculator',
-    'date-difference-calculator',
-    'cbm-calculator',
-    'volumetric-weight-calculator',
-    'paper-weight-calculator',
-    'cctv-storage-calculator',
-    'video-file-size-calculator',
-    'download-time-calculator',
-    'screen-ppi-calculator',
-    'tile-calculator',
-    'paint-calculator',
-    'unit-price-calculator',
-    'final-grade-calculator',
-    '3d-print-cost-calculator',
-    'amount-in-words',
-    'hijri-date-converter',
-    'iban-validator',
-    'time-zone-converter',
-    'bulk-qr-code-generator',
-    'bulk-barcode-generator',
-    'graph-paper-generator',
-    'calendar-event-generator',
-    'random-team-generator',
-    'remove-duplicate-lines',
-    'text-to-speech',
-    'invisible-character-detector',
-    'extract-emails',
-    'extract-phone-numbers',
-    'bulk-find-and-replace',
-    'add-text-to-lines',
-    'list-to-comma-separated',
-    'mail-merge-text',
-    'word-frequency-counter',
-    'remove-arabic-tashkeel',
-    'arabic-numerals-converter',
-    'html-table-to-csv',
-    'csv-to-sql',
-    'csv-to-markdown-table',
-    'json-compare',
-    'json-to-typescript',
-    'xml-formatter',
-    'jsonl-converter',
-    'px-to-rem-converter',
-    'chmod-calculator',
-    'subnet-calculator',
-    'htaccess-redirect-generator',
-    'microphone-test',
-    'webcam-test',
-    'keyboard-tester',
-    'dead-pixel-test',
-    'speaker-test',
-    'refresh-rate-test',
-    'gamepad-tester',
-    'touch-screen-test',
-    'mouse-tester',
-    'tone-generator',
 ];

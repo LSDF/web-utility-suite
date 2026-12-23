@@ -61,11 +61,13 @@ function render_body_block($block): void
 
 $toolGroups = wus_tool_groups($routes);
 $allRoutes = $routes;
-$showAds = true;
+$isHeld = wus_is_held($route);
+if ($isHeld) { $GLOBALS['WUS_NO_ADS'] = true; }
+$showAds = !$isHeld;
 $toc = [];
 $isBlogIndex = ($slug === 'blog');
-$allPosts = wus_posts($routes);
-$morePosts = array_slice(array_values(array_filter($allPosts, static fn ($p) => $p['slug'] !== $slug)), 0, 4);
+$allPosts = array_values(array_filter(wus_posts($routes), static fn ($p) => !wus_is_held($p)));
+$morePosts = array_slice(array_values(array_filter($allPosts, static fn ($p) => $p['slug'] !== $slug && !wus_is_held($p))), 0, 4);
 require __DIR__ . '/partials/ad.php';
 
 $isArticle = !empty($route['published']);
@@ -79,12 +81,12 @@ $schema = [
 ];
 if ($isArticle) {
     $schema['datePublished'] = $route['published'];
-    $schema['author'] = ['@type' => 'Person', 'name' => 'Shehan Dinushan'];
+    $schema['author'] = ['@type' => 'Person', '@id' => $siteUrl . '/shehan-dinushan#person', 'name' => 'Shehan Dinushan'];
     $schema['publisher'] = ['@type' => 'Organization', 'name' => $siteName, 'url' => $siteUrl . '/'];
     $schema['mainEntityOfPage'] = $canonical;
     $schema['dateModified'] = $route['updated'] ?? $route['published'];
     $schema['image'] = $siteUrl . '/assets/img/og/' . $route['slug'] . '.png';
-    $schema['author']['url'] = $siteUrl . '/about';
+    $schema['author']['url'] = $siteUrl . '/shehan-dinushan';
 }
 $breadcrumb = [
     '@context' => 'https://schema.org',
@@ -103,7 +105,7 @@ $breadcrumb = [
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($route['title']) ?></title>
 <meta name="description" content="<?= e(wus_meta_description($route['description'])) ?>">
-<meta name="robots" content="<?= wus_is_held_back((string) $route['slug']) ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1' ?>">
+<meta name="robots" content="<?= $isHeld ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1' ?>">
 <link rel="canonical" href="<?= e($canonical) ?>">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="<?= e($siteName) ?>">
@@ -141,10 +143,10 @@ $breadcrumb = [
 <h1 class="page-title"><?= e($route['h1']) ?></h1>
 <p class="page-intro"><?= e($route['intro']) ?></p>
 <?php if ($isArticle): ?>
-<div class="byline"><span>By <a href="/about">Shehan Dinushan</a> &middot; <time datetime="<?= e($route['published']) ?>"><?= e(date('j F Y', strtotime((string) $route['published']))) ?></time></span></div>
+<div class="byline"><span><?= !empty($route['auto_guide']) ? 'AI-assisted draft, published by' : 'By' ?> <a href="/shehan-dinushan">Shehan Dinushan</a> &middot; <time datetime="<?= e($route['published']) ?>"><?= e(date('j F Y', strtotime((string) $route['published']))) ?></time></span></div>
 <?php endif; ?>
 </header>
-<?php wus_ad('top'); ?>
+<?php if ($showAds) { wus_ad('top'); } ?>
 <?php if ($isBlogIndex): ?>
 <section class="section grid gap-3 sm:grid-cols-2">
 <?php foreach ($allPosts as $i => $post): ?>
@@ -173,7 +175,7 @@ $breadcrumb = [
 ?>
 <article class="article-body section">
 <?php foreach ($blocks as $i => $block): ?>
-<?php if ($i === $adAt) { wus_ad('in_article'); } ?>
+<?php if ($showAds && $i === $adAt) { wus_ad('in_article'); } ?>
 <?php render_body_block($block); ?>
 <?php endforeach; ?>
 </article>
@@ -198,7 +200,7 @@ $breadcrumb = [
 </div>
 </section>
 <?php endif; ?>
-<?php wus_ad('bottom'); ?>
+<?php if ($showAds) { wus_ad('bottom'); } ?>
 </div>
 <?php include __DIR__ . '/partials/rail.php'; ?>
 </div>

@@ -99,6 +99,14 @@
     }, 1500);
   }
 
+  /* Counts one open per tool page for the owner's dashboard: the tool's name only. */
+  if (d.body.dataset.tool && navigator.sendBeacon) {
+    setTimeout(function () {
+      if (d.visibilityState !== 'visible') return;
+      try { navigator.sendBeacon('/api/insight.php', new Blob([JSON.stringify({ seen: d.body.dataset.tool })], { type: 'application/json' })); } catch (e) {}
+    }, 4000);
+  }
+
   $$('[data-search]').forEach(function (box) {
     var input = $('[data-search-input]', box);
     var list = $('[data-search-results]', box);
