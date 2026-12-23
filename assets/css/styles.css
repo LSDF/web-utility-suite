@@ -304,6 +304,7 @@ html.dark .spinner { color: var(--brand-400); }
 html.dark .site-header { background: rgba(11, 18, 32, .9); }
 .logo-mark { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: .6rem; background: linear-gradient(135deg, var(--brand-500), #7c3aed); color: #fff; font-size: .8rem; font-weight: 800; letter-spacing: .02em; }
 .topnav-link { display: inline-flex; align-items: center; gap: .25rem; padding: .45rem .75rem; border-radius: .55rem; font-size: .875rem; font-weight: 500; color: var(--text-dim); white-space: nowrap; }
+@media (max-width: 1279px) { .topnav-link.nav-wide { display: none; } }
 .topnav-link:hover, .topnav-link[aria-expanded="true"] { color: var(--text); background: var(--surface-2); }
 html:not(.dark) .topnav-link:hover, html:not(.dark) .topnav-link[aria-expanded="true"] { background: rgb(241 245 249); }
 .icon-btn { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: .6rem; color: var(--text-dim); }
