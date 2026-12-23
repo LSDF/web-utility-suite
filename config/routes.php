@@ -31,7 +31,7 @@ $wusRoutes = [
             'h1' => 'Free online tools. Type it, drop it, done.',
             'description' => '{n} free online tools in one place: PDF to Word, image compressor, QR codes, loan EMI and percentage calculators, JSON formatter, UAE VAT and gratuity calculators and more. Private, fast and no sign-up.',
             'keywords' => 'free online tools, shehanly, image compressor, pdf to word, calculators, developer tools, uae vat calculator',
-            'intro' => 'Ask for an answer, drop a file or look for one of {n} tools. No account, and most tools keep your files on your own device.',
+            'intro' => 'Ask for an answer, drop a file or type the name of a tool. No account, and most tools keep your files on your own device.',
             'body' => [
                 'Most tool directories bury a handful of useful utilities under pop-ups, forced sign-ups and heavy scripts. Shehanly is built the other way round: {client} of the {n} tools run entirely inside your browser tab, and the {server} that need a server go through a small PHP layer so no third-party API key ever reaches your browser.',
                 'Tools are grouped into PDF and Word converters, image tools, calculators, UAE tools, developer utilities, text tools, everyday generators, security helpers and AI assistants. New tools are added based on what people actually search for and ask about.',

@@ -341,7 +341,7 @@ function wus_faq(array $faq): void
           <input id="ask" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Try 18% of 240 or compress pdf" data-ask-input>
           <label class="ask-file"><?= wus_icon('file', 'h-5 w-5') ?><span>Choose a file</span><input type="file" class="sr-only" data-ask-file></label>
         </div>
-        <div class="tape" aria-hidden="true"></div>
+        <a class="tape tape-link" href="#tools"><strong><?= number_format((int) wus_tool_counts($routes)['{n}']) ?></strong> <span style="position:relative">free tools</span></a>
         <div class="ask-out hidden" data-ask-out aria-live="polite"></div>
         <p class="ask-try" data-ask-try>Try <?php foreach (['18% of 240', '5 ft 8 in cm', 'days until 1 June', '30% off 84', 'time in Tokyo'] as $t): ?><button type="button" data-ask-eg><?= e($t) ?></button><?php endforeach; ?></p>
       </div>
@@ -414,7 +414,7 @@ function wus_faq(array $faq): void
   foreach (array_keys($toolGroups) as $k) { if (!in_array($k, $placed, true)) { $wall[6][2][] = $k; } }
 ?>
 <section id="tools" class="section scroll-mt-24" aria-labelledby="all-tools-title">
-  <h2 id="all-tools-title" class="section-title">What are you working on?</h2>
+  <div class="section-head"><h2 id="all-tools-title" class="section-title">What are you working on?</h2><p class="wall-count"><strong><?= number_format((int) wus_tool_counts($routes)['{n}']) ?></strong> free tools in <?= count($toolGroups) ?> categories</p></div>
   <div class="wall">
     <?php foreach ($wall as $wi => [$wh, $wp, $wc, $wn]): $wc = array_values(array_filter($wc, static fn ($c) => isset($toolGroups[$c]))); if (!$wc) { continue; }
       $lists = array_map(static fn ($c) => array_values(wus_top_tools($toolGroups[$c], $wn)), $wc); $show = [];

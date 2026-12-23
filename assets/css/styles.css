@@ -866,3 +866,13 @@ html.dark .article-body a { color: var(--brand-400); }
 html.dark .byline a, html.dark .search-empty a { color: var(--brand-400); }
 .page-title + .lead, .page-title + .grid { margin-top: 1rem; }
 [type='checkbox'], [type='radio'] { color: rgb(var(--b-600, 11 102 99)); }
+/* how many tools there are */
+.tape-link { position: relative; display: block; height: 38px; background-size: 100% 13px, 100% 9px, 100% 5px, 100% 100%; color: var(--tape-ink); font-size: .95rem; font-weight: 600; line-height: 1; }
+.tape-link { display: flex; justify-content: flex-end; align-items: center; gap: .35rem; padding-right: 1.2rem; }
+.tape-link::before { content: ''; position: absolute; inset: 0 0 0 auto; width: 11.5rem; background: linear-gradient(90deg, transparent, var(--tape) 1.5rem); }
+.tape-link strong { position: relative; font-size: 1.35rem; font-weight: 800; font-stretch: 112%; font-variant-numeric: tabular-nums; }
+.tape-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.wall-count { font-size: 1rem; color: var(--text-dim); }
+.wall-count strong { font-size: 1.4rem; font-weight: 760; font-stretch: 112%; color: var(--text); }
+.nav-count { padding: .1rem .35rem; border-radius: 3px; background: var(--tape); color: var(--tape-ink); font-size: .75rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+@media (min-width: 1024px) and (max-width: 1099px) { .nav-count { display: none; } }

@@ -25,7 +25,7 @@ $quick = ['File Converters', 'Image Tools', 'Document Converters', 'Mac Tools'];
 
     <nav aria-label="Main" class="hidden items-center gap-1 lg:flex">
       <button type="button" class="topnav-link" data-mega-toggle aria-expanded="false" aria-controls="mega">
-        All tools
+        All tools <span class="nav-count"><?= number_format(array_sum(array_map('count', $toolGroups))) ?></span>
         <svg class="h-4 w-4 transition-transform" data-mega-caret viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg>
       </button>
       <?php foreach ($quick as $q): if (empty($cats[$q])) continue; ?>
