@@ -52,6 +52,17 @@ function render_body_block($block): void
         echo '</ul>';
         return;
     }
+    if (!empty($block['table'])) { // first row is the header
+        echo '<div style="overflow-x:auto"><table>';
+        foreach ($block['table'] as $n => $cells) {
+            $tag = $n === 0 ? 'th' : 'td';
+            echo '<tr>';
+            foreach ($cells as $c) { echo "<$tag>" . e((string) $c) . "</$tag>"; }
+            echo '</tr>';
+        }
+        echo '</table></div>';
+        return;
+    }
     if (!empty($block['link']) && is_array($block['link'])) {
         $href = (string) ($block['link']['href'] ?? '#');
         $text = (string) ($block['link']['text'] ?? $href);
@@ -103,7 +114,7 @@ $breadcrumb = [
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= e($route['title']) ?></title>
+<title><?= e(wus_title($route['title'])) ?></title>
 <meta name="description" content="<?= e(wus_meta_description($route['description'])) ?>">
 <meta name="robots" content="<?= $isHeld ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1' ?>">
 <link rel="canonical" href="<?= e($canonical) ?>">
@@ -143,7 +154,7 @@ $breadcrumb = [
 <h1 class="page-title"><?= e($route['h1']) ?></h1>
 <p class="page-intro"><?= e($route['intro']) ?></p>
 <?php if ($isArticle): ?>
-<div class="byline"><span><?= !empty($route['auto_guide']) ? 'AI-assisted draft, published by' : 'By' ?> <a href="/shehan-dinushan">Shehan Dinushan</a> &middot; <time datetime="<?= e($route['published']) ?>"><?= e(date('j F Y', strtotime((string) $route['published']))) ?></time></span></div>
+<div class="byline"><span><?= !empty($route['auto_guide']) || !empty($route['ai_draft']) ? 'AI-assisted draft, published by' : 'By' ?> <a href="/shehan-dinushan">Shehan Dinushan</a> &middot; <time datetime="<?= e($route['published']) ?>"><?= e(date('j F Y', strtotime((string) $route['published']))) ?></time></span></div>
 <?php endif; ?>
 </header>
 <?php if ($showAds) { wus_ad('top'); } ?>

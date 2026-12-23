@@ -550,7 +550,7 @@ $wusRoutes = [
             'nav' => 'Terms of Service',
             'title' => 'Terms of Service - Shehanly',
             'h1' => 'Terms of Service',
-            'description' => 'The terms that apply to using the free tools on Shehanly.',
+            'description' => 'The rules for using the free tools, the shop and accounts on Shehanly: what you may do, what I promise, refunds and how to contact me.',
             'keywords' => 'shehanly terms of service',
             'intro' => 'These terms cover acceptable use of the tools on this site. By using Shehanly, you agree to them.',
             'body' => [
@@ -600,6 +600,7 @@ $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-auto.php'); // 
 
 $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-prompt.php');
 $wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-editable-pdf.php');
+$wusRoutes = array_replace($wusRoutes, require __DIR__ . '/tools-work.php');
 $wusRoutes += require __DIR__ . '/tools-kits.php'; // made by scripts/kits.mjs
 $wusRoutes['shehan-dinushan'] = require __DIR__ . '/profile.php';
 

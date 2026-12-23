@@ -455,6 +455,9 @@ html.dark .post-card h2, html.dark .post-card h3 { color: #fff; }
 .prose-block ul, .article-body ul { margin-top: .75rem; padding-left: 1.25rem; list-style: disc; font-size: 1rem; line-height: 1.75; color: rgb(51 65 85); }
 .article-body a { color: var(--brand-600); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .article-body { max-width: 46rem; }
+.article-body table { width: 100%; margin-top: 1rem; border-collapse: collapse; font-size: .95rem; }
+.article-body th, .article-body td { padding: .55rem .7rem; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(100,116,139,.3); }
+.article-body th { font-weight: 650; background: rgba(100,116,139,.1); }
 html.dark .prose-block p, html.dark .article-body p, html.dark .prose-block ul, html.dark .article-body ul { color: rgb(203 213 225); }
 html.dark .prose-block h2, html.dark .article-body h2, html.dark .article-body h3 { color: #fff; }
 

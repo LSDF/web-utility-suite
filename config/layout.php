@@ -13,6 +13,12 @@ if (!function_exists('e')) {
     }
 }
 
+/** Page title without " | Shehanly" when it is too long for a search result. */
+function wus_title(string $t): string
+{
+    return mb_strlen($t) > 62 ? (string) preg_replace('/\s*\|\s*Shehanly$/', '', $t) : $t;
+}
+
 /**
  * Meta description for search results: Google cuts snippets at about 160
  * characters, so trim longer copy at the last full sentence (or word) that

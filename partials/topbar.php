@@ -32,6 +32,7 @@ $quick = ['File Converters', 'Image Tools', 'Document Converters', 'Mac Tools'];
       <a class="topnav-link" href="/<?= e($cats[$q]['slug']) ?>"><?= e($cats[$q]['nav']) ?></a>
       <?php endforeach; ?>
       <a class="topnav-link" href="/blog">Blog</a>
+<?php if (in_array(env('SHOP_ENABLED', false), [true, 1, '1', 'true'], true)): ?><a class="topnav-link" href="/shop">Shop</a><?php endif; ?>
       <?php foreach (site_settings()['nav_links'] as $nl): ?>
       <a class="topnav-link" href="<?= e($nl['url']) ?>"><?= e($nl['label']) ?></a>
       <?php endforeach; ?>
@@ -90,6 +91,7 @@ $quick = ['File Converters', 'Image Tools', 'Document Converters', 'Mac Tools'];
       </div>
       <div class="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-200 pt-4 text-sm dark:border-slate-800">
         <a class="mega-link" href="/blog">Blog</a>
+<?php if (in_array(env('SHOP_ENABLED', false), [true, 1, '1', 'true'], true)): ?><a class="mega-link" href="/shop">Shop</a><?php endif; ?>
         <a class="mega-link" href="/education-guides">Education guides</a>
         <a class="mega-link" href="/about">About</a>
         <a class="mega-link" href="/contact">Contact</a>

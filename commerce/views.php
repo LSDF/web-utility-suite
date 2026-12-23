@@ -35,14 +35,29 @@ function shop_page(string $title, callable $body, array $opts = []): void
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= e($title) ?> | Shehanly</title>
+<title><?= e(wus_title(($opts['title'] ?? $title) . ' | Shehanly')) ?></title>
 <meta name="description" content="<?= e(wus_meta_description($desc)) ?>">
 <meta name="robots" content="<?= !empty($opts['noindex']) ? 'noindex, nofollow' : 'index, follow' ?>">
 <?php if (empty($opts['noindex'])): ?><link rel="canonical" href="<?= e($canonical) ?>"><?php endif; ?>
+<meta property="og:site_name" content="Shehanly">
+<meta property="og:type" content="<?= empty($opts['product']) ? 'website' : 'product' ?>">
+<meta property="og:url" content="<?= e($canonical) ?>">
+<meta property="og:image" content="<?= e($opts['image'] ?? shop_site_url() . '/assets/img/og/home.png') ?>">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="<?= e($title) ?>">
 <meta property="og:description" content="<?= e($desc) ?>">
 <meta name="theme-color" content="#0b1220">
 <?php $GLOBALS['WUS_NO_ADS'] = true; include WUS_ROOT . '/partials/head-common.php'; ?>
+<?php if (empty($opts['noindex'])):
+    $ld = [];
+    if ($crumbs) {
+        $li = [['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => shop_site_url() . '/']];
+        foreach ($crumbs as $i => [$cl, $ch]) { $li[] = ['@type' => 'ListItem', 'position' => $i + 2, 'name' => $cl, 'item' => $ch ? shop_site_url() . $ch : $canonical]; }
+        $ld[] = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $li];
+    }
+    if (!empty($opts['product'])) { $ld[] = $opts['product'] + ['url' => $canonical]; }
+    foreach ($ld as $x): ?><script type="application/ld+json"><?= json_encode($x, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
+<?php endforeach; endif; ?>
 <?= $opts['head'] ?? '' ?>
 </head>
 <body class="min-h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200">
