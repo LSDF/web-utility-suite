@@ -94,9 +94,11 @@ $showAds = !$is404 && !$isStaticPage && !in_array($route['slug'] ?? '', $noAdSlu
 
 /* Long-form tool content (how to, uses, tips, extra FAQ) */
 $toolContent = [];
+$explainer = null;
 if ($isTool) {
     $allContent = array_replace(require __DIR__ . '/config/tool-content.php', require __DIR__ . '/config/tool-content-more.php', require __DIR__ . '/config/tool-content-archive.php', require __DIR__ . '/config/tool-content-mac.php', require __DIR__ . '/config/tool-content-pro.php', require __DIR__ . '/config/tool-content-growth.php', require __DIR__ . '/config/tool-content-dec22.php', require __DIR__ . '/config/tool-content-auto.php');
     $toolContent = $allContent[$route['slug']] ?? [];
+    $explainer = (require __DIR__ . '/config/tool-explainers.php')[$route['slug']] ?? null;
     if (!empty($toolContent['faq'])) {
         $route['faq'] = array_merge($route['faq'] ?? [], $toolContent['faq']);
     }
@@ -191,6 +193,7 @@ if ($showRail) {
     if (!empty($toolContent['steps'])) { $toc[] = ['how-to', 'How to use it']; }
     if (!empty($toolContent['tips']))  { $toc[] = ['tips', 'Tips']; }
     if (!empty($toolContent['uses']))  { $toc[] = ['uses', 'What people use it for']; }
+    if (!empty($explainer))            { $toc[] = ['explained', $explainer['title']]; }
     $toc[] = ['related', 'Related tools'];
     if (!empty($route['faq']))         { $toc[] = ['faq', 'FAQ']; }
 }
@@ -634,6 +637,25 @@ function wus_faq(array $faq): void
     <li class="use-item"><?= wus_icon('check', 'h-5 w-5 flex-none text-brand-600 dark:text-brand-400') ?><span><?= e($use) ?></span></li>
     <?php endforeach; ?>
   </ul>
+</section>
+<?php endif; ?>
+
+<?php if (!empty($explainer)): ?>
+<section id="explained" class="section scroll-mt-24">
+  <h2 class="section-title"><?= e($explainer['title']) ?></h2>
+  <div class="mt-4 space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+    <?php foreach ($explainer['paragraphs'] as $para): ?>
+    <p><?= e($para) ?></p>
+    <?php endforeach; ?>
+  </div>
+  <?php if (!empty($explainer['example'])): ?>
+  <h3 class="mt-6 font-semibold text-slate-900 dark:text-white"><?= e($explainer['example']['title']) ?></h3>
+  <ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+    <?php foreach ($explainer['example']['lines'] as $line): ?>
+    <li class="tip"><?= e($line) ?></li>
+    <?php endforeach; ?>
+  </ul>
+  <?php endif; ?>
 </section>
 <?php endif; ?>
 
