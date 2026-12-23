@@ -32,7 +32,7 @@ function page(d) {
   const file = ['media', 'image', 'effect'].includes(d.kind), what = d.about;
   const how = d.how && d.kind === 'calc' ? [[`How does the ${d.nav} work?`, d.how]] : d.how ? [['Good to know', d.how]] : d.sample && typeof d.sample === 'string' ? [['Can I see an example first?', 'Yes. Press "Try an example" above the input box to fill it in and see the result.']] : [['Do I need an account?', 'No. Open the page and use it, as often as you like.']];
   const tail = file ? ' Free, no upload, no watermark.' : ' Free, no sign-up.';
-  return { title: d.nav.length < 42 ? d.nav + ' - Free Online | Shehanly' : d.nav + ' | Shehanly', h1: d.nav, description: what + tail, intro: what, keywords: `${d.nav.toLowerCase()}, ${a} to ${b}, ${d.slug.replace(/-/g, ' ')}, free online`, faq: [...how, file ? FILES : PRIVATE] };
+  return { title: d.nav.length < 42 ? d.nav + ' - Free Online | Shehanly' : d.nav + ' | Shehanly', h1: d.nav, description: what + tail, intro: what, keywords: `${d.nav.toLowerCase()}, ${d.slug.replace(/-/g, ' ')}, free online`, faq: [...how, file ? FILES : PRIVATE] };
 }
 
 const seen = new Set();
