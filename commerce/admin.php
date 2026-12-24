@@ -44,12 +44,12 @@ function admin_page(string $title, callable $body, array $opts = []): void
 .adm{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
 .adm-side{border-right:1px solid rgba(100,116,139,.25);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
 .adm-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;font-size:14px;font-weight:600;color:inherit;white-space:nowrap}
-.adm-link:hover{background:rgba(100,116,139,.12)}.adm-link[aria-current]{background:#2c56c9;color:#fff}
+.adm-link:hover{background:rgba(100,116,139,.12)}.adm-link[aria-current]{background:#0b6663;color:#fff}
 .adm-main{padding:22px clamp(14px,3vw,34px) 60px;max-width:1240px;width:100%}
 .adm-t{width:100%;border-collapse:collapse;font-size:14px}.adm-t th{text-align:left;font-size:12px;color:#64748b;font-weight:600;padding:8px 10px;white-space:nowrap}.adm-t td{padding:9px 10px;border-top:1px solid rgba(100,116,139,.2);vertical-align:top}
 .adm-tag{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
 .t-green{background:#dcfce7;color:#166534}.t-amber{background:#fef3c7;color:#92400e}.t-grey{background:#e2e8f0;color:#334155}.t-red{background:#fee2e2;color:#991b1b}.t-blue{background:#dbeafe;color:#1e40af}
-.adm-bars{display:flex;align-items:flex-end;gap:3px;height:130px}.adm-bars span{flex:1;background:#2c56c9;border-radius:3px 3px 0 0;min-height:2px}.dark .adm-bars span{background:#7f9cf5}
+.adm-bars{display:flex;align-items:flex-end;gap:3px;height:130px}.adm-bars span{flex:1;background:#0b6663;border-radius:3px 3px 0 0;min-height:2px}.dark .adm-bars span{background:#6fd0c5}
 input[type=color].field{height:44px;padding:4px}
 @media(max-width:860px){.adm{display:block}.adm-side{position:static;height:auto;border-right:0;border-bottom:1px solid rgba(100,116,139,.25);padding:10px}.adm-nav{display:flex;overflow-x:auto;gap:4px}.adm-side .hide-s{display:none}}
 </style>
@@ -249,8 +249,8 @@ function page_admin_tools(): void
     $url = static fn (array $x) => '/admin/tools?' . http_build_query(array_filter(array_replace(['q' => $q, 'cat' => $cat, 'status' => $st, 'sort' => $sort === 'opens' ? 'opens' : '', 'page' => ''], $x), static fn ($v) => $v !== ''));
     admin_page('Tools', static function () use ($q, $cat, $st, $sort, $cats, $count, $list, $total, $page, $pages, $votes, $url): void { ?>
 <div class="mt-4 flex flex-wrap gap-2 text-sm">
-<a class="chip" href="<?= e($url(['status' => ''])) ?>"<?= $st === '' ? ' style="outline:2px solid #2c56c9"' : '' ?>>All (<?= array_sum($count) ?>)</a>
-<?php foreach (ADMIN_STATUS as $k => [$label]): ?><a class="chip" href="<?= e($url(['status' => $k])) ?>"<?= $st === $k ? ' style="outline:2px solid #2c56c9"' : '' ?>><?= e($label) ?> (<?= $count[$k] ?>)</a><?php endforeach; ?>
+<a class="chip" href="<?= e($url(['status' => ''])) ?>"<?= $st === '' ? ' style="outline:2px solid #0b6663"' : '' ?>>All (<?= array_sum($count) ?>)</a>
+<?php foreach (ADMIN_STATUS as $k => [$label]): ?><a class="chip" href="<?= e($url(['status' => $k])) ?>"<?= $st === $k ? ' style="outline:2px solid #0b6663"' : '' ?>><?= e($label) ?> (<?= $count[$k] ?>)</a><?php endforeach; ?>
 </div>
 <form method="get" action="/admin/tools" class="mt-4 flex flex-wrap items-end gap-3">
 <input type="hidden" name="status" value="<?= e($st) ?>">
@@ -328,7 +328,7 @@ function admin_site_write(array $change, string $what): bool
     return $ok;
 }
 
-const ADMIN_HOME_PARTS = ['favs' => 'Visitor\'s favourites', 'recent' => 'Recently used', 'new' => 'New on Shehanly', 'popular' => 'Popular tools', 'categories' => 'Browse by category', 'why' => 'Why Shehanly', 'about' => 'About', 'guides' => 'Latest guides', 'faq' => 'Questions'];
+const ADMIN_HOME_PARTS = ['new' => 'New on Shehanly', 'popular' => 'Popular tools', 'categories' => 'Browse by category', 'why' => 'Why Shehanly', 'about' => 'About', 'guides' => 'Latest guides', 'faq' => 'Questions'];
 
 function page_admin_site(?array $typed = null): void
 {
@@ -341,7 +341,7 @@ function page_admin_site(?array $typed = null): void
 <form method="post" action="/admin/site" class="mt-4 grid gap-5 lg:grid-cols-2"><?= csrf_field() ?>
 <section class="card"><h2 class="mb-3 font-semibold">Look</h2>
 <?= field_input('brand_color', 'Main colour', $s['brand_color'], ['type' => 'color']) ?>
-<?= field_input('font', 'Font', $s['font'], ['type' => 'select', 'options' => ['inter' => 'Inter (default)', 'system' => 'Device font', 'rounded' => 'Rounded', 'serif' => 'Serif', 'mono' => 'Typewriter']]) ?>
+<?= field_input('font', 'Font', $s['font'], ['type' => 'select', 'options' => ['inter' => 'Archivo (default)', 'system' => 'Device font', 'rounded' => 'Rounded', 'serif' => 'Serif', 'mono' => 'Typewriter']]) ?>
 <?= field_input('corners', 'Corners', $s['corners'], ['type' => 'select', 'options' => ['normal' => 'Normal', 'sharp' => 'Sharp', 'round' => 'Very round']]) ?>
 <?= field_input('theme_mode', 'Light or dark', $s['theme_mode'], ['type' => 'select', 'options' => ['auto' => 'Follow the visitor\'s device', 'light' => 'Light', 'dark' => 'Dark']]) ?></section>
 <section class="card"><h2 class="mb-3 font-semibold">Banner at the top of every page</h2>
@@ -354,7 +354,7 @@ function page_admin_site(?array $typed = null): void
 <?= field_input('hero_headline', 'Headline', $s['hero']['headline'], ['maxlength' => 90]) ?>
 <?= field_input('hero_intro', 'Text below', $s['hero']['intro'], ['type' => 'textarea', 'rows' => 3, 'maxlength' => 300]) ?></section>
 <section class="card"><h2 class="mb-3 font-semibold">Homepage sections</h2><p class="hint mb-2">Tick to show. Lower numbers come first.</p>
-<?php foreach (array_values(array_unique(array_merge($s['home_order'], SITE_HOME_PARTS))) as $i => $k): ?>
+<?php foreach (array_values(array_unique(array_merge(array_intersect($s['home_order'], SITE_HOME_PARTS), SITE_HOME_PARTS))) as $i => $k): ?>
 <div class="mb-2 flex items-center gap-3 text-sm"><input class="field" style="width:70px" type="number" min="1" max="9" name="order[<?= e($k) ?>]" value="<?= $i + 1 ?>" aria-label="Position of <?= e(ADMIN_HOME_PARTS[$k]) ?>"><label class="flex items-center gap-2"><input type="checkbox" name="part[]" value="<?= e($k) ?>"<?= in_array($k, $s['home_hidden'], true) ? '' : ' checked' ?>> <?= e(ADMIN_HOME_PARTS[$k]) ?></label></div>
 <?php endforeach; ?></section>
 <section class="card"><h2 class="mb-3 font-semibold">Extra links in the top menu</h2>
@@ -540,7 +540,7 @@ function admin_users_post(): void
 function admin_activity_table(array $rows): void
 {
     if (!$rows) { echo '<p class="mt-2 text-sm">Nothing recorded yet.</p>'; return; }
-    $names = ['tools.show' => 'Opened to Google', 'tools.hold' => 'Kept out of Google', 'tools.hide' => 'Hid tools', 'tools.unhide' => 'Unhid tools', 'site.save' => 'Changed the site', 'site.undo' => 'Undid a change', 'site.publish' => 'Published a draft', 'site.discard' => 'Discarded a draft', 'builder.pause' => 'Paused the builder', 'builder.resume' => 'Started the builder', 'builder.remove' => 'Removed a page', 'builder.restore' => 'Put a page back', 'user.block' => 'Blocked an account', 'user.unblock' => 'Unblocked an account', 'chat.message' => 'Build chat request', 'chat.result' => 'Build chat answer', 'chat.lock' => 'Locked the build chat', 'chat.unlock' => 'Opened the build chat', 'chat.wrong_pin' => 'Wrong build chat PIN', 'chat.clear' => 'Cleared the build chat', 'chat.stop' => 'Stopped a build'];
+    $names = ['tools.show' => 'Opened to Google', 'tools.hold' => 'Kept out of Google', 'tools.hide' => 'Hid tools', 'tools.unhide' => 'Unhid tools', 'site.save' => 'Changed the site', 'site.undo' => 'Undid a change', 'site.publish' => 'Published a draft', 'site.discard' => 'Discarded a draft', 'builder.pause' => 'Paused the builder', 'builder.resume' => 'Started the builder', 'builder.remove' => 'Removed a page', 'builder.restore' => 'Put a page back', 'shop.pack' => 'Added a product pack', 'user.block' => 'Blocked an account', 'user.unblock' => 'Unblocked an account', 'chat.message' => 'Build chat request', 'chat.result' => 'Build chat answer', 'chat.lock' => 'Locked the build chat', 'chat.unlock' => 'Opened the build chat', 'chat.wrong_pin' => 'Wrong build chat PIN', 'chat.clear' => 'Cleared the build chat', 'chat.stop' => 'Stopped a build'];
     echo '<div class="overflow-x-auto"><table class="adm-t mt-2">';
     foreach ($rows as $r) {
         $d = [];

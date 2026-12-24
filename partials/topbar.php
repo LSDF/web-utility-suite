@@ -19,21 +19,22 @@ $quick = ['File Converters', 'Image Tools', 'Document Converters', 'Mac Tools'];
   <div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
 
     <a href="/" class="mr-2 flex flex-none items-center gap-2 font-bold text-slate-900 dark:text-white" aria-label="<?= e($siteName) ?> home">
-      <span class="logo-mark">SH</span>
-      <span class="text-lg tracking-tight"><?= e($siteName) ?></span>
+      <span class="logo-mark" aria-hidden="true">SH</span>
+      <span class="logo-word"><?= e($siteName) ?></span>
     </a>
 
-    <nav aria-label="Main" class="hidden items-center gap-1 lg:flex">
+    <nav aria-label="Main" class="topnav hidden items-center gap-1 lg:flex">
       <button type="button" class="topnav-link" data-mega-toggle aria-expanded="false" aria-controls="mega">
-        All tools
+        All tools <span class="nav-count"><?= number_format(array_sum(array_map('count', $toolGroups))) ?></span>
         <svg class="h-4 w-4 transition-transform" data-mega-caret viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg>
       </button>
-      <?php foreach ($quick as $q): if (empty($cats[$q])) continue; ?>
-      <a class="topnav-link" href="/<?= e($cats[$q]['slug']) ?>"><?= e($cats[$q]['nav']) ?></a>
-      <?php endforeach; ?>
       <a class="topnav-link" href="/blog">Blog</a>
+<?php if (in_array(env('SHOP_ENABLED', false), [true, 1, '1', 'true'], true)): ?><a class="topnav-link" href="/shop">Shop</a><?php endif; ?>
       <?php foreach (site_settings()['nav_links'] as $nl): ?>
       <a class="topnav-link" href="<?= e($nl['url']) ?>"><?= e($nl['label']) ?></a>
+      <?php endforeach; ?>
+      <?php foreach ($quick as $q): if (empty($cats[$q])) continue; ?>
+      <a class="topnav-link" href="/<?= e($cats[$q]['slug']) ?>"><?= e($cats[$q]['nav']) ?></a>
       <?php endforeach; ?>
     </nav>
 
@@ -49,6 +50,11 @@ $quick = ['File Converters', 'Image Tools', 'Document Converters', 'Mac Tools'];
       <button type="button" class="icon-btn md:hidden" data-search-open aria-label="Search tools">
         <?= wus_icon('search', 'h-5 w-5') ?>
       </button>
+
+      <div class="mytools" data-mytools>
+        <button type="button" class="mytools-btn" data-mytools-toggle aria-expanded="false" aria-controls="mytools-panel"><?= wus_icon('pin', 'h-5 w-5') ?><span>My tools</span></button>
+        <div class="mytools-panel hidden" id="mytools-panel" data-mytools-panel></div>
+      </div>
 
       <button type="button" data-theme-toggle class="icon-btn" aria-label="Toggle dark mode">
         <svg class="h-5 w-5 dark:hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
@@ -90,6 +96,8 @@ $quick = ['File Converters', 'Image Tools', 'Document Converters', 'Mac Tools'];
       </div>
       <div class="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-200 pt-4 text-sm dark:border-slate-800">
         <a class="mega-link" href="/blog">Blog</a>
+<?php if (in_array(env('SHOP_ENABLED', false), [true, 1, '1', 'true'], true)): ?><a class="mega-link" href="/shop">Shop</a><?php endif; ?>
+<?php foreach (site_settings()['nav_links'] as $nl): ?><a class="mega-link" href="<?= e($nl['url']) ?>"><?= e($nl['label']) ?></a><?php endforeach; ?>
         <a class="mega-link" href="/education-guides">Education guides</a>
         <a class="mega-link" href="/about">About</a>
         <a class="mega-link" href="/contact">Contact</a>

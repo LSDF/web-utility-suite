@@ -13,6 +13,12 @@ if (!function_exists('e')) {
     }
 }
 
+/** Page title without " | Shehanly" when it is too long for a search result. */
+function wus_title(string $t): string
+{
+    return mb_strlen($t) > 62 ? (string) preg_replace('/\s*\|\s*Shehanly$/', '', $t) : $t;
+}
+
 /**
  * Meta description for search results: Google cuts snippets at about 160
  * characters, so trim longer copy at the last full sentence (or word) that
@@ -249,10 +255,32 @@ function wus_icon(string $name, string $class = 'h-5 w-5'): string
         'archive' => '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 002 2h10a2 2 0 002-2V9M10 13h4"/>',
         'media'  => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/>',
         'laptop' => '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20M9.5 19l.5-1.5h4l.5 1.5"/>',
+        'case'   => '<rect x="3" y="7" width="18" height="13" rx="1.5"/><path d="M9 7V4.5h6V7M3 13h18M12 12v2.5"/>',
+        'horn'   => '<path d="M4 10v4l3 .5L16 19V5L7 9.5zM7 14.5l1.5 5h2.5l-1-4M19.5 9.5a4 4 0 010 5"/>',
+        'heart'  => '<path d="M12 20S4 15 4 9.3A4.3 4.3 0 0112 7a4.3 4.3 0 018 2.3C20 15 12 20 12 20z"/>',
+        'ruler'  => '<path d="M3 8h18v8H3zM7 8v3M11 8v4.5M15 8v3M19 8v3"/>',
+        'cap'    => '<path d="M2 9l10-4.5L22 9l-10 4.5zM6 11v5c3 2.6 9 2.6 12 0v-5M22 9v5.5"/>',
+        'sigma'  => '<path d="M18 7V4.5H6l6.5 7.5L6 19.5h12V17"/>',
+        'coin'   => '<circle cx="12" cy="12" r="9"/><path d="M15 9c-.6-1-1.7-1.5-3-1.5-1.700 0-3 .8-3 2.200 0 3.100 6 1.500 6 4.600 0 1.400-1.300 2.200-3 2.200-1.400 0-2.500-.6-3-1.600M12 5.500v13"/>',
+        'pulse'  => '<path d="M2.500 12.500h4.500l2.500-7 4.500 13 2.500-6h5"/>',
+        'flask'  => '<path d="M9 3h6M10 3v6L4.500 18.500A1.700 1.700 0 006 21h12a1.700 1.700 0 001.500-2.500L14 9V3M7.500 15h9"/>',
+        'hammer' => '<path d="M13 8l-9.500 9.500 3 3L16 11M11 6l3-3h4l3.500 3.500-3 3L16 7l-3 1z"/>',
+        'dice'   => '<rect x="4" y="4" width="16" height="16" rx="2.500"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01" stroke-width="2.600"/>',
+        'pin'    => '<path d="M9 3h6l-1 6 3.500 3.500h-11L10 9zM12 12.500V21"/>',
+        'file'   => '<path d="M12 16V5M8 9l4-4 4 4M4 15v4.500h16V15"/>',
         'link'   => '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
     ];
     $p = $paths[$name] ?? $paths['spark'];
     return '<svg class="' . e($class) . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $p . '</svg>';
+}
+
+/** Colour group (1-7) of a category icon. Same groups as the homepage wall and the .tool-icon-* rules in styles.css. */
+function wus_tone(string $icon): int
+{
+    foreach ([1 => 'doc archive laptop', 2 => 'image media', 3 => 'case horn heart ai flag', 4 => 'coin calc sigma ruler', 5 => 'cap flask text', 6 => 'code shield mail device', 7 => 'clock pulse hammer dice'] as $n => $icons) {
+        if (in_array($icon, explode(' ', $icons), true)) { return $n; }
+    }
+    return 1;
 }
 
 /** One tool card (icon, name, description). */

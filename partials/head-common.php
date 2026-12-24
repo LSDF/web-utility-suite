@@ -5,7 +5,7 @@
  * Everything that must be in <head> on EVERY page (tools, blog, legal pages):
  *   - Google Analytics 4
  *   - Google AdSense loader + site verification meta
- *   - the self-hosted Inter font and the compiled stylesheet
+ *   - the self-hosted Archivo font and the compiled stylesheet
  *
  * IDs can be overridden from config/secrets.php or env vars:
  *   ADSENSE_CLIENT  ca-pub-xxxxxxxxxxxxxxxx   (must match ads.txt)
@@ -40,8 +40,8 @@ $cssVer    = @filemtime(WUS_ROOT . '/assets/css/app.css') ?: 1;
 <link rel="icon" href="/assets/img/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<!-- Inter is self-hosted (assets/fonts): no render-blocking request to Google Fonts -->
-<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Archivo is self-hosted (assets/fonts): no render-blocking request to Google Fonts -->
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/app.css?v=<?= (int) $cssVer ?>">
 <link rel="stylesheet" href="/assets/css/styles.css?v=<?= (int) (@filemtime(WUS_ROOT . '/assets/css/styles.css') ?: 1) ?>">
 <?= site_head_css() ?>

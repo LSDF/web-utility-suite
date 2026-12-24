@@ -10,6 +10,9 @@
  *   - favourite tools (star on tool pages, list on the homepage)
  *   - "Did this tool work?" feedback (api/feedback.php + GA4 event)
  *   - drop a file anywhere on a file tool's page, or paste an image (Ctrl+V)
+ *   - "My tools" menu (kept and recent tools) on every page, and the list on the homepage
+ *   - filter box on category pages, reading progress on guides
+ *   - opens a tool with the file chosen on the homepage (ask.js)
  *   - back-to-top button on long pages
  */
 (function () {
@@ -21,6 +24,33 @@
   function $(sel, root) { return (root || d).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || d).querySelectorAll(sel)); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  var bySlug = {};
+  TOOLS.forEach(function (t) { bySlug[t.s] = t; });
+
+  /* One file handed from the homepage box to a tool page. Kept in the browser (IndexedDB) and deleted on arrival. */
+  var handoff = (function () {
+    function store(mode, fn) {
+      return new Promise(function (ok, no) {
+        var o = indexedDB.open('shehanly', 1);
+        o.onupgradeneeded = function () { o.result.createObjectStore('handoff'); };
+        o.onerror = no;
+        o.onsuccess = function () {
+          var tx = o.result.transaction('handoff', mode), r = fn(tx.objectStore('handoff'));
+          tx.oncomplete = function () { ok(r.result); o.result.close(); };
+          tx.onerror = tx.onabort = no;
+        };
+      });
+    }
+    return {
+      put: function (file) { return store('readwrite', function (s) { return s.put({ file: file, t: Date.now() }, 'one'); }).then(function () { try { sessionStorage.setItem('wus-handoff', '1'); } catch (e) {} }); },
+      take: function () {
+        return store('readonly', function (s) { return s.get('one'); }).then(function (x) {
+          return store('readwrite', function (s) { return s.delete('one'); }).then(function () { return x && Date.now() - x.t < 60000 ? x.file : null; });
+        });
+      }
+    };
+  })();
 
   /* ------------------------------------------------------------ mega menu */
   var mega = $('[data-mega]');
@@ -62,6 +92,17 @@
       if (input) setTimeout(function () { input.focus(); }, 30);
     });
   });
+
+  /* Menu links that do not fit in the header are cut off by the CSS; hide them from the keyboard too. */
+  var nav = $('.topnav');
+  function fitNav() {
+    if (!nav || !nav.firstElementChild) return;
+    var top = nav.firstElementChild.offsetTop;
+    $$('.topnav-link', nav).forEach(function (a) { a.style.visibility = a.offsetTop > top + 8 ? 'hidden' : ''; });
+  }
+  fitNav();
+  window.addEventListener('resize', fitNav);
+  if (d.fonts && d.fonts.ready) d.fonts.ready.then(fitNav);
 
   /* ---------------------------------------------------------------- search */
   function score(tool, words) {
@@ -107,6 +148,8 @@
     }, 4000);
   }
 
+  window.WUS = { search: search, reportMissing: reportMissing, bySlug: bySlug, esc: esc, handoff: handoff };
+
   $$('[data-search]').forEach(function (box) {
     var input = $('[data-search-input]', box);
     var list = $('[data-search-results]', box);
@@ -148,7 +191,7 @@
   });
 
   d.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') setMega(false);
+    if (e.key === 'Escape') { setMega(false); setMine(false); }
     var tag = (d.activeElement && d.activeElement.tagName) || '';
     if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(tag) && !(d.activeElement && d.activeElement.isContentEditable)) {
       var visible = $$('[data-search-input]').filter(function (i) { return i.offsetParent !== null; })[0];
@@ -172,21 +215,8 @@
   if (current) {
     var list = readRecent().filter(function (s) { return s !== current; });
     list.unshift(current);
-    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 6))); } catch (e) {}
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 8))); } catch (e) {}
   }
-  var recentBox = $('[data-recent]');
-  if (recentBox) {
-    var bySlug = {};
-    TOOLS.forEach(function (t) { bySlug[t.s] = t; });
-    var recent = readRecent().filter(function (s) { return bySlug[s]; });
-    if (recent.length) {
-      $('[data-recent-list]', recentBox).innerHTML = recent.map(function (s) {
-        return '<a class="chip" href="/' + esc(s) + '">' + esc(bySlug[s].n) + '</a>';
-      }).join('');
-      recentBox.classList.remove('hidden');
-    }
-  }
-
   /* ----------------------------------------------------------------- share */
   $$('[data-share-copy]').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -210,8 +240,7 @@
     function paint() {
       var on = readFavs().indexOf(slug) !== -1;
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      $('[data-fav-icon]', btn).innerHTML = on ? '&#9733;' : '&#9734;';
-      $('[data-fav-label]', btn).textContent = on ? 'In your favourites' : 'Add to favourites';
+      $('[data-fav-label]', btn).textContent = on ? 'In My tools' : 'Keep in My tools';
     }
     btn.addEventListener('click', function () {
       var list = readFavs();
@@ -219,21 +248,80 @@
       if (i === -1) list.unshift(slug); else list.splice(i, 1);
       writeFavs(list);
       paint();
+      paintMine();
       if (window.gtag) window.gtag('event', i === -1 ? 'favourite_add' : 'favourite_remove', { tool: slug });
     });
     paint();
   });
-  var favBox = $('[data-favs]');
-  if (favBox) {
-    var bySlugF = {};
-    TOOLS.forEach(function (t) { bySlugF[t.s] = t; });
-    var favs = readFavs().filter(function (s) { return bySlugF[s]; });
-    if (favs.length) {
-      $('[data-favs-list]', favBox).innerHTML = favs.map(function (s) {
-        return '<a class="chip" href="/' + esc(s) + '">&#9733; ' + esc(bySlugF[s].n) + '</a>';
-      }).join('');
-      favBox.classList.remove('hidden');
+  d.addEventListener('wus-favs', function () { $$('[data-fav-toggle]').forEach(function (b) { var on = readFavs().indexOf(b.getAttribute('data-fav-toggle')) !== -1; b.setAttribute('aria-pressed', on ? 'true' : 'false'); $('[data-fav-label]', b).textContent = on ? 'In My tools' : 'Keep in My tools'; }); });
+
+  /* -------------------------------------------------- "My tools" on every page */
+  var mine = $('[data-mytools]'), minePanel = $('[data-mytools-panel]'), mineBtn = $('[data-mytools-toggle]');
+  function known(list) { return list.filter(function (s) { return bySlug[s]; }); }
+  function paintMine() {
+    if (!minePanel) return;
+    var favs = known(readFavs()), recent = known(readRecent()).filter(function (s) { return s !== current && favs.indexOf(s) === -1; });
+    var row = function (s, kept) { return '<li><a href="/' + esc(s) + '">' + esc(bySlug[s].n) + '</a><button type="button" data-mine="' + esc(s) + '" aria-label="' + (kept ? 'Remove ' : 'Keep ') + esc(bySlug[s].n) + '">' + (kept ? 'Remove' : 'Keep') + '</button></li>'; };
+    minePanel.innerHTML = '<h2>Kept</h2>' + (favs.length ? '<ul>' + favs.map(function (s) { return row(s, true); }).join('') + '</ul>' : '<p>Press "Keep in My tools" under any tool and it stays here.</p>') +
+      (recent.length ? '<h2>Used lately</h2><ul>' + recent.map(function (s) { return row(s, false); }).join('') + '</ul>' : '') + '<p style="margin-top:.8rem">Saved in this browser only.</p>';
+  }
+  function setMine(open) {
+    if (!minePanel) return;
+    if (open) paintMine();
+    minePanel.classList.toggle('hidden', !open);
+    mineBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if (mine) {
+    mineBtn.addEventListener('click', function () { var open = minePanel.classList.contains('hidden'); if (open) setMega(false); setMine(open); });
+    minePanel.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mine]'); if (!b) return;
+      e.stopPropagation();
+      var s = b.getAttribute('data-mine'), l = readFavs(), i = l.indexOf(s);
+      if (i === -1) l.unshift(s); else l.splice(i, 1);
+      writeFavs(l); paintMine(); d.dispatchEvent(new Event('wus-favs'));
+    });
+    d.addEventListener('click', function (e) { if (!mine.contains(e.target) && d.contains(e.target)) setMine(false); });
+  }
+  var desk = $('[data-desk]');
+  if (desk) {
+    var kept = known(readFavs()), used = known(readRecent()).filter(function (s) { return kept.indexOf(s) === -1; });
+    var own = kept.concat(used).slice(0, 6);
+    if (own.length) {
+      var ul = $('[data-desk-list]', desk), first = $$('li', ul);
+      $('[data-desk-title]', desk).textContent = 'Pick up where you left off';
+      $('[data-desk-note]', desk).textContent = 'Saved in this browser only. "My tools" at the top has the full list.';
+      var icon = $('svg', ul).outerHTML;
+      var rest = first.filter(function (li) { return own.indexOf($('a', li).getAttribute('href').slice(1)) === -1; });
+      ul.innerHTML = own.map(function (s) { var had = first.filter(function (li) { return $('a', li).getAttribute('href') === '/' + s; })[0]; return had ? had.outerHTML : '<li class="tone-' + (window.WUS_TONES && window.WUS_TONES[bySlug[s].i] || 1) + '"><a href="/' + esc(s) + '">' + (window.WUS_ICONS && window.WUS_ICONS[bySlug[s].i] || icon) + '<span>' + esc(bySlug[s].n) + '</span></a></li>'; }).join('') + rest.slice(0, 6 - own.length).map(function (li) { return li.outerHTML; }).join('');
     }
+  }
+
+  /* ------------------------------------------------ filter on category pages */
+  var filter = $('[data-filter]');
+  if (filter) {
+    var cards = $$('[data-filter-list] > *'), note = $('[data-filter-note]');
+    var text = cards.map(function (c) { return c.textContent.toLowerCase(); });
+    filter.addEventListener('input', function () {
+      var w = filter.value.toLowerCase().trim().split(/\s+/).filter(Boolean), n = 0;
+      cards.forEach(function (c, i) { var ok = w.every(function (x) { return text[i].indexOf(x) !== -1; }); c.style.display = ok ? '' : 'none'; if (ok) n++; });
+      note.textContent = !w.length ? '' : n ? n + ' found' : 'Nothing here with that name. Try the search at the top, it covers every tool.';
+    });
+  }
+
+  /* ----------------------------------------------- reading progress on guides */
+  var read = $('[data-read]');
+  if (read && read.offsetHeight > window.innerHeight) {
+    var tape = d.createElement('div'); tape.className = 'read-tape'; tape.setAttribute('aria-hidden', 'true'); d.body.appendChild(tape);
+    var links = $$('.page-rail a[href^="#"]'), heads = links.map(function (a) { return d.getElementById(a.getAttribute('href').slice(1)); }), busy = false;
+    var move = function () {
+      busy = false;
+      var r = read.getBoundingClientRect(), p = (window.innerHeight * 0.75 - r.top) / r.height * 100;
+      tape.style.setProperty('--read', window.scrollY < 40 ? 0 : Math.max(0, Math.min(100, p)).toFixed(1));
+      var now = -1; heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top < 160) now = i; });
+      links.forEach(function (a, i) { if (i === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    };
+    window.addEventListener('scroll', function () { if (!busy) { busy = true; requestAnimationFrame(move); } }, { passive: true });
+    move();
   }
 
   /* -------------------------------------------------------------- feedback */
@@ -261,7 +349,7 @@
         if (b.getAttribute('data-fb-vote') === 'up') {
           send('up');
           var fav = $('[data-fav-toggle]');
-          show(thanks, 'Great, thanks for telling us! ' + (fav && fav.getAttribute('aria-pressed') !== 'true' ? 'Tip: add it to your favourites (the star button above) to find it faster next time.' : ''));
+          show(thanks, 'Great, thanks for telling us! ' + (fav && fav.getAttribute('aria-pressed') !== 'true' ? 'Tip: press "Keep in My tools" above to find it faster next time.' : ''));
         } else {
           show(why);
           var first = $('[data-fb-reason]', why);
@@ -299,6 +387,16 @@
     input.dispatchEvent(new Event('change', { bubbles: true }));
     toolRoot.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return true;
+  }
+  var waiting = false;
+  try { waiting = sessionStorage.getItem('wus-handoff') === '1'; sessionStorage.removeItem('wus-handoff'); } catch (e) {}
+  if (toolRoot && waiting) {
+    handoff.take().then(function (f) {
+      if (!f) return;
+      var tries = 0, timer = setInterval(function () { // the tool's own script may still be loading
+        if (fileInput()) { clearInterval(timer); setTimeout(function () { feed([f]); }, 60); } else if (++tries > 80) clearInterval(timer);
+      }, 100);
+    }).catch(function () {});
   }
   if (toolRoot) {
     var overlay = null, depth = 0;

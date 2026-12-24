@@ -65,7 +65,7 @@ $siteName = 'Shehanly';
 $siteUrl = rtrim((string) env('SITE_URL', 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost')), '/');
 $canonical = $siteUrl . ($route['slug'] === '' ? '/' : '/' . $route['slug']);
 
-$title = $is404 ? 'Page not found (404) | ' . $siteName : $route['title'];
+$title = $is404 ? 'Page not found (404) | ' . $siteName : wus_title($route['title']);
 $description = $is404
     ? 'That page does not exist. Browse the full catalogue of free PDF, image, calculator, developer and business tools instead.'
     : $route['description'];
@@ -97,7 +97,7 @@ $showAds = !$is404 && !$isHeld && !$isStaticPage && !in_array($route['slug'] ?? 
 $toolContent = [];
 $explainer = null;
 if ($isTool) {
-    $allContent = array_replace(require __DIR__ . '/config/tool-content.php', require __DIR__ . '/config/tool-content-more.php', require __DIR__ . '/config/tool-content-archive.php', require __DIR__ . '/config/tool-content-mac.php', require __DIR__ . '/config/tool-content-pro.php', require __DIR__ . '/config/tool-content-growth.php', require __DIR__ . '/config/tool-content-dec22.php', require __DIR__ . '/config/tool-content-auto.php', require __DIR__ . '/config/tool-content-prompt.php', require __DIR__ . '/config/tool-content-editable-pdf.php', require __DIR__ . '/config/tool-content-top.php');
+    $allContent = array_replace(require __DIR__ . '/config/tool-content.php', require __DIR__ . '/config/tool-content-more.php', require __DIR__ . '/config/tool-content-archive.php', require __DIR__ . '/config/tool-content-mac.php', require __DIR__ . '/config/tool-content-pro.php', require __DIR__ . '/config/tool-content-growth.php', require __DIR__ . '/config/tool-content-dec22.php', require __DIR__ . '/config/tool-content-auto.php', require __DIR__ . '/config/tool-content-prompt.php', require __DIR__ . '/config/tool-content-editable-pdf.php', require __DIR__ . '/config/tool-content-top.php', require __DIR__ . '/config/tool-content-work.php', require __DIR__ . '/config/tool-content-uae.php');
     $toolContent = $allContent[$route['slug']] ?? [];
     $explainer = (require __DIR__ . '/config/tool-explainers.php')[$route['slug']] ?? null;
     if (!empty($toolContent['faq'])) {
@@ -199,7 +199,7 @@ if ($showRail) {
     if (!empty($toolContent['tips']))  { $toc[] = ['tips', 'Tips']; }
     if (!empty($toolContent['uses']))  { $toc[] = ['uses', 'What people use it for']; }
     if (!empty($explainer))            { $toc[] = ['explained', $explainer['title']]; }
-    $toc[] = ['related', 'Related tools'];
+    $toc[] = ['related', 'What next'];
     if (!empty($route['faq']))         { $toc[] = ['faq', 'FAQ']; }
 }
 
@@ -272,7 +272,7 @@ function wus_faq(array $faq): void
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#0b4241">
 
 <title><?= e($title) ?></title>
 <meta name="description" content="<?= e(wus_meta_description($description)) ?>">
@@ -316,7 +316,7 @@ function wus_faq(array $faq): void
 <?php endif; ?>
 </head>
 
-<body class="min-h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200"<?= $isTool ? ' data-tool="' . e($route['slug']) . '"' : '' ?>>
+<body class="min-h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200<?= $isTool || $isHub ? ' has-tone tone-' . wus_tone($cats[$isHub ? $route['hub'] : $route['category']]['icon'] ?? '') : (!$isHome && !$is404 ? ' has-tone tone-1' : '') ?>"<?= $isTool ? ' data-tool="' . e($route['slug']) . '"' : '' ?>>
 
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-3 focus:rounded focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
 
@@ -329,38 +329,44 @@ function wus_faq(array $faq): void
 <?php if ($isHome || $is404): /* ================================================ HOME */ ?>
 <?php $siteHero = site_settings()['hero']; site_parts_begin('hero'); ?>
 
-<section class="hero">
-  <div class="hero-glow" aria-hidden="true"></div>
-  <div class="relative mx-auto max-w-3xl text-center">
-    <p class="hero-badge"><?= wus_icon('bolt', 'h-3.5 w-3.5') ?> <?= $siteHero['badge'] !== '' ? e($siteHero['badge']) : e(wus_tool_counts($routes)['{n}']) . ' free tools &middot; no sign-up &middot; private' ?></p>
-    <h1 data-seo="h1" class="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white"><?= e($is404 ? 'Page not found' : ($siteHero['headline'] !== '' ? $siteHero['headline'] : $route['h1'])) ?></h1>
-    <p data-seo="intro" class="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-400"><?= e($is404 ? 'The link you followed does not match any page on this site. Search for a tool below or pick one from the list.' : ($siteHero['intro'] !== '' ? $siteHero['intro'] : $route['intro'])) ?></p>
-    <div class="site-search site-search-lg mx-auto mt-7 max-w-xl text-left" data-search>
-      <label for="home-search" class="sr-only">Search tools</label>
-      <?= wus_icon('search', 'pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400') ?>
-      <input id="home-search" type="search" autocomplete="off" placeholder="Search <?= e(wus_tool_counts($routes)['{n}']) ?> free tools" class="site-search-input" data-search-input>
-      <div class="search-results hidden" data-search-results role="listbox"></div>
+<section class="desk">
+  <div class="desk-in">
+    <div class="desk-main">
+      <?php if ($siteHero['badge'] !== ''): ?><p class="desk-badge"><?= e($siteHero['badge']) ?></p><?php endif; ?>
+      <h1 data-seo="h1" class="desk-title"><?= e($is404 ? 'Page not found' : ($siteHero['headline'] !== '' ? $siteHero['headline'] : $route['h1'])) ?></h1>
+      <p data-seo="intro" class="desk-intro"><?= e($is404 ? 'The link you followed does not match any page on this site. Search for a tool below or pick one from the list.' : ($siteHero['intro'] !== '' ? $siteHero['intro'] : $route['intro'])) ?></p>
+      <?php if ($is404): ?>
+      <div class="site-search site-search-lg" data-search>
+        <label for="home-search" class="sr-only">Search tools</label>
+        <?= wus_icon('search', 'pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400') ?>
+        <input id="home-search" type="search" autocomplete="off" placeholder="Search <?= e(wus_tool_counts($routes)['{n}']) ?> free tools" class="site-search-input" data-search-input>
+        <div class="search-results hidden" data-search-results role="listbox"></div>
+      </div>
+      <?php else: ?>
+      <div class="ask" data-ask>
+        <div class="ask-row">
+          <span class="ask-ghost" data-ask-ghost aria-hidden="true" hidden></span>
+          <label for="ask" class="sr-only">Type a sum, a conversion, a date question or the name of a tool</label>
+          <input id="ask" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Try 18% of 240 or compress pdf" data-ask-input>
+          <label class="ask-file"><?= wus_icon('file', 'h-5 w-5') ?><span>Choose a file</span><input type="file" class="sr-only" data-ask-file></label>
+        </div>
+        <a class="tape tape-link" href="#tools"><strong data-count><?= number_format((int) wus_tool_counts($routes)['{n}']) ?></strong> <span style="position:relative">free tools</span></a>
+        <div class="ask-out hidden" data-ask-out aria-live="polite"></div>
+        <p class="ask-try" data-ask-try>Try <?php foreach (['18% of 240', '5 ft 8 in cm', 'days until 1 June', '30% off 84', 'time in Tokyo'] as $t): ?><button type="button" data-ask-eg><?= e($t) ?></button><?php endforeach; ?></p>
+      </div>
+      <?php endif; ?>
     </div>
-    <div class="mt-5 flex flex-wrap justify-center gap-2">
-      <?php foreach (array_slice($popular, 0, 5) as $p): ?>
-      <a class="chip" href="/<?= e($p['slug']) ?>"><?= e($p['nav']) ?></a>
-      <?php endforeach; ?>
+    <div class="desk-side" data-desk>
+      <h2 data-desk-title>Good first picks</h2>
+      <ul data-desk-list>
+        <?php foreach (array_slice($popular, 0, 6) as $p): $ic = $cats[$p['category']]['icon'] ?? 'spark'; ?>
+        <li class="tone-<?= wus_tone($ic) ?>"><a href="/<?= e($p['slug']) ?>"><?= wus_icon($ic, 'h-5 w-5') ?><span><?= e($p['nav']) ?></span></a></li>
+        <?php endforeach; ?>
+      </ul>
+      <p data-desk-note>Tools you open or keep show up here, on this device only.</p>
     </div>
   </div>
 </section>
-<?php site_part('favs'); ?>
-
-<section class="section hidden" data-favs aria-label="Your favourite tools">
-  <h2 class="section-kicker">&#9733; Your favourites</h2>
-  <div class="mt-2 flex flex-wrap gap-2" data-favs-list></div>
-</section>
-
-<?php site_part('recent'); ?>
-<section class="section hidden" data-recent aria-label="Recently used tools">
-  <h2 class="section-kicker">Recently used</h2>
-  <div class="mt-2 flex flex-wrap gap-2" data-recent-list></div>
-</section>
-
 <?php site_part('new'); ?>
 <?php
   // Newest pages the site built by itself (autobuild/), newest first.
@@ -394,62 +400,73 @@ function wus_faq(array $faq): void
   <div class="section-head">
     <h2 id="popular-title" class="section-title">Popular tools</h2>
   </div>
-  <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-    <?php foreach (array_slice($popular, 0, 6) as $p) { wus_tool_card($p, true); } ?>
+  <div class="tool-list mt-4">
+    <?php foreach (array_slice($popular, count($popular) >= 12 ? 6 : 0, 9) as $p) { wus_tool_card($p); } ?>
   </div>
 </section>
 
 <?php if ($showAds) { wus_ad('top'); } ?>
 
 <?php site_part('categories'); ?>
+<?php
+  // The tool wall: what people come to do, and the categories that belong to it.
+  $wall = [
+      ['Files and documents', 'Convert, shrink, join and sign.', ['Document Converters', 'File Converters', 'Mac Tools'], 8],
+      ['Photos, video and sound', 'Resize, trim and change formats.', ['Image Tools', 'Audio & Video'], 8],
+      ['Work and business', 'Quotes, invoices, plans and marketing.', ['Business & Daily Tools', 'Marketing Tools', 'Social Media Tools', 'AI Tools', 'UAE Tools'], 8],
+      ['Money and numbers', 'Loans, tax, margins and maths.', ['Finance Calculators', 'Calculators', 'Math Calculators', 'Unit Converters'], 8],
+      ['Study', 'Flashcards, citations and grades.', ['Student Tools', 'Science Calculators', 'Text Tools'], 6],
+      ['Code and websites', 'Format, decode, test and check.', ['Developer Utilities', 'InfoSec Tools', 'Privacy & Communication', 'Device Tests'], 6],
+      ['Everyday life', 'Time, health, home and a coin to flip.', ['Time & Date', 'Health Calculators', 'Home & DIY', 'Generators & Pickers'], 6],
+  ];
+  $placed = array_merge(...array_column($wall, 2));
+  foreach (array_keys($toolGroups) as $k) { if (!in_array($k, $placed, true)) { $wall[6][2][] = $k; } }
+?>
 <section id="tools" class="section scroll-mt-24" aria-labelledby="all-tools-title">
-  <h2 id="all-tools-title" class="section-title">Browse by category</h2>
-  <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-    <?php foreach ($toolGroups as $category => $items): $c = $cats[$category]; ?>
-    <a class="cat-tile" href="<?= $is404 ? '/' : '#cat-' ?><?= e($c['slug']) ?>">
-      <span class="tool-icon tool-icon-<?= e($c['icon']) ?>"><?= wus_icon($c['icon']) ?></span>
-      <span class="cat-tile-name"><?= e($c['nav']) ?></span>
-      <span class="cat-tile-count"><?= count($items) ?> tool<?= count($items) === 1 ? '' : 's' ?></span>
-    </a>
+  <div class="section-head"><h2 id="all-tools-title" class="section-title">What are you working on?</h2><p class="wall-count"><strong><?= number_format((int) wus_tool_counts($routes)['{n}']) ?></strong> free tools in <?= count($toolGroups) ?> categories</p></div>
+  <div class="wall">
+    <?php foreach ($wall as $wi => [$wh, $wp, $wc, $wn]): $wc = array_values(array_filter($wc, static fn ($c) => isset($toolGroups[$c]))); if (!$wc) { continue; }
+      $lists = array_map(static fn ($c) => array_values(wus_top_tools($toolGroups[$c], $wn)), $wc); $show = [];
+      for ($n = 0; $n < $wn && count($show) < $wn; $n++) { foreach ($lists as $l) { if (isset($l[$n]) && count($show) < $wn) { $show[$l[$n]['slug']] = $l[$n]; } } } ?>
+    <section class="bay bay-<?= $wi + 1 ?> tone-<?= $wi + 1 ?>" aria-labelledby="bay-<?= $wi ?>">
+      <span class="bay-art" aria-hidden="true"><?= wus_icon(['file', 'image', 'case', 'coin', 'cap', 'code', 'clock'][$wi], '') ?></span>
+      <h3 id="bay-<?= $wi ?>"><?= e($wh) ?></h3>
+      <p class="bay-text"><?= e($wp) ?></p>
+      <ul class="bay-tools">
+        <?php foreach ($show as $t): ?><li><a href="/<?= e($t['slug']) ?>"><?= wus_icon($cats[$t['category']]['icon'] ?? 'spark', 'h-5 w-5') ?><span><?= e($t['nav']) ?></span></a></li><?php endforeach; ?>
+      </ul>
+      <p class="bay-cats"><?php foreach ($wc as $c): ?><a href="/<?= e($cats[$c]['slug']) ?>"><?= e($cats[$c]['nav']) ?> <span><?= count($toolGroups[$c]) ?></span></a><?php endforeach; ?></p>
+    </section>
     <?php endforeach; ?>
   </div>
 </section>
+<?php if ($showAds) { wus_ad('after_tool'); } ?>
 
-<?php $ci = 0; foreach ($is404 ? [] : $toolGroups as $category => $items): $c = $cats[$category]; $ci++; ?>
-<section id="cat-<?= e($c['slug']) ?>" class="section lazy-section scroll-mt-24" aria-labelledby="h-<?= e($c['slug']) ?>">
-  <div class="section-head">
-    <div class="flex items-center gap-3">
-      <span class="tool-icon tool-icon-<?= e($c['icon']) ?>"><?= wus_icon($c['icon']) ?></span>
-      <div>
-        <h2 id="h-<?= e($c['slug']) ?>" class="section-title"><a href="/<?= e($c['slug']) ?>" class="hover:text-brand-600"><?= e($c['nav']) ?></a></h2>
-        <p class="cat-intro text-sm text-slate-500 dark:text-slate-400"><?= e($c['intro']) ?></p>
-      </div>
-    </div>
-    <a href="/<?= e($c['slug']) ?>" class="see-all">View all <?= wus_icon('arrow', 'h-4 w-4') ?></a>
+<?php if (!$is404 && in_array(env('SHOP_ENABLED', false), [true, 1, '1', 'true'], true)): ?>
+<section class="promo" aria-labelledby="promo-title">
+  <div class="promo-text">
+    <h2 id="promo-title">Skip the blank spreadsheet</h2>
+    <p>Ready-made workbooks for money, stock, staff, projects and menus. Type your numbers and the charts draw themselves.</p>
+    <a class="promo-btn" href="/shop">See the templates</a>
   </div>
-  <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-    <?php foreach (wus_top_tools($items, 3) as $item) { wus_tool_card($item); } ?>
-  </div>
-  <?php if (count($items) > 3): ?><p class="mt-4"><a href="/<?= e($c['slug']) ?>" class="btn btn-ghost">See all <?= count($items) ?> <?= e($c['nav']) ?></a></p><?php endif; ?>
+  <svg viewBox="0 0 520 300" aria-hidden="true"><path fill="#fff" d="M30 34h490v266H30z"/><path fill="#e9efed" d="M30 34h490v34H30z"/><path stroke="#d5dfdc" d="M30 102h490M30 136h490M30 170h490M30 204h490M30 238h490M30 272h490M112 68v232M194 68v232M276 68v232M358 68v232M440 68v232"/><path fill="#ffcb1f" d="M56 190h34v110H56z"/><path fill="#ff8f63" d="M138 160h34v140h-34z"/><path fill="#56d3aa" d="M220 176h34v124h-34z"/><path fill="#7cc6ff" d="M302 128h34v172h-34z"/><path fill="#ff9cc6" d="M384 112h34v188h-34z"/><path fill="#b9a7ff" d="M466 82h34v218h-34z"/><path fill="none" stroke="#10201e" stroke-width="5" stroke-linejoin="round" d="M73 172l82-30 82 14 82-46 82-16 82-30"/></svg>
 </section>
-<?php if ($ci === 4 && $showAds) { wus_ad('after_tool'); } ?>
-<?php endforeach; ?>
+<?php endif; ?>
 
 <?php if (!$is404): ?>
 <?php site_part('why'); ?>
-<section class="section grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Why Shehanly">
-  <?php foreach ([
-      ['check', 'No sign-up, ever', 'Every tool works the moment the page loads. No account, no email, no password.'],
-      ['lock', 'Private by design', wus_tool_counts($routes)['{client}'] . ' tools run entirely in your browser. The rest use a secure proxy and never expose an API key.'],
-      ['bolt', 'Fast and light', 'Compiled CSS, small scripts and no pop-ups, so tools open instantly even on mobile data.'],
-      ['device', 'Works on any device', 'Phone, tablet, locked-down work laptop: every tool is a normal web page with its own link.'],
-  ] as [$ic, $h, $p]): ?>
-  <div class="feature">
-    <span class="tool-icon tool-icon-spark"><?= wus_icon($ic) ?></span>
-    <h3 class="mt-3 font-semibold text-slate-900 dark:text-white"><?= e($h) ?></h3>
-    <p class="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400"><?= e($p) ?></p>
-  </div>
-  <?php endforeach; ?>
+<section class="section why" aria-labelledby="why-title">
+  <h2 id="why-title" class="section-title">What you can count on</h2>
+  <dl>
+    <?php foreach ([
+        ['No account', 'Every tool works as soon as the page opens. You are never asked for an email or a card.'],
+        ['Your files stay with you', wus_tool_counts($routes)['{client}'] . ' of ' . wus_tool_counts($routes)['{n}'] . ' tools run inside your browser. The few that need a server say so on their page.'],
+        ['No tricks', 'No watermark, no waiting page and no download button that turns out to be an advert.'],
+        ['Phone, tablet or computer', 'Each tool is a normal web page with its own link, so you can save it or send it to someone.'],
+    ] as [$h, $p]): ?>
+    <div><dt><?= e($h) ?></dt><dd><?= e($p) ?></dd></div>
+    <?php endforeach; ?>
+  </dl>
 </section>
 
 <?php site_part('about'); ?>
@@ -492,15 +509,17 @@ function wus_faq(array $faq): void
   <div class="flex items-start gap-4">
     <span class="tool-icon tool-icon-lg tool-icon-<?= e($cats[$route['hub']]['icon']) ?>"><?= wus_icon($cats[$route['hub']]['icon'], 'h-7 w-7') ?></span>
     <div>
-      <p class="page-kicker"><?= count($hubTools) ?> free tools</p>
       <h1 data-seo="h1" class="page-title"><?= e($route['h1']) ?></h1>
       <p data-seo="intro" class="page-intro"><?= e($route['intro']) ?></p>
     </div>
   </div>
 </header>
 
-<section class="section" aria-label="<?= e($route['nav']) ?>">
-  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+<section class="section" aria-label="<?= e($route['nav']) ?>" data-filter-area>
+  <?php if (count($hubTools) > 8): ?>
+  <div class="hub-filter"><label for="hub-q">Find one of <?= count($hubTools) ?> tools</label><input id="hub-q" type="search" class="field" autocomplete="off" data-filter placeholder="Start typing a name"><p class="hint" data-filter-note role="status"></p></div>
+  <?php endif; ?>
+  <div class="tool-list<?= count($hubTools) > 100 ? ' tool-list-names' : '' ?>" data-filter-list>
     <?php foreach ($hubTools as $t): if (count($hubTools) > 100): /* long lists: names only, so the page stays light */ ?>
     <a href="/<?= e($t['slug']) ?>" class="tool-card"><span class="tool-card-title"><?= e($t['nav']) ?></span></a>
     <?php else: wus_tool_card($t); endif; endforeach; ?>
@@ -517,7 +536,7 @@ function wus_faq(array $faq): void
 
 <section class="section">
   <h2 class="section-title">More free tools</h2>
-  <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+  <div class="tool-list mt-4">
     <?php foreach ($toolGroups as $category => $items): if ($category === $route['hub']) continue; $c = $cats[$category]; ?>
     <a href="/<?= e($c['slug']) ?>" class="tool-card">
       <span class="tool-icon tool-icon-<?= e($c['icon']) ?>"><?= wus_icon($c['icon']) ?></span>
@@ -579,11 +598,10 @@ function wus_faq(array $faq): void
 </section>
 
 <div class="share-row no-print">
-  <span class="text-sm text-slate-500 dark:text-slate-400">Found it useful? Bookmark it or share it:</span>
-  <button type="button" class="btn btn-ghost btn-sm" data-share-copy><?= wus_icon('link', 'h-4 w-4') ?> Copy link</button>
+  <button type="button" class="btn btn-sm btn-pin" data-fav-toggle="<?= e($route['slug']) ?>" aria-pressed="false"><?= wus_icon('pin', 'h-4 w-4') ?> <span data-fav-label>Keep in My tools</span></button>
+    <button type="button" class="btn btn-ghost btn-sm" data-share-copy><?= wus_icon('link', 'h-4 w-4') ?> Copy link</button>
   <a class="btn btn-ghost btn-sm" rel="nofollow noopener" target="_blank" href="https://wa.me/?text=<?= rawurlencode($route['nav'] . ' - free on Shehanly: ' . $canonical) ?>">WhatsApp</a>
   <button type="button" class="btn btn-ghost btn-sm" data-share-native><?= wus_icon('share', 'h-4 w-4') ?> Share</button>
-  <button type="button" class="btn btn-ghost btn-sm" data-fav-toggle="<?= e($route['slug']) ?>" aria-pressed="false"><span data-fav-icon aria-hidden="true">&#9734;</span> <span data-fav-label>Add to favourites</span></button>
 </div>
 
 <!-- "Did this tool work?" -> api/feedback.php + a GA4 event. Answers help decide what to fix next. -->
@@ -609,6 +627,16 @@ function wus_faq(array $faq): void
   <p data-fb-step="thanks" class="hidden text-sm text-slate-600 dark:text-slate-400"></p>
 </section>
 
+<section id="related" class="next-tools scroll-mt-24">
+  <div class="section-head">
+    <h2 class="section-title">Next, you might need</h2>
+    <a href="<?= e(wus_category_url($route['category'])) ?>" class="see-all">All <?= e($catMeta['nav'] ?? $route['category']) ?> <?= wus_icon('arrow', 'h-4 w-4') ?></a>
+  </div>
+  <div class="tool-list tool-list-2 mt-4">
+    <?php foreach ($relatedTools as $rt) { wus_tool_card($rt); } ?>
+  </div>
+</section>
+
 <?php if ($showAds) { wus_ad('after_tool'); } ?>
 
 <?php if ($toolContent): ?>
@@ -621,7 +649,7 @@ function wus_faq(array $faq): void
           $howName = preg_replace_callback('/\b(?!Celsius|Fahrenheit|Pomodoro)[A-Z][a-z]+\b/', static fn ($m) => strtolower($m[0]), $howName);
       } elseif (!preg_match('/^[A-Z0-9]{2,}\b/', $howName)) { $howName = lcfirst($howName); }
     ?>
-    <h2 class="section-title">How to use the <?= e($howName) ?></h2>
+    <h2 class="section-title"><?= e(preg_match('/^(add|build|check|compress|convert|create|crop|edit|extract|find|make|merge|remove|resize|rotate|sign|split|trim|turn|unlock|write)\b/i', $howName) ? 'How to ' . lcfirst($howName) : 'How to use the ' . $howName) ?></h2>
     <ol class="mt-4 space-y-3">
       <?php foreach ($toolContent['steps'] as $n => $step): ?>
       <li class="flex gap-3"><span class="step-num"><?= $n + 1 ?></span><span class="text-sm leading-relaxed text-slate-700 dark:text-slate-300"><?= e($step) ?></span></li>
@@ -669,16 +697,6 @@ function wus_faq(array $faq): void
 </section>
 <?php endif; ?>
 
-<section id="related" class="section scroll-mt-24">
-  <div class="section-head">
-    <h2 class="section-title">Related tools</h2>
-    <a href="<?= e(wus_category_url($route['category'])) ?>" class="see-all">All <?= e($catMeta['nav'] ?? $route['category']) ?> <?= wus_icon('arrow', 'h-4 w-4') ?></a>
-  </div>
-  <div class="mt-4 grid gap-3 sm:grid-cols-2">
-    <?php foreach ($relatedTools as $rt) { wus_tool_card($rt); } ?>
-  </div>
-</section>
-
 <?php if ($toolGuides): ?>
 <section class="section">
   <h2 class="section-title">Guides for this tool</h2>
@@ -705,6 +723,9 @@ function wus_faq(array $faq): void
 
 <?php include __DIR__ . '/partials/footer.php'; ?>
 
+<?php if ($isHome): $ics = $tns = []; foreach ($cats as $c) { $ics[$c['icon']] = wus_icon($c['icon'], 'h-5 w-5'); $tns[$c['icon']] = wus_tone($c['icon']); } ?>
+<script>window.WUS_ICONS = <?= json_encode($ics, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>; window.WUS_TONES = <?= json_encode($tns) ?>;</script>
+<?php endif; ?>
 <?php if ($isTool): ?>
 <script>
   window.__SITE__ = <?= json_encode(['name' => $siteName, 'url' => $siteUrl], JSON_UNESCAPED_SLASHES) ?>;

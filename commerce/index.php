@@ -74,6 +74,7 @@ switch (true) {
     case $path === '/admin/builder':                                $isPost ? admin_builder_post() : page_admin_builder(); break;
     case $path === '/admin/users':                                  $isPost ? admin_users_post() : page_admin_users(); break;
     case $path === '/admin/activity':                               page_admin_activity(); break;
+    case $path === '/admin/pack' && $isPost:                       admin_pack_post(); break;
     case $path === '/admin/shop':                                   page_admin(); break;
     case $path === '/admin/seller' && $isPost:                      admin_seller_post(); break;
     case $path === '/admin/product' && $isPost:                     admin_product_post(); break;
@@ -105,7 +106,7 @@ function page_shop(): void
     if ($cat !== '' && in_array($cat, SHOP_CATEGORIES, true)) { $sql .= ' AND p.category = ?'; $args[] = $cat; }
     if ($search !== '') { $sql .= ' AND (p.title LIKE ? OR p.summary LIKE ?)'; $args[] = '%' . $search . '%'; $args[] = '%' . $search . '%'; }
     $products = rows($sql . ' ORDER BY p.sales_count DESC, p.created_at DESC LIMIT 120', $args);
-    shop_page('Shop digital products', static function () use ($products, $cat, $search) { ?>
+    shop_page('Templates, spreadsheets and digital products', static function () use ($products, $cat, $search) { ?>
 <p class="lead">Templates, kits, guides and other digital products made by me and by independent sellers I have checked personally. Pay securely with PayPal or a card and download straight away.</p>
 <form method="get" action="/shop" class="mt-4 flex flex-wrap gap-2">
   <input class="field max-w-xs" type="search" name="q" value="<?= e($search) ?>" placeholder="Search products">
@@ -119,7 +120,7 @@ function page_shop(): void
 <section class="card mt-10"><h2 class="text-lg font-semibold">Sell your digital products on Shehanly</h2>
 <p class="mt-2 text-sm">Designers, creators and developers can apply to sell here. I review every seller and every product before it goes live. You keep <?= e((string) (100 - shop_commission())) ?>% of each sale.</p>
 <a class="btn btn-ghost mt-3" href="/sell">Apply to sell</a></section>
-<?php }, ['wide' => true, 'crumbs' => [['Shop', null]], 'description' => 'Buy templates, social media kits, guides and other digital products from Shehanly and verified sellers. Secure PayPal checkout and instant download.']);
+<?php }, ['wide' => true, 'crumbs' => [['Shop', null]], 'noindex' => $cat !== '' || $search !== '', 'description' => 'Buy spreadsheet templates, social media kits, guides and other digital products from Shehanly and verified sellers. Secure PayPal checkout and instant download.']);
 }
 
 function find_product(string $slug): ?array
@@ -158,7 +159,14 @@ function page_product(string $slug): void
 </div>
 <section class="prose mt-8 max-w-none whitespace-pre-line dark:prose-invert"><?= e($p['description']) ?></section>
 <section class="card mt-8 text-sm"><strong>Before you buy:</strong> this is a digital product, delivered as a download in your account straight after payment. If the file does not work or is not as described, email <?= e(shop_contact_email()) ?> within 14 days and I will fix it or refund you.</section>
-<?php }, ['wide' => true, 'crumbs' => [['Shop', '/shop'], [$p['title'], null]], 'description' => $p['summary'], 'noindex' => $p['status'] !== 'approved']);
+<?php $more = rows(approved_products_sql() . ' AND p.id <> ? ORDER BY (p.category = ?) DESC, p.sales_count DESC, p.created_at DESC LIMIT 3', [$p['id'], $p['category']]); if ($more): ?>
+<section class="mt-10"><h2 class="section-title">More from the shop</h2><div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"><?php foreach ($more as $m) { echo product_card($m); } ?></div></section>
+<?php endif; }, ['wide' => true, 'crumbs' => [['Shop', '/shop'], [$p['title'], null]], 'description' => $p['summary'], 'noindex' => $p['status'] !== 'approved',
+        'image' => $p['cover_path'] ? shop_site_url() . '/shop/img/' . (int) $p['id'] : null,
+        'product' => ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p['title'], 'description' => $p['summary'], 'category' => $p['category'], 'sku' => 'SH-' . (int) $p['id'],
+            'brand' => ['@type' => 'Brand', 'name' => $p['store_name'] ?? 'Shehanly'],
+            'offers' => ['@type' => 'Offer', 'price' => number_format($p['price_cents'] / 100, 2, '.', ''), 'priceCurrency' => shop_currency(), 'availability' => 'https://schema.org/InStock', 'url' => shop_site_url() . '/shop/p/' . $p['slug']]]
+            + ($p['cover_path'] ? ['image' => shop_site_url() . '/shop/img/' . (int) $p['id']] : [])]);
 }
 
 function serve_cover(int $id): void
@@ -846,6 +854,11 @@ function page_admin(): void
 <button class="btn btn-primary btn-sm" name="do" value="approve">Approve</button><button class="btn btn-ghost btn-sm" name="do" value="reject">Reject</button></form></div>
 <?php endforeach; ?>
 
+<section class="card mt-8"><h2 class="font-semibold">Add a product pack</h2>
+<p class="mt-1 text-sm">A pack is one ZIP file with many finished products inside: files, covers, texts and prices. Products you already have are updated, never added twice.</p>
+<form method="post" action="/admin/pack" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-center gap-2"><?= csrf_field() ?><input class="field max-w-md" type="file" name="pack" accept=".zip" required aria-label="Product pack (ZIP)">
+<button class="btn btn-primary btn-sm" name="do" value="live">Add and put on sale</button><button class="btn btn-ghost btn-sm" name="do" value="draft">Add as drafts</button></form></section>
+
 <div class="mt-8 flex items-center justify-between"><h2 class="section-title">Shehanly's own products</h2><a class="btn btn-primary btn-sm" href="/sell/product/new">+ Add product</a></div>
 <?php foreach ($own as $p): ?><p class="mt-2"><a class="underline" href="/sell/product/<?= (int) $p['id'] ?>"><?= e($p['title']) ?></a> <?= status_badge($p['status']) ?> · <?= e(money_fmt((int) $p['price_cents'])) ?> · <?= (int) $p['sales_count'] ?> sales</p><?php endforeach; ?>
 
@@ -866,6 +879,54 @@ function page_admin(): void
 <td><?php if ($o['status'] === 'paid'): ?><form method="post" action="/admin/order" onsubmit="return confirm('Mark as refunded? Refund the money in PayPal first. Downloads will be blocked.')"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $o['id'] ?>"><button class="btn btn-ghost btn-sm" name="do" value="refunded">Mark refunded</button></form><?php endif; ?></td></tr><?php endforeach; ?>
 </table></div>
 <?php }, ['wide' => true, 'noindex' => true, 'crumbs' => [['Admin', null]]]);
+}
+
+/** Reads products.json, files and covers from a ZIP and adds them as Shehanly's own products. */
+function admin_pack_post(): void
+{
+    require_admin();
+    $up = $_FILES['pack'] ?? null;
+    $fail = static function (string $m): void { flash('error', $m); redirect('/admin/shop'); };
+    if (!class_exists('ZipArchive')) { $fail('This server cannot open ZIP files. Turn on the PHP "zip" extension in Hostinger.'); }
+    if (!$up || $up['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($up['tmp_name'])) { $fail('The upload did not arrive. The file may be larger than the server allows.'); }
+    $zip = new ZipArchive();
+    if ($zip->open($up['tmp_name']) !== true) { $fail('That is not a ZIP file.'); }
+    $list = json_decode((string) $zip->getFromName('products.json', 2000000), true);
+    if (!is_array($list) || !$list) { $fail('There is no products.json in this ZIP, so it is not a product pack.'); }
+    $status = ($_POST['do'] ?? '') === 'live' ? 'approved' : 'draft';
+    $new = $upd = 0;
+    $bad = [];
+    $store = static function (string $name, array $exts, string $dir) use ($zip): ?array {
+        $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        $st = $zip->statName($name);
+        if (!in_array($ext, $exts, true) || !$st || $st['size'] < 1 || $st['size'] > SHOP_MAX_UPLOAD) { return null; }
+        $bin = $zip->getFromName($name);
+        $rel = $dir . '/' . bin2hex(random_bytes(16)) . '.' . $ext;
+        return $bin !== false && file_put_contents(shop_storage($dir) . '/' . basename($rel), $bin, LOCK_EX) !== false ? [$rel, basename($name), strlen($bin)] : null;
+    };
+    foreach (array_slice($list, 0, 100) as $x) {
+        $t = static fn (string $k, int $max): string => mb_substr(trim((string) ($x[$k] ?? '')), 0, $max);
+        $title = $t('title', 160); $sum = $t('summary', 255); $desc = $t('description', 10000);
+        $price = to_cents($x['price'] ?? 0);
+        $cat = in_array($x['category'] ?? '', SHOP_CATEGORIES, true) ? $x['category'] : 'Other';
+        $file = $title !== '' && $sum !== '' && $desc !== '' && $price >= 100 ? $store((string) ($x['file'] ?? ''), SHOP_FILE_EXT, 'files') : null;
+        if (!$file) { $bad[] = $title !== '' ? $title : 'a product without a title'; continue; }
+        $cover = $store((string) ($x['cover'] ?? ''), SHOP_IMAGE_EXT, 'covers');
+        $old = row('SELECT * FROM products WHERE seller_id IS NULL AND LOWER(title) = LOWER(?)', [$title]);
+        if ($old) {
+            // Keep the price and status the owner may have changed.
+            q('UPDATE products SET summary=?, description=?, category=?, file_path=?, file_name=?, file_size=?, cover_path=? WHERE id=?', [$sum, $desc, $cat, $file[0], $file[1], $file[2], $cover[0] ?? $old['cover_path'], $old['id']]);
+            $upd++;
+        } else {
+            q('INSERT INTO products (seller_id, title, slug, summary, description, category, price_cents, file_path, file_name, file_size, cover_path, status) VALUES (NULL,?,?,?,?,?,?,?,?,?,?,?)',
+                [$title, unique_slug('products', $title), $sum, $desc, $cat, $price, $file[0], $file[1], $file[2], $cover[0] ?? null, $status]);
+            $new++;
+        }
+    }
+    $zip->close();
+    site_audit('shop.pack', ['added' => $new, 'updated' => $upd, 'skipped' => count($bad)]);
+    flash($bad ? 'error' : 'ok', "$new added" . ($new ? ($status === 'approved' ? ' and on sale' : ' as drafts') : '') . ", $upd updated." . ($bad ? ' Skipped: ' . implode(', ', array_slice($bad, 0, 5)) . '.' : ''));
+    redirect('/admin/shop');
 }
 
 function admin_seller_post(): void

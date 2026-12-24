@@ -29,5 +29,22 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     <changefreq><?= $route['slug'] === '' ? 'daily' : 'weekly' ?></changefreq>
     <priority><?= $route['slug'] === '' ? '1.0' : ((($route['type'] ?? '') === 'hub') ? '0.9' : '0.8') ?></priority>
   </url>
+<?php endforeach;
+// Shop pages live in the database. If it is down, the rest of the sitemap still works.
+$shop = [];
+try {
+    require_once __DIR__ . '/commerce/lib.php';
+    if (shop_enabled()) {
+        $shop = rows("SELECT p.slug, p.id, p.title, p.cover_path, DATE(p.updated_at) d FROM products p LEFT JOIN sellers s ON s.id = p.seller_id WHERE p.status = 'approved' AND (p.seller_id IS NULL OR s.status = 'approved') ORDER BY p.id DESC LIMIT 2000");
+        if ($shop) { array_unshift($shop, ['slug' => null, 'd' => max(array_column($shop, 'd')), 'cover_path' => null]); }
+    }
+} catch (Throwable $e) {
+    error_log('sitemap shop: ' . $e->getMessage());
+}
+foreach ($shop as $p): ?>
+  <url>
+    <loc><?= e_xml($siteUrl . '/shop' . ($p['slug'] !== null ? '/p/' . $p['slug'] : '')) ?></loc>
+    <lastmod><?= e_xml((string) $p['d']) ?></lastmod>
+  </url>
 <?php endforeach; ?>
 </urlset>

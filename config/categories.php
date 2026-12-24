@@ -143,13 +143,14 @@ return [
         'slug' => 'uae-tools',
         'icon' => 'flag',
         'nav' => 'UAE Tools',
-        'extra' => ['loan-calculator'], // listed on the hub too, although its category is Calculators
-        'title' => 'UAE Calculators - VAT, Gratuity & Loan Tools in AED | Shehanly',
+        'extra' => ['loan-calculator', 'salary-certificate-generator', 'noc-letter-generator', 'experience-certificate-generator', 'resignation-letter-generator', 'payslip-generator'], // listed on the hub too, although its category is Calculators
+        'title' => 'UAE Tools - Gratuity, DEWA, Rent, Overtime & VAT Calculators | Shehanly',
         'h1' => 'Free UAE tools and calculators',
-        'description' => 'Free calculators built for the UAE: add or remove 5% VAT, estimate end-of-service gratuity under the current labour law, and plan loan payments in AED.',
+        'description' => 'Free tools for the UAE: final settlement, gratuity, leave salary, overtime, Dubai rent increase, DEWA bill, debt burden ratio, VAT, prayer times and currency rates.',
         'intro' => 'Practical tools for people who live, work or run a business in the UAE. Every calculation shows its working and runs privately in your browser.',
         'body' => [
             'The VAT calculator uses the 5% standard rate, and the gratuity calculator follows Federal Decree-Law No. 33 of 2021 for private-sector employees. The loan EMI calculator defaults to AED and supports both reducing and flat rates, which UAE banks commonly quote.',
+            'Leaving a job? Start with the final settlement calculator, which adds gratuity, unpaid salary, unused leave and notice pay together. Renewing a tenancy in Dubai? The rent increase calculator applies the limits of Decree No. 43 of 2013. HR letters such as the salary certificate, NOC and experience certificate are listed here too.',
         ],
         'faq' => [
             ['Are these official government calculators?', 'No. They are free estimate tools. Check important figures with MOHRE, the Federal Tax Authority, your employer or your bank.'],
@@ -193,7 +194,7 @@ return [
 
     'Business & Daily Tools' => [
         'slug' => 'everyday-tools',
-        'icon' => 'spark',
+        'icon' => 'case',
         'nav' => 'Everyday Tools',
         'title' => 'Free Everyday Tools - QR Code, Barcode & Password Generator | Shehanly',
         'h1' => 'Free everyday business tools',
@@ -260,7 +261,7 @@ return [
     ],
     'Marketing Tools' => [
         'slug' => 'marketing-tools',
-        'icon' => 'search',
+        'icon' => 'horn',
         'nav' => 'Marketing Tools',
         'title' => 'Free Marketing Tools - UTM Builder, ROAS, CPM & Meta Tags | Shehanly',
         'h1' => 'Free marketing tools',
@@ -277,7 +278,7 @@ return [
 
     'Social Media Tools' => [
         'slug' => 'social-media-tools',
-        'icon' => 'spark',
+        'icon' => 'heart',
         'nav' => 'Social Media Tools',
         'title' => 'Free Social Media Tools - Hashtags, Bios, Fonts & Image Sizes | Shehanly',
         'h1' => 'Free social media tools',
@@ -294,7 +295,7 @@ return [
 
     'Unit Converters' => [
         'slug' => 'unit-converters',
-        'icon' => 'calc',
+        'icon' => 'ruler',
         'nav' => 'Unit Converters',
         'title' => 'Free Unit Converters - Length, Weight, Area, Temperature | Shehanly',
         'h1' => 'Free unit converters',
@@ -309,7 +310,7 @@ return [
 
     'Student Tools' => [
         'slug' => 'student-tools',
-        'icon' => 'text',
+        'icon' => 'cap',
         'nav' => 'Student Tools',
         'title' => 'Free Student Tools - Flashcards, Citations, Practice | Shehanly',
         'h1' => 'Free study tools for students',
@@ -324,7 +325,7 @@ return [
 
     'Math Calculators' => [
         'slug' => 'math-calculators',
-        'icon' => 'calc',
+        'icon' => 'sigma',
         'nav' => 'Math',
         'title' => 'Free Math Calculators - Fractions, Percent, Algebra | Shehanly',
         'h1' => 'Free math calculators',
@@ -339,7 +340,7 @@ return [
 
     'Finance Calculators' => [
         'slug' => 'finance-calculators',
-        'icon' => 'calc',
+        'icon' => 'coin',
         'nav' => 'Money & Tax',
         'title' => 'Free Finance Calculators - EMI, Loan, VAT, Savings | Shehanly',
         'h1' => 'Free finance calculators',
@@ -354,7 +355,7 @@ return [
 
     'Health Calculators' => [
         'slug' => 'health-calculators',
-        'icon' => 'check',
+        'icon' => 'pulse',
         'nav' => 'Health & Fitness',
         'title' => 'Free Health Calculators - BMI, Due Date, Pace | Shehanly',
         'h1' => 'Free health and fitness calculators',
@@ -369,7 +370,7 @@ return [
 
     'Science Calculators' => [
         'slug' => 'science-calculators',
-        'icon' => 'bolt',
+        'icon' => 'flask',
         'nav' => 'Science & Electrical',
         'title' => 'Free Science Calculators - Ohm\'s Law, Molar Mass | Shehanly',
         'h1' => 'Free science and electrical calculators',
@@ -384,7 +385,7 @@ return [
 
     'Home & DIY' => [
         'slug' => 'home-diy-calculators',
-        'icon' => 'device',
+        'icon' => 'hammer',
         'nav' => 'Home & DIY',
         'title' => 'Free Home and DIY Calculators - Concrete, AC, Fuel | Shehanly',
         'h1' => 'Free home and DIY calculators',
@@ -414,7 +415,7 @@ return [
 
     'Generators & Pickers' => [
         'slug' => 'generators',
-        'icon' => 'spark',
+        'icon' => 'dice',
         'nav' => 'Generators & Pickers',
         'title' => 'Free Random Pickers, QR Codes and Generators | Shehanly',
         'h1' => 'Free generators and random pickers',

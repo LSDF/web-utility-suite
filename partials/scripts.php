@@ -13,5 +13,6 @@ $searchScript = wus_search_script($allRoutes);
 <script src="/search-index.js?v=<?= substr(md5($searchScript), 0, 10) ?>" defer></script>
 <?php endif; ?>
 <script src="/assets/js/chrome.js?v=<?= wus_js_version() ?>" defer></script>
+<?php if (!empty($isHome)): ?><script src="/assets/js/ask.js?v=<?= wus_js_version() ?>" defer></script><?php endif; ?>
 <?php /* Fetch the next page while the visitor is hovering over / pressing its link (browsers that support it). */ ?>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/admin*","/account*","/sell*","/shop*","/api/*","/*\\?*","/*.xml"]}},{"not":{"selector_matches":"[download],[target=_blank],[rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>

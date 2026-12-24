@@ -13,16 +13,16 @@
 
 declare(strict_types=1);
 
-const SITE_HOME_PARTS = ['favs', 'recent', 'new', 'popular', 'categories', 'why', 'about', 'guides', 'faq'];
+const SITE_HOME_PARTS = ['new', 'popular', 'categories', 'why', 'about', 'guides', 'faq'];
 const SITE_FONTS = [
-    'inter' => "'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+    'inter' => "'Archivo',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
     'system' => "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif",
-    'rounded' => "ui-rounded,'SF Pro Rounded','Nunito','Varela Round','Inter',system-ui,sans-serif",
+    'rounded' => "ui-rounded,'SF Pro Rounded','Nunito','Varela Round','Archivo',system-ui,sans-serif",
     'serif' => "Georgia,'Times New Roman',ui-serif,serif",
     'mono' => "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",
 ];
 const SITE_DEFAULTS = [
-    'brand_color' => '#2c56c9',
+    'brand_color' => '#0b6663',   // petrol; the old default blue is read as this
     'font' => 'inter',
     'corners' => 'normal',        // sharp | normal | round
     'theme_mode' => 'auto',       // auto | light | dark
@@ -77,6 +77,7 @@ function site_settings(bool $fresh = false): array
             $saved = $draft['settings'];
         }
         $s = array_replace(SITE_DEFAULTS, array_intersect_key($saved, SITE_DEFAULTS));
+        if (strtolower((string) $s['brand_color']) === '#2c56c9') { $s['brand_color'] = SITE_DEFAULTS['brand_color']; }
         foreach (['banner', 'hero'] as $k) {
             $s[$k] = array_replace(SITE_DEFAULTS[$k], is_array($s[$k]) ? $s[$k] : []);
         }
@@ -182,17 +183,14 @@ function site_head_css(): string
         $vars .= '--brand-400:' . $hex($p[400]) . ';--brand-500:' . $hex($p[500]) . ';--brand-600:' . $hex($p[600]) . ';--brand-700:' . $hex($p[700]) . ';';
         $vars .= '--ring:rgba(' . $p[600][0] . ',' . $p[600][1] . ',' . $p[600][2] . ',0.35);';
         $vars .= '--brand-50:' . $hex($p[50]) . ';';
-        $rgba = static fn (array $c, float $a) => 'rgba(' . $c[0] . ',' . $c[1] . ',' . $c[2] . ',' . $a . ')';
         $css .= ':root{' . $vars . '}.dark{--brand-500:' . $hex($p[400]) . ';}'
-            . '.logo-mark{background:linear-gradient(135deg,' . $hex($p[500]) . ',' . $hex($p[800]) . ') !important;}'
-            . '.hero-glow{background:radial-gradient(closest-side,' . $rgba($p[400], 0.16) . ',transparent),radial-gradient(closest-side at 70% 40%,' . $rgba($p[600], 0.14) . ',transparent) !important;}'
-            . 'html.dark .hero{background:linear-gradient(180deg,' . $rgba($p[400], 0.1) . ' 0%,transparent 75%) !important;}';
+            . 'html.dark{--b-400:' . implode(' ', $p[300]) . ';--brand-400:' . $hex($p[300]) . ';}';
     }
     if ($s['font'] !== 'inter' && isset(SITE_FONTS[$s['font']])) {
         $css .= 'html,body,.font-sans{font-family:' . SITE_FONTS[$s['font']] . ' !important;}';
     }
     if ($s['corners'] === 'sharp') {
-        $css .= '.rounded,.rounded-md,.rounded-lg,.rounded-xl,.rounded-2xl,.rounded-3xl,.btn,.card,.field,.chip,.post-card,.tool-card,.cat-tile,.feature,.tool-panel{border-radius:4px !important;}';
+        $css .= '.rounded,.rounded-md,.rounded-lg,.rounded-xl,.rounded-2xl,.rounded-3xl,.btn,.card,.field,.chip,.post-card,.tool-card,.cat-tile,.feature,.tool-panel{border-radius:2px !important;}';
     } elseif ($s['corners'] === 'round') {
         $css .= '.rounded-lg,.rounded-xl,.btn,.field,.chip{border-radius:999px !important;}.rounded-2xl,.rounded-3xl,.card,.post-card,.tool-card,.cat-tile,.feature,.tool-panel{border-radius:28px !important;}';
     }
@@ -216,7 +214,7 @@ function site_banner_inner(): string
     if (empty($b['on']) || trim((string) $b['text']) === '') {
         return '';
     }
-    $colors = ['promo' => 'background:var(--brand-600,#2c56c9);color:#fff', 'info' => 'background:#0f172a;color:#e2e8f0', 'warning' => 'background:#f59e0b;color:#111827'];
+    $colors = ['promo' => 'background:var(--brand-600,#0b6663);color:#fff', 'info' => 'background:#10201e;color:#e9efed', 'warning' => 'background:#ffcb1f;color:#10201e'];
     $style = $colors[$b['style']] ?? $colors['promo'];
     $text = e((string) $b['text']);
     $inner = $b['link'] !== '' ? '<a href="' . e((string) $b['link']) . '" style="color:inherit;text-decoration:underline;text-underline-offset:3px">' . $text . '</a>' : $text;

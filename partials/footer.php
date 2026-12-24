@@ -10,7 +10,7 @@ $cats = wus_categories();
   <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
     <div class="grid gap-8 lg:grid-cols-[1.2fr_3fr]">
       <div>
-        <a href="/" class="flex items-center gap-2 font-bold text-slate-900 dark:text-white"><span class="logo-mark">SH</span><span class="text-lg"><?= e($siteName) ?></span></a>
+        <a href="/" class="flex items-center gap-2 font-bold text-slate-900 dark:text-white"><span class="logo-mark" aria-hidden="true">SH</span><span class="logo-word"><?= e($siteName) ?></span></a>
         <p class="mt-3 max-w-xs text-sm leading-relaxed text-slate-600 dark:text-slate-400">Free online tools that work instantly. No sign-up, no watermark, and most tools never send your data anywhere.</p>
         <p class="mt-4 text-sm"><a href="/contact" class="font-semibold text-brand-600 hover:underline dark:text-brand-400">Suggest a tool &rarr;</a></p>
       </div>
