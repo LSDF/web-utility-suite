@@ -143,13 +143,14 @@ return [
         'slug' => 'uae-tools',
         'icon' => 'flag',
         'nav' => 'UAE Tools',
-        'extra' => ['loan-calculator'], // listed on the hub too, although its category is Calculators
-        'title' => 'UAE Calculators - VAT, Gratuity & Loan Tools in AED | Shehanly',
+        'extra' => ['loan-calculator', 'salary-certificate-generator', 'noc-letter-generator', 'experience-certificate-generator', 'resignation-letter-generator', 'payslip-generator'], // listed on the hub too, although its category is Calculators
+        'title' => 'UAE Tools - Gratuity, DEWA, Rent, Overtime & VAT Calculators | Shehanly',
         'h1' => 'Free UAE tools and calculators',
-        'description' => 'Free calculators built for the UAE: add or remove 5% VAT, estimate end-of-service gratuity under the current labour law, and plan loan payments in AED.',
+        'description' => 'Free tools for the UAE: final settlement, gratuity, leave salary, overtime, Dubai rent increase, DEWA bill, debt burden ratio, VAT, prayer times and currency rates.',
         'intro' => 'Practical tools for people who live, work or run a business in the UAE. Every calculation shows its working and runs privately in your browser.',
         'body' => [
             'The VAT calculator uses the 5% standard rate, and the gratuity calculator follows Federal Decree-Law No. 33 of 2021 for private-sector employees. The loan EMI calculator defaults to AED and supports both reducing and flat rates, which UAE banks commonly quote.',
+            'Leaving a job? Start with the final settlement calculator, which adds gratuity, unpaid salary, unused leave and notice pay together. Renewing a tenancy in Dubai? The rent increase calculator applies the limits of Decree No. 43 of 2013. HR letters such as the salary certificate, NOC and experience certificate are listed here too.',
         ],
         'faq' => [
             ['Are these official government calculators?', 'No. They are free estimate tools. Check important figures with MOHRE, the Federal Tax Authority, your employer or your bank.'],
