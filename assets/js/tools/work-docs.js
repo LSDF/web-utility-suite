@@ -380,7 +380,75 @@ function gantt(root) {
   draw();
 }
 
+/* ------------------------------------------------------- letters for work */
+
+const long = (s) => { const d = new Date(s + 'T00:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
+const plus = (s, n) => { const d = new Date(s + 'T12:00:00'); if (isNaN(d)) return ''; d.setDate(d.getDate() + n); return iso(d); };
+const P = (t) => '<p style="margin:0 0 13px">' + t + '</p>';
+const B = (t) => '<strong>' + esc(t) + '</strong>';
+const sheet = (s, title, body, signer) => WRAP.replace('13px/1.5', '14px/1.6') + (s.logo ? '<img src="' + s.logo + '" alt="" style="max-height:70px;max-width:220px;display:block;margin-bottom:10px">' : '')
+  + '<div style="white-space:pre-line">' + esc(s.from) + '</div><div style="margin:18px 0">' + long(s.date) + '</div>' + (s.to ? '<div style="white-space:pre-line;margin-bottom:18px">' + esc(s.to) + '</div>' : '')
+  + '<div style="font-weight:bold;font-size:16px;margin-bottom:16px;text-align:' + (signer ? 'center;text-decoration:underline' : 'left') + '">' + title + '</div>' + body
+  + '<div class="keep" style="margin-top:30px">' + (signer ? 'For and on behalf of the company,<div style="height:52px"></div><div style="border-top:1px solid #111;width:240px;padding-top:5px">' + esc(s.signer) + '<br>' + esc(s.srole) + '</div><div style="color:#64748b;margin-top:6px">Signature and company stamp</div>' : 'Yours sincerely,<div style="height:44px"></div>' + esc(s.name)) + '</div></div>';
+const COMPANY = 'Company Name LLC\nOffice address, Dubai, UAE\nPhone and email';
+const HONEST = 'Only the employer can issue this letter. It must be true, signed and stamped. Making one up for a bank, a visa or a new job is fraud.';
+const STAFF = [['name', 'Employee full name'], ['title', 'Title', 'pick', { options: ['Mr.', 'Ms.', 'Mrs.', 'Dr.'] }], ['role', 'Job title'], ['pass', 'Passport number (optional)'], ['joined', 'Joining date', 'date']];
+const SIGNER = [['signer', 'Signed by'], ['srole', 'Position of the person who signs']];
+const staff = () => ({ from: COMPANY, date: day(0), to: 'To whom it may concern', name: 'Employee Name', title: 'Mr.', role: 'Sales Executive', pass: '', joined: day(-900), signer: 'Name of manager', srole: 'HR Manager', logo: '' });
+const who = (s) => esc(s.title) + ' ' + B(s.name) + (s.pass ? ', holder of passport number ' + B(s.pass) + ',' : '');
+const Last = (s) => esc(s.title) + ' ' + esc(String(s.name).trim().split(/\s+/).pop() || '');
+
+const salaryLetter = docTool({
+  key: 'salary-certificate', logo: 'Company logo (optional)', note: HONEST,
+  fields: [['from', 'Company letterhead', 'area', { rows: 4 }], ['to', 'Addressed to (bank, embassy...)', 'area', { rows: 4 }], ['date', 'Date', 'date'], ...STAFF, ['currency', 'Currency'], ['purpose', 'Purpose (optional)'], ...SIGNER],
+  lists: [{ id: 'items', label: 'Monthly salary', cols: [['d', 'Part of the salary'], ['p', 'Amount', 'number', 140]], blank: { d: '', p: '' } }],
+  start: () => Object.assign(staff(), { currency: 'AED', purpose: 'opening a bank account', items: [{ d: 'Basic salary', p: 5000 }, { d: 'Housing allowance', p: 2000 }, { d: 'Transport allowance', p: 1000 }] }),
+  name: (s) => 'Salary Certificate ' + s.name,
+  view: (s) => { const c = esc(s.currency) + ' ', t = cents(s.items.reduce((a, r) => a + num(r.p), 0)); return sheet(s, 'SALARY CERTIFICATE', P('This is to certify that ' + who(s) + ' is employed by us as ' + B(s.role) + (long(s.joined) ? ' since ' + B(long(s.joined)) : '') + '. The current monthly salary is as follows:')
+    + table([['Salary'], ['Per month', 1]], s.items.filter((r) => r.d || r.p).map((r) => [esc(r.d), c + money(num(r.p))])) + '<div style="margin:4px 0 16px">' + line('Total per month', c + money(t), 1) + '</div>'
+    + P('This certificate is issued at the request of the employee' + (s.purpose ? ' for the purpose of ' + esc(s.purpose) : '') + ', without any liability on the part of the company.'), true); },
+});
+const NOC = { 'Travel or visa': (s) => 'We have no objection to ' + Last(s) + ' travelling to ' + B(s.detail || 'the country named in the application') + (long(s.a) ? ' from ' + B(long(s.a)) : '') + (long(s.b) ? ' to ' + B(long(s.b)) : '') + '. The employee will return to work with us after this trip.', 'Part-time work': (s) => 'We have no objection to ' + Last(s) + ' taking part-time work with ' + B(s.detail || 'another employer') + ', outside the working hours agreed with us and with the permits the law requires.', 'New employer': (s) => 'We have no objection to ' + Last(s) + ' joining ' + B(s.detail || 'another employer') + ' after the end of employment with us.', 'Driving licence': (s) => 'We have no objection to ' + Last(s) + ' applying for a ' + (esc(s.detail) || 'UAE driving') + ' licence.', 'Study': (s) => 'We have no objection to ' + Last(s) + ' studying at ' + B(s.detail || 'the institution named in the application') + ' outside working hours.', 'Other': (s) => 'We have no objection to ' + (esc(s.detail) || 'the request described in the application') + '.' };
+const noc = docTool({
+  key: 'noc-letter', logo: 'Company logo (optional)', note: HONEST,
+  fields: [['from', 'Company letterhead', 'area', { rows: 4 }], ['to', 'Addressed to', 'area', { rows: 4 }], ['date', 'Date', 'date'], ['kind', 'What the NOC is for', 'pick', { options: Object.keys(NOC) }], ['detail', 'Details: country, company, school or licence'], ['a', 'From (travel only)', 'date'], ['b', 'To (travel only)', 'date'], ...STAFF, ...SIGNER],
+  start: () => Object.assign(staff(), { kind: 'Travel or visa', detail: 'France', a: day(30), b: day(44) }),
+  name: (s) => 'NOC ' + s.name,
+  view: (s) => sheet(s, 'NO OBJECTION CERTIFICATE', P('This is to confirm that ' + who(s) + ' works for our company as ' + B(s.role) + (long(s.joined) ? ' since ' + long(s.joined) : '') + '.') + P((NOC[s.kind] || NOC.Other)(s)) + P('This letter is issued at the request of the employee, without any financial liability on the part of the company. Please contact us if you need more information.'), true),
+});
+const experience = docTool({
+  key: 'experience-certificate', logo: 'Company logo (optional)', note: HONEST,
+  fields: [['from', 'Company letterhead', 'area', { rows: 4 }], ['to', 'Addressed to', 'area', { rows: 4 }], ['date', 'Date', 'date'], ...STAFF, ['left', 'Last working day (empty if still employed)', 'date'], ['work', 'Main duties, one per line', 'area', { rows: 4, wide: true }], ['praise', 'About the employee (optional)', 'area', { rows: 2, wide: true }], ...SIGNER],
+  start: () => Object.assign(staff(), { left: day(0), work: 'Serving customers and preparing quotations\nKeeping client records up to date\nReaching monthly sales targets', praise: 'was reliable, honest and good to work with' }),
+  name: (s) => 'Experience Certificate ' + s.name,
+  view: (s) => sheet(s, 'EXPERIENCE CERTIFICATE', P('This is to certify that ' + who(s) + (s.left ? ' worked' : ' has worked') + ' with us as ' + B(s.role) + (long(s.joined) ? (s.left ? ' from ' : ' since ') + B(long(s.joined)) : '') + (s.left ? ' to ' + B(long(s.left)) : '') + '.')
+    + (s.work.trim() ? P('The main duties ' + (s.left ? 'were' : 'are') + ':') + bullets(s.work) + '<div style="height:13px"></div>' : '') + (s.praise.trim() ? P(Last(s) + ' ' + esc(s.praise.trim().replace(/\.$/, '')) + '.') : '') + P(s.left ? 'We thank ' + Last(s) + ' for the work done and wish every success in the future.' : 'This certificate is issued at the request of the employee.'), true),
+});
+const resign = docTool({
+  key: 'resignation-letter', note: 'Check the notice period in your contract before you send it, and keep proof of the day you sent it.',
+  fields: [['from', 'Your name and contact', 'area', { rows: 3 }], ['to', 'Manager and company', 'area', { rows: 3 }], ['name', 'Name for the signature'], ['role', 'Your job title'], ['date', 'Date of the letter', 'date'], ['notice', 'Notice period in days', 'number'], ['why', 'Reason (optional)'], ['tone', 'Style', 'pick', { options: ['Warm', 'Short and formal'] }]],
+  start: () => ({ from: 'Your Name\nPhone\nEmail', to: 'Manager Name\nCompany Name', name: 'Your Name', role: 'Sales Executive', date: day(0), notice: 30, why: '', tone: 'Warm' }),
+  name: (s) => 'Resignation Letter ' + s.name,
+  view: (s) => { const boss = String(s.to).split('\n')[0].trim(), last = long(plus(s.date, Math.round(num(s.notice)))), warm = s.tone === 'Warm'; return sheet(s, 'Resignation from the position of ' + esc(s.role), P('Dear ' + (esc(boss) || 'Sir or Madam') + ',') + P('Please accept this letter as notice of my resignation from my position as ' + esc(s.role) + '. ' + (num(s.notice) ? 'My notice period is ' + Math.round(num(s.notice)) + ' days, so my last working day will be ' + B(last) + '.' : 'My last working day will be ' + B(last) + '.') + (s.why.trim() ? ' I am leaving because ' + esc(s.why.trim().replace(/\.$/, '')) + '.' : ''))
+    + (warm ? P('Thank you for the trust and support you have given me. I have learned a great deal here and enjoyed working with the team.') : '') + P('Until then I will finish my open work and help to hand over my tasks. ' + (warm ? 'Please also let me know the steps for my final settlement and documents.' : 'Please confirm receipt of this letter and tell me the steps for my final settlement.'))); },
+});
+const LEAVE = { 'Annual leave': 'annual leave', 'Sick leave': 'sick leave', 'Emergency leave': 'emergency leave', 'Maternity leave': 'maternity leave', 'Parental leave': 'parental leave', 'Unpaid leave': 'unpaid leave', 'Study leave': 'study leave', 'School absence': 'leave from school' };
+const leave = docTool({
+  key: 'leave-application', note: 'Attach a medical certificate or other proof if your workplace or school asks for it.',
+  fields: [['from', 'Your name and department (or class)', 'area', { rows: 3 }], ['to', 'Manager or teacher', 'area', { rows: 3 }], ['name', 'Name for the signature'], ['kind', 'Type of leave', 'pick', { options: Object.keys(LEAVE) }], ['date', 'Date of the letter', 'date'], ['a', 'First day of leave', 'date'], ['b', 'Last day of leave', 'date'], ['why', 'Reason'], ['cover', 'Who covers your work (optional)'], ['phone', 'Phone during leave (optional)']],
+  start: () => ({ from: 'Your Name\nSales Department', to: 'Manager Name\nCompany Name', name: 'Your Name', kind: 'Annual leave', date: day(0), a: day(21), b: day(34), why: 'I plan to visit my family', cover: '', phone: '' }),
+  name: (s) => 'Leave Application ' + s.name,
+  view: (s) => { const n = Math.round((Date.parse(s.b) - Date.parse(s.a)) / 864e5) + 1, boss = String(s.to).split('\n')[0].trim(), ok = n > 0; return sheet(s, 'Application for ' + LEAVE[s.kind], P('Dear ' + (esc(boss) || 'Sir or Madam') + ',')
+    + (ok ? P('I would like to request ' + LEAVE[s.kind] + (n === 1 ? ' for one day, on ' + B(long(s.a)) : ' for ' + n + ' days, from ' + B(long(s.a)) + ' to ' + B(long(s.b))) + '.' + (s.why.trim() ? ' The reason is as follows: ' + esc(s.why.trim().replace(/\.$/, '')) + '.' : '') + ' I will be back after ' + long(s.b) + '.') : '<p style="color:#b91c1c">The last day of leave must not be before the first day.</p>')
+    + (s.cover.trim() ? P('While I am away, ' + esc(s.cover.trim()) + ' will cover my work.') : '') + (s.phone.trim() ? P('If something is urgent, you can reach me on ' + esc(s.phone.trim()) + '.') : '') + P('I would be grateful if you could approve this request. Thank you.')); },
+});
+
 export const tools = {
+  'salary-certificate-generator': salaryLetter,
+  'noc-letter-generator': noc,
+  'experience-certificate-generator': experience,
+  'resignation-letter-generator': resign,
+  'leave-application-generator': leave,
   'quotation-maker': quote,
   'receipt-maker': receipt,
   'purchase-order-generator': order,
