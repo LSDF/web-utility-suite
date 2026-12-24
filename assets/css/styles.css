@@ -879,3 +879,121 @@ html.dark .byline a, html.dark .search-empty a { color: var(--brand-400); }
 .wall-count { font-size: 1rem; color: var(--text-dim); }
 .wall-count strong { font-size: 1.4rem; font-weight: 760; font-stretch: 112%; color: var(--text); }
 .nav-count { padding: .1rem .35rem; border-radius: 3px; background: var(--tape); color: var(--tape-ink); font-size: .75rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+
+/* ======= Colour coding (Dec 2026) =======================================
+   Seven colours, one for each kind of work on the homepage wall. The same
+   colour then follows you: icon, category page and tool page. It is set as
+   --tone, from .tone-N on a block or from the icon class (see wus_tone()). */
+.tone-1 { --tone: #ffcb1f; } .tone-2 { --tone: #ff8f63; } .tone-3 { --tone: #56d3aa; } .tone-4 { --tone: #7cc6ff; }
+.tone-5 { --tone: #ff9cc6; } .tone-6 { --tone: #b9a7ff; } .tone-7 { --tone: #c5e34d; }
+.tool-icon-doc, .tool-icon-archive, .tool-icon-laptop { --tone: #ffcb1f; }
+.tool-icon-image, .tool-icon-media { --tone: #ff8f63; }
+.tool-icon-case, .tool-icon-horn, .tool-icon-heart, .tool-icon-ai, .tool-icon-flag { --tone: #56d3aa; }
+.tool-icon-coin, .tool-icon-calc, .tool-icon-sigma, .tool-icon-ruler { --tone: #7cc6ff; }
+.tool-icon-cap, .tool-icon-flask, .tool-icon-text { --tone: #ff9cc6; }
+.tool-icon-code, .tool-icon-shield, .tool-icon-mail, .tool-icon-device { --tone: #b9a7ff; }
+.tool-icon-clock, .tool-icon-pulse, .tool-icon-hammer, .tool-icon-dice { --tone: #c5e34d; }
+
+.tool-icon[class], html.dark .tool-icon[class] { background: var(--tone, #ffcb1f) !important; color: var(--tape-ink); border-radius: 5px; }
+.tool-card .tool-icon { width: 2.5rem; height: 2.5rem; margin-top: 0; }
+.tool-icon-lg { width: 4.5rem; height: 4.5rem; margin-top: 0; }
+.tool-icon-lg svg { width: 2.6rem; height: 2.6rem; }
+.tool-card:hover { background: color-mix(in srgb, var(--tape) 26%, transparent); }
+
+/* homepage: bigger, and it shows itself working */
+.desk .desk-title { font-size: clamp(2.35rem, 5.6vw, 4.35rem); font-weight: 820; line-height: .99; }
+.ask-row { position: relative; }
+.ask input[type="text"] { font-size: 1.45rem; padding-block: 1.35rem; }
+.ask-ghost { position: absolute; left: 1.2rem; right: 12.5rem; top: 0; height: 100%; display: flex; align-items: center; gap: .55rem; overflow: hidden; white-space: nowrap; pointer-events: none; font-size: 1.45rem; font-weight: 550; color: var(--tape-ink); }
+.ask-ghost b { flex: none; padding: .12em .4em; background: var(--tape); font-weight: 800; font-stretch: 112%; border-radius: 3px; animation: stamp .22s cubic-bezier(.2,1.6,.4,1); }
+.ask-ghost i { width: 2px; height: 1.2em; background: currentColor; }
+@keyframes stamp { from { transform: scale(1.35); opacity: 0; } }
+.tape-link { height: 52px; background-size: 100% 18px, 100% 12px, 100% 7px, 100% 100%; font-size: 1.05rem; }
+.tape-link strong { font-size: 1.95rem; }
+.tape-link::before { width: 15.5rem; }
+.tape-in .tape-link { animation: tape-out .95s cubic-bezier(.25,.8,.3,1) both; }
+@keyframes tape-out { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* tools hanging on the board */
+.desk-side h2 { font-size: 1.2rem; }
+.desk-side ul { margin-top: .9rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; columns: auto; }
+.desk-side li { border: 0; }
+.desk-side a { position: relative; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: .9rem; min-height: 8rem; height: 100%; padding: 1.6rem .95rem .85rem; border-radius: 6px; background: var(--tone, #ffcb1f); color: var(--tape-ink); font-weight: 720; font-size: 1.02rem; line-height: 1.2; transform-origin: 50% 12px; }
+.desk-side a::before { content: ''; position: absolute; left: 50%; top: 8px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--steel); box-shadow: inset 0 2px 2px rgba(0,0,0,.5); }
+.desk-side svg { color: var(--tape-ink); width: 2.1rem; height: 2.1rem; }
+.desk-side a:hover span { text-decoration-color: var(--tape-ink); }
+@media (prefers-reduced-motion: no-preference) { .desk-side a:hover, .desk-side a:focus-visible { animation: swing .7s ease-out; } }
+@keyframes swing { 20% { transform: rotate(4deg); } 45% { transform: rotate(-3deg); } 70% { transform: rotate(1.5deg); } 100% { transform: none; } }
+@media (min-width: 480px) and (max-width: 899px) { .desk-side ul { columns: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* the tool wall in solid colour */
+.wall { gap: .75rem; background: none; border: 0; }
+.bay { position: relative; overflow: hidden; background: var(--tone); color: var(--tape-ink); border-radius: 6px; padding: 1.75rem 1.75rem 1.5rem; }
+.bay h3 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.05; font-weight: 800; font-stretch: 116%; letter-spacing: -.02em; color: var(--tape-ink); max-width: 80%; }
+.bay-text { margin-top: .4rem; font-size: 1rem; color: var(--tape-ink); max-width: 75%; }
+.bay-art { position: absolute; right: 1.25rem; top: 1.25rem; }
+.bay-art svg { width: 4.25rem; height: 4.25rem; stroke-width: 1.5; }
+.bay-tools { margin: 1.4rem 0 1.4rem; }
+.bay-tools li { border-top-color: rgba(16,32,30,.28); }
+.bay-tools a { color: var(--tape-ink); font-weight: 620; font-size: 1rem; }
+.bay-tools svg, html.dark .bay-tools svg { color: var(--tape-ink); }
+.bay-tools a:hover span, .bay-cats a:hover { text-decoration-color: var(--tape-ink); }
+.bay-cats { gap: .5rem; }
+.bay-cats a, html.dark .bay-cats a { padding: .4rem .7rem; border-radius: 4px; background: var(--tape-ink); color: #fff; }
+.bay-cats a span { color: var(--tone); font-weight: 700; }
+html.dark .bay { background: color-mix(in srgb, var(--tone) 15%, #0d1c1b); color: var(--text); }
+html.dark .bay h3, html.dark .bay-art, html.dark .bay-tools svg { color: var(--tone); }
+html.dark .bay-text, html.dark .bay-tools a { color: var(--text); }
+html.dark .bay-tools li { border-top-color: color-mix(in srgb, var(--tone) 35%, transparent); }
+html.dark .bay-cats a { background: var(--tone); color: var(--tape-ink); }
+html.dark .bay-cats a span { color: inherit; }
+@media (max-width: 479px) { .bay { padding: 1.3rem 1.1rem; } .bay-art svg { width: 3rem; height: 3rem; } .bay-tools a { font-size: .95rem; } }
+
+/* shop block */
+.promo { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 2rem; margin-top: 3.25rem; background: var(--steel); color: #fff; border-radius: 6px; overflow: hidden; }
+.promo-text { padding: 2.5rem 0 2.5rem 2.25rem; }
+.promo h2 { font-size: clamp(1.7rem, 3.4vw, 2.7rem); line-height: 1.04; font-weight: 800; font-stretch: 116%; letter-spacing: -.022em; }
+.promo p { margin: .9rem 0 1.4rem; max-width: 30rem; font-size: 1.05rem; line-height: 1.6; color: #d3e6e3; }
+.promo-btn { display: inline-block; padding: .85rem 1.4rem; border-radius: 5px; background: var(--tape); color: var(--tape-ink); font-weight: 750; font-size: 1.05rem; }
+.promo-btn:hover { background: #fff; }
+.promo svg { display: block; width: 100%; height: auto; align-self: end; }
+@media (max-width: 767px) { .promo { grid-template-columns: 1fr; gap: 0; } .promo-text { padding: 1.75rem 1.25rem; } .promo svg { width: 88%; margin: 0 0 0 auto; } }
+
+/* page heads: a band of the category's colour from edge to edge */
+.has-tone .page-head { margin-bottom: 1.75rem; border-image: linear-gradient(var(--tone), var(--tone)) fill 0 / 0 / 7rem 100vw 1.75rem 100vw; }
+html.dark .has-tone .page-head { border-image-source: linear-gradient(color-mix(in srgb, var(--tone) 20%, #0a1716), color-mix(in srgb, var(--tone) 20%, #0a1716)); }
+.has-tone .page-title { font-size: clamp(2.1rem, 4.6vw, 3.5rem); line-height: 1.02; font-weight: 810; font-stretch: 116%; letter-spacing: -.028em; }
+html:not(.dark) .has-tone :is(.page-title, .page-intro, .breadcrumb ol, .breadcrumb a, .breadcrumb [aria-current], .page-head .cat-pill, .byline, .byline a) { color: var(--tape-ink); }
+html.dark .has-tone .page-title { color: var(--tone); }
+.has-tone .page-intro { font-size: 1.15rem; }
+.has-tone .byline { font-size: .9rem; }
+.has-tone .byline a { text-decoration: underline; text-underline-offset: 3px; }
+.has-tone .byline-badge { background: var(--tape-ink); color: #fff; }
+html.dark .has-tone .byline-badge { background: var(--tone); color: var(--tape-ink); }
+.has-tone .page-head > .flex { align-items: center; gap: 1.4rem; }
+.has-tone .page-head .tool-icon-lg { background: var(--tape-ink) !important; color: var(--tone); }
+body.has-tone[data-tool] .page-head { margin-bottom: 1.5rem; border-image-outset: 7rem 100vw 6rem 100vw; }
+body.has-tone[data-tool] .tool-panel { box-shadow: 0 20px 40px -26px rgba(10,23,22,.55); }
+.has-tone .page-rail .rail-box:first-child, html.dark .has-tone .page-rail .rail-box:first-child { background: var(--surface); border-top: 0; border-radius: 6px; padding: 1.1rem 1.2rem; }
+@media (max-width: 639px) { .has-tone .page-head > .flex { align-items: flex-start; } .has-tone .page-head .tool-icon-lg { width: 3.25rem; height: 3.25rem; } .has-tone .page-head .tool-icon-lg svg { width: 1.9rem; height: 1.9rem; } .has-tone .page-intro { font-size: 1.04rem; } }
+
+/* guides and news: colour blocks */
+.post-card, html.dark .post-card { border: 0; border-radius: 6px; background: var(--tone, #ffcb1f); padding: 1.35rem 1.25rem 1.4rem; }
+.post-card :is(h2, h3) { font-size: 1.3rem; line-height: 1.14; font-weight: 790; font-stretch: 110%; letter-spacing: -.015em; }
+.post-card, .post-card :is(h2, h3, p, time, span), html.dark .post-card :is(h2, h3, p, time, span) { color: var(--tape-ink); }
+.post-card:hover :is(h2, h3) { text-decoration-color: var(--tape-ink); }
+.post-card:nth-child(7n+1) { --tone: #ffcb1f; } .post-card:nth-child(7n+2) { --tone: #7cc6ff; } .post-card:nth-child(7n+3) { --tone: #ff8f63; } .post-card:nth-child(7n+4) { --tone: #56d3aa; }
+.post-card:nth-child(7n+5) { --tone: #ff9cc6; } .post-card:nth-child(7n+6) { --tone: #c5e34d; } .post-card:nth-child(7n) { --tone: #b9a7ff; }
+.grid:has(> .post-card) { gap: .75rem; }
+html.dark .post-card { filter: saturate(.85) brightness(.9); }
+.section-title { font-size: clamp(1.5rem, 2.4vw, 1.95rem); font-weight: 780; letter-spacing: -.02em; }
+.article-body h2 { font-size: 1.65rem; font-weight: 780; }
+
+@media (max-width: 639px) { .ask input[type="text"], .ask-ghost { font-size: 1.15rem; } .ask-ghost { right: .6rem; left: 1rem; height: 3.95rem; } .tape-link strong { font-size: 1.65rem; } .desk-side a { min-height: 6.75rem; font-size: .97rem; } }
+@media (prefers-reduced-motion: reduce) { .tape-in .tape-link, .ask-ghost b { animation: none; } }
+.has-tone .breadcrumb { position: relative; z-index: 1; }
+html:not(.dark) .has-tone .tool-panel { border-top: 4px solid var(--tape-ink); }
+html.dark body.has-tone[class] .page-head .page-title { color: var(--tone) !important; }
+html.dark .has-tone .page-intro { color: var(--text); }
+html.dark .bay.tone-1 { background: var(--steel); }
+html.dark .has-tone.tone-1 .page-head { border-image-source: linear-gradient(#0b3231, #0b3231); }

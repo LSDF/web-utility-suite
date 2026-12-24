@@ -274,6 +274,15 @@ function wus_icon(string $name, string $class = 'h-5 w-5'): string
     return '<svg class="' . e($class) . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $p . '</svg>';
 }
 
+/** Colour group (1-7) of a category icon. Same groups as the homepage wall and the .tool-icon-* rules in styles.css. */
+function wus_tone(string $icon): int
+{
+    foreach ([1 => 'doc archive laptop', 2 => 'image media', 3 => 'case horn heart ai flag', 4 => 'coin calc sigma ruler', 5 => 'cap flask text', 6 => 'code shield mail device', 7 => 'clock pulse hammer dice'] as $n => $icons) {
+        if (in_array($icon, explode(' ', $icons), true)) { return $n; }
+    }
+    return 1;
+}
+
 /** One tool card (icon, name, description). */
 function wus_tool_card(array $r, bool $showCategory = false): void
 {

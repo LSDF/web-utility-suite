@@ -152,7 +152,7 @@ $breadcrumb = [
 <meta name="theme-color" content="#0b4241">
 <?php include __DIR__ . '/partials/head-common.php'; ?>
 </head>
-<body class="min-h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200">
+<body class="min-h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200 has-tone tone-<?= $isArticle ? crc32((string) $slug) % 7 + 1 : 1 ?>">
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-3 focus:rounded focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
 <?php include __DIR__ . '/partials/topbar.php'; ?>
 <main id="main" class="mx-auto w-full max-w-7xl px-4 pb-12 pt-5 sm:px-6 lg:px-8">

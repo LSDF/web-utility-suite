@@ -188,5 +188,37 @@
   });
   box.querySelectorAll('[data-ask-eg]').forEach(function (b) { b.addEventListener('click', function () { input.value = b.textContent; run(); input.focus(); }); });
   if (input.value) run();
+
+  /* On arrival the box shows what it can do, once: it types a few examples and stamps the answer.
+     It only draws over the empty box, and stops for good as soon as the visitor touches anything. */
+  var ghost = box.querySelector('[data-ask-ghost]'), hold = input.placeholder, demo = ['18% of 240', '5 ft 8 in cm', 'days until 1 June', 'time in Tokyo'], timer;
+  function solve(q) { var s = q.toLowerCase(), a = percent(s) || dates(s) || clock(s) || units(s); return a && a.big; }
+  function stopDemo() { clearTimeout(timer); if (!ghost || ghost.hidden) return; ghost.hidden = true; ghost.textContent = ''; input.placeholder = hold; }
+  function play(n) {
+    if (n >= demo.length) { stopDemo(); return; }
+    var q = demo[n], i = 0, t = d.createElement('span');
+    ghost.textContent = ''; ghost.appendChild(t); ghost.appendChild(d.createElement('i'));
+    (function type() {
+      t.textContent = q.slice(0, ++i);
+      if (i < q.length) { timer = setTimeout(type, 55); return; }
+      timer = setTimeout(function () {
+        var b = d.createElement('b'); b.textContent = solve(q) || ''; ghost.replaceChild(b, ghost.lastChild);
+        timer = setTimeout(function () { play(n + 1); }, 1900);
+      }, 260);
+    })();
+  }
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (ghost && !calm && !input.value && d.activeElement !== input) {
+    var num = box.querySelector('[data-count]'), total = parseInt(num.textContent.replace(/\D/g, ''), 10), t0 = 0;
+    box.classList.add('tape-in');
+    requestAnimationFrame(function step(now) {
+      t0 = t0 || now; var p = Math.min(1, (now - t0) / 950);
+      num.textContent = Math.round(total * (1 - Math.pow(1 - p, 3))).toLocaleString('en-US');
+      if (p < 1) requestAnimationFrame(step);
+    });
+    timer = setTimeout(function () { if (input.value) return; input.placeholder = ''; ghost.hidden = false; play(0); }, 1100);
+    ['pointerdown', 'keydown', 'dragenter'].forEach(function (e) { box.addEventListener(e, stopDemo); });
+    input.addEventListener('focus', stopDemo); input.addEventListener('input', stopDemo);
+  }
   window.__ask = function (q) { input.value = q; run(); var x = out.querySelector('.ask-answer strong'); return x ? x.textContent : hits.map(function (h) { return h.s; }).join(','); };
 })();

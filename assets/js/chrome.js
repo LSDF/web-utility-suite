@@ -292,7 +292,7 @@
       $('[data-desk-note]', desk).textContent = 'Saved in this browser only. "My tools" at the top has the full list.';
       var icon = $('svg', ul).outerHTML;
       var rest = first.filter(function (li) { return own.indexOf($('a', li).getAttribute('href').slice(1)) === -1; });
-      ul.innerHTML = own.map(function (s) { var had = first.filter(function (li) { return $('a', li).getAttribute('href') === '/' + s; })[0]; return had ? had.outerHTML : '<li><a href="/' + esc(s) + '">' + (window.WUS_ICONS && window.WUS_ICONS[bySlug[s].i] || icon) + '<span>' + esc(bySlug[s].n) + '</span></a></li>'; }).join('') + rest.slice(0, 6 - own.length).map(function (li) { return li.outerHTML; }).join('');
+      ul.innerHTML = own.map(function (s) { var had = first.filter(function (li) { return $('a', li).getAttribute('href') === '/' + s; })[0]; return had ? had.outerHTML : '<li class="tone-' + (window.WUS_TONES && window.WUS_TONES[bySlug[s].i] || 1) + '"><a href="/' + esc(s) + '">' + (window.WUS_ICONS && window.WUS_ICONS[bySlug[s].i] || icon) + '<span>' + esc(bySlug[s].n) + '</span></a></li>'; }).join('') + rest.slice(0, 6 - own.length).map(function (li) { return li.outerHTML; }).join('');
     }
   }
 

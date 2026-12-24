@@ -308,7 +308,7 @@ function wus_faq(array $faq): void
 <?php endif; ?>
 </head>
 
-<body class="min-h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200"<?= $isTool ? ' data-tool="' . e($route['slug']) . '"' : '' ?>>
+<body class="min-h-full bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200<?= $isTool || $isHub ? ' has-tone tone-' . wus_tone($cats[$isHub ? $route['hub'] : $route['category']]['icon'] ?? '') : (!$isHome && !$is404 ? ' has-tone tone-1' : '') ?>"<?= $isTool ? ' data-tool="' . e($route['slug']) . '"' : '' ?>>
 
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-3 focus:rounded focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
 
@@ -337,11 +337,12 @@ function wus_faq(array $faq): void
       <?php else: ?>
       <div class="ask" data-ask>
         <div class="ask-row">
+          <span class="ask-ghost" data-ask-ghost aria-hidden="true" hidden></span>
           <label for="ask" class="sr-only">Type a sum, a conversion, a date question or the name of a tool</label>
           <input id="ask" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Try 18% of 240 or compress pdf" data-ask-input>
           <label class="ask-file"><?= wus_icon('file', 'h-5 w-5') ?><span>Choose a file</span><input type="file" class="sr-only" data-ask-file></label>
         </div>
-        <a class="tape tape-link" href="#tools"><strong><?= number_format((int) wus_tool_counts($routes)['{n}']) ?></strong> <span style="position:relative">free tools</span></a>
+        <a class="tape tape-link" href="#tools"><strong data-count><?= number_format((int) wus_tool_counts($routes)['{n}']) ?></strong> <span style="position:relative">free tools</span></a>
         <div class="ask-out hidden" data-ask-out aria-live="polite"></div>
         <p class="ask-try" data-ask-try>Try <?php foreach (['18% of 240', '5 ft 8 in cm', 'days until 1 June', '30% off 84', 'time in Tokyo'] as $t): ?><button type="button" data-ask-eg><?= e($t) ?></button><?php endforeach; ?></p>
       </div>
@@ -351,7 +352,7 @@ function wus_faq(array $faq): void
       <h2 data-desk-title>Good first picks</h2>
       <ul data-desk-list>
         <?php foreach (array_slice($popular, 0, 6) as $p): $ic = $cats[$p['category']]['icon'] ?? 'spark'; ?>
-        <li><a href="/<?= e($p['slug']) ?>"><?= wus_icon($ic, 'h-5 w-5') ?><span><?= e($p['nav']) ?></span></a></li>
+        <li class="tone-<?= wus_tone($ic) ?>"><a href="/<?= e($p['slug']) ?>"><?= wus_icon($ic, 'h-5 w-5') ?><span><?= e($p['nav']) ?></span></a></li>
         <?php endforeach; ?>
       </ul>
       <p data-desk-note>Tools you open or keep show up here, on this device only.</p>
@@ -419,7 +420,8 @@ function wus_faq(array $faq): void
     <?php foreach ($wall as $wi => [$wh, $wp, $wc, $wn]): $wc = array_values(array_filter($wc, static fn ($c) => isset($toolGroups[$c]))); if (!$wc) { continue; }
       $lists = array_map(static fn ($c) => array_values(wus_top_tools($toolGroups[$c], $wn)), $wc); $show = [];
       for ($n = 0; $n < $wn && count($show) < $wn; $n++) { foreach ($lists as $l) { if (isset($l[$n]) && count($show) < $wn) { $show[$l[$n]['slug']] = $l[$n]; } } } ?>
-    <section class="bay bay-<?= $wi + 1 ?>" aria-labelledby="bay-<?= $wi ?>">
+    <section class="bay bay-<?= $wi + 1 ?> tone-<?= $wi + 1 ?>" aria-labelledby="bay-<?= $wi ?>">
+      <span class="bay-art" aria-hidden="true"><?= wus_icon(['file', 'image', 'case', 'coin', 'cap', 'code', 'clock'][$wi], '') ?></span>
       <h3 id="bay-<?= $wi ?>"><?= e($wh) ?></h3>
       <p class="bay-text"><?= e($wp) ?></p>
       <ul class="bay-tools">
@@ -431,6 +433,17 @@ function wus_faq(array $faq): void
   </div>
 </section>
 <?php if ($showAds) { wus_ad('after_tool'); } ?>
+
+<?php if (!$is404 && in_array(env('SHOP_ENABLED', false), [true, 1, '1', 'true'], true)): ?>
+<section class="promo" aria-labelledby="promo-title">
+  <div class="promo-text">
+    <h2 id="promo-title">Skip the blank spreadsheet</h2>
+    <p>Ready-made workbooks for money, stock, staff, projects and menus. Type your numbers and the charts draw themselves.</p>
+    <a class="promo-btn" href="/shop">See the templates</a>
+  </div>
+  <svg viewBox="0 0 520 300" aria-hidden="true"><path fill="#fff" d="M30 34h490v266H30z"/><path fill="#e9efed" d="M30 34h490v34H30z"/><path stroke="#d5dfdc" d="M30 102h490M30 136h490M30 170h490M30 204h490M30 238h490M30 272h490M112 68v232M194 68v232M276 68v232M358 68v232M440 68v232"/><path fill="#ffcb1f" d="M56 190h34v110H56z"/><path fill="#ff8f63" d="M138 160h34v140h-34z"/><path fill="#56d3aa" d="M220 176h34v124h-34z"/><path fill="#7cc6ff" d="M302 128h34v172h-34z"/><path fill="#ff9cc6" d="M384 112h34v188h-34z"/><path fill="#b9a7ff" d="M466 82h34v218h-34z"/><path fill="none" stroke="#10201e" stroke-width="5" stroke-linejoin="round" d="M73 172l82-30 82 14 82-46 82-16 82-30"/></svg>
+</section>
+<?php endif; ?>
 
 <?php if (!$is404): ?>
 <?php site_part('why'); ?>
@@ -683,8 +696,8 @@ function wus_faq(array $faq): void
 
 <?php include __DIR__ . '/partials/footer.php'; ?>
 
-<?php if ($isHome): $ics = []; foreach ($cats as $c) { $ics[$c['icon']] = wus_icon($c['icon'], 'h-5 w-5'); } ?>
-<script>window.WUS_ICONS = <?= json_encode($ics, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;</script>
+<?php if ($isHome): $ics = $tns = []; foreach ($cats as $c) { $ics[$c['icon']] = wus_icon($c['icon'], 'h-5 w-5'); $tns[$c['icon']] = wus_tone($c['icon']); } ?>
+<script>window.WUS_ICONS = <?= json_encode($ics, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>; window.WUS_TONES = <?= json_encode($tns) ?>;</script>
 <?php endif; ?>
 <?php if ($isTool): ?>
 <script>
