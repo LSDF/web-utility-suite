@@ -22,6 +22,10 @@ require_once __DIR__ . '/config/bootstrap.php';
 require_once __DIR__ . '/config/layout.php';
 
 $routes = site_filter_routes(require __DIR__ . '/config/routes.php');
+// Merged or retired pages leave the menus, hubs and search (they answer with a 301 below).
+foreach (array_keys(wus_redirects()) as $gone) {
+    unset($routes[$gone]);
+}
 $routes = array_replace($routes, wus_hub_routes());
 $routes['home'] = wus_fill_tokens($routes['home'], wus_tool_counts($routes));
 
@@ -30,6 +34,7 @@ $routes['home'] = wus_fill_tokens($routes['home'], wus_tool_counts($routes));
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
 $slug = trim((string) $path, '/');
 $slug = strtolower(preg_replace('/[^a-z0-9\-]/i', '', $slug));
+wus_redirect_if_merged($slug);
 
 $isHome = ($slug === '');
 $is404 = false;
@@ -90,9 +95,11 @@ $showAds = !$is404 && !$isHeld && !$isStaticPage && !in_array($route['slug'] ?? 
 
 /* Long-form tool content (how to, uses, tips, extra FAQ) */
 $toolContent = [];
+$explainer = null;
 if ($isTool) {
     $allContent = array_replace(require __DIR__ . '/config/tool-content.php', require __DIR__ . '/config/tool-content-more.php', require __DIR__ . '/config/tool-content-archive.php', require __DIR__ . '/config/tool-content-mac.php', require __DIR__ . '/config/tool-content-pro.php', require __DIR__ . '/config/tool-content-growth.php', require __DIR__ . '/config/tool-content-dec22.php', require __DIR__ . '/config/tool-content-auto.php', require __DIR__ . '/config/tool-content-prompt.php', require __DIR__ . '/config/tool-content-editable-pdf.php', require __DIR__ . '/config/tool-content-top.php', require __DIR__ . '/config/tool-content-work.php', require __DIR__ . '/config/tool-content-uae.php');
     $toolContent = $allContent[$route['slug']] ?? [];
+    $explainer = (require __DIR__ . '/config/tool-explainers.php')[$route['slug']] ?? null;
     if (!empty($toolContent['faq'])) {
         $route['faq'] = array_merge($route['faq'] ?? [], $toolContent['faq']);
     }
@@ -191,6 +198,7 @@ if ($showRail) {
     if (!empty($toolContent['steps'])) { $toc[] = ['how-to', 'How to use it']; }
     if (!empty($toolContent['tips']))  { $toc[] = ['tips', 'Tips']; }
     if (!empty($toolContent['uses']))  { $toc[] = ['uses', 'What people use it for']; }
+    if (!empty($explainer))            { $toc[] = ['explained', $explainer['title']]; }
     $toc[] = ['related', 'What next'];
     if (!empty($route['faq']))         { $toc[] = ['faq', 'FAQ']; }
 }
@@ -667,6 +675,25 @@ function wus_faq(array $faq): void
     <li class="use-item"><?= wus_icon('check', 'h-5 w-5 flex-none text-brand-600 dark:text-brand-400') ?><span><?= e($use) ?></span></li>
     <?php endforeach; ?>
   </ul>
+</section>
+<?php endif; ?>
+
+<?php if (!empty($explainer)): ?>
+<section id="explained" class="section scroll-mt-24">
+  <h2 class="section-title"><?= e($explainer['title']) ?></h2>
+  <div class="mt-4 space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+    <?php foreach ($explainer['paragraphs'] as $para): ?>
+    <p><?= e($para) ?></p>
+    <?php endforeach; ?>
+  </div>
+  <?php if (!empty($explainer['example'])): ?>
+  <h3 class="mt-6 font-semibold text-slate-900 dark:text-white"><?= e($explainer['example']['title']) ?></h3>
+  <ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+    <?php foreach ($explainer['example']['lines'] as $line): ?>
+    <li class="tip"><?= e($line) ?></li>
+    <?php endforeach; ?>
+  </ul>
+  <?php endif; ?>
 </section>
 <?php endif; ?>
 

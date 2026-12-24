@@ -129,7 +129,7 @@ function wus_is_held(array $r): bool
     if (!$on || $slug === '' || isset($reviewed[$slug])) {
         return false;
     }
-    return !empty($r['auto']) || !empty($r['auto_guide']) || !empty($r['kit']) || isset($dec22[$slug]);
+    return !empty($r['auto']) || !empty($r['auto_guide']) || !empty($r['kit']) || isset($dec22[$slug]) || wus_is_held_back($slug);
 }
 
 /** Counts used in the homepage copy: {n}, {client}, {server}. */
