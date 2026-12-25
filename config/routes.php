@@ -364,18 +364,18 @@ $wusRoutes = [
           'category' => 'Company',
           'type' => 'page',
           'nav' => 'About',
-          'title' => 'About Shehanly - Free Online Tools Built by Shehan in Dubai',
+          'title' => 'About Shehanly - Free Online Tools Built by Shehan',
           'h1' => 'About Shehanly',
-          'description' => 'Shehanly is a free online tools site built and run by one person, Shehan Dinushan, a developer in Dubai. Here is why I made it, how the tools work and how the site pays for itself.',
-          'keywords' => 'about shehanly, shehan dinushan, free online tools dubai',
-          'intro' => 'Hi, I am Shehan. I build and run Shehanly by myself from Dubai. It is a collection of free tools for the small jobs that come up every day: converting a PDF, shrinking a photo, working out VAT or gratuity, formatting some JSON.',
+          'description' => 'Shehanly is a free online tools site built and run by one person, Shehan Dinushan, an independent developer. Here is why I made it, how the tools work and how the site pays for itself.',
+          'keywords' => 'about shehanly, shehan dinushan, free online tools',
+          'intro' => 'Hi, I am Shehan. I build and run Shehanly by myself. It is a collection of free tools for the small jobs that come up every day: converting a PDF, shrinking a photo, working out VAT or gratuity, formatting some JSON.',
           'body' => 
           array (
             0 => 
             array (
               'h2' => 'Why I built it',
             ),
-            1 => 'I have a coding background and I work for myself. On a normal week I am building mobile apps, setting up automations for clients and managing social media for restaurants here in the UAE. All of that work is full of small, boring jobs. A client sends a menu as a HEIC photo from their iPhone. A government portal will not accept a PDF over a certain size. Someone needs a price with VAT taken out of it. A JSON response from an API is one long unreadable line.',
+            1 => 'I have a coding background and I work for myself. On a normal week I am building mobile apps, setting up automations for clients and managing social media for restaurants. All of that work is full of small, boring jobs. A client sends a menu as a HEIC photo from their iPhone. A government portal will not accept a PDF over a certain size. Someone needs a price with VAT taken out of it. A JSON response from an API is one long unreadable line.',
             2 => 'Every time, I would search for a tool and land on a site that wanted me to sign up, wait in a queue, watch a countdown or accept a watermark on my own file. Some of them clearly kept a copy of what I uploaded. I got tired of it, so I started building the tools I needed for myself, and then put them online so other people could use them too.',
             3 => 'That is all Shehanly is: the tools I actually use, cleaned up and made free for everyone.',
             4 => 
@@ -383,7 +383,7 @@ $wusRoutes = [
               'h2' => 'What you will find here',
             ),
             5 => 'There are now more than 1,000 tools, grouped by the job they do: PDF and Word converters, image tools, Mac and iPhone helpers, archive converters, calculators, UAE tools, developer utilities, text tools, QR code and barcode generators and a few AI helpers. I add new tools when people ask for them or when I keep needing something that does not exist yet.',
-            6 => 'The UAE tools are there because I live here. The VAT calculator and the end of service gratuity calculator follow the current UAE rules, and I wrote a full guide for each so you can check the numbers yourself instead of just trusting a box on a website.',
+            6 => 'The UAE tools cover the everyday sums people there need. The VAT calculator and the end of service gratuity calculator follow the current UAE rules, and I wrote a full guide for each so you can check the numbers yourself instead of just trusting a box on a website.',
             7 => 
             array (
               'h2' => 'How the tools handle your files',
@@ -438,7 +438,7 @@ $wusRoutes = [
             1 => 
             array (
               0 => 'Who runs Shehanly?',
-              1 => 'Shehan Dinushan, an independent developer based in Dubai, UAE. There is no team; I build and maintain the site on my own, with help from AI tools.',
+              1 => 'Shehan Dinushan, an independent developer. There is no team; I build and maintain the site on my own, with help from AI tools.',
             ),
             2 => 
             array (
