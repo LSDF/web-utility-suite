@@ -25,4 +25,6 @@ return [
     'restaurant-menu-pricing-calculator' => 'food-cost-calculator',
     // 22 Dec 2026: same inputs and outputs as the Dec 21 calculator.
     'barcode-label-sheet-calculator'     => 'barcode-batch-printing-cost-calculator',
+    // 25 Dec 2026: computes and checks the same check digit as the Dec 20 validator.
+    'barcode-checksum-calculator'        => 'barcode-decoder-validator',
 ];
