@@ -17,6 +17,17 @@ foreach (glob($dir . '/*.json') ?: [] as $file) {
     if (isset($gone[$s['slug']]) || !empty($s['disabled']) || ($isApp && !is_file($dir . '/../apps/' . $s['slug'] . '.html'))) {
         continue;
     }
+    if ($s['slug'] === 'cash-runway-calculator') {
+        // Its formula divided by at least 1, so a business in profit saw its cash balance as "months".
+        foreach ($s['outputs'] as &$o) {
+            if (strpos((string) $o['expr'], 'max(1, monthly_expenses - monthly_revenue)') !== false) {
+                $o['expr'] = 'cash_balance / (monthly_expenses - monthly_revenue)';
+                $o['when'] = 'monthly_expenses - monthly_revenue';
+                $o['text'] = 'No limit: income covers your costs';
+            }
+        }
+        unset($o);
+    }
     $out[$s['slug']] = [
         'slug' => $s['slug'], 'category' => $s['category'], 'nav' => $s['nav'],
         'title' => $s['title'] . ' | Shehanly', 'h1' => $s['h1'], 'description' => $s['description'],
