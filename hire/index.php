@@ -129,6 +129,10 @@ body{margin:0}
     <div class="shots">
       <a href="/hire/restaurant/"><img src="/hire/restaurant.jpg" width="1000" height="625" alt="Red Lantern Kitchen, a sample restaurant website with grilled fish on a red table"><h3>Restaurant sample</h3><p>A menu, an order total and table booking.</p></a>
       <a href="/hire/guest-house/"><img src="/hire/guest-house.jpg" width="1000" height="625" alt="Saltwind House, a sample guest house website with a beach house at sunset"><h3>Guest house sample</h3><p>Rooms, dates and the full price of a stay.</p></a>
+      <a href="/hire/shop/"><img src="/hire/shop.jpg" width="1000" height="625" loading="lazy" alt="Odd Kiln, a sample online shop with a shelf of handmade pots"><h3>Online shop sample</h3><p>Products in different colors, a cart and delivery cost.</p></a>
+      <a href="/hire/salon/"><img src="/hire/salon.jpg" width="1000" height="625" loading="lazy" alt="Tansy Row Hair, a sample salon website with a yellow chair and a round mirror"><h3>Hair salon sample</h3><p>Services, stylists, free times and the total price.</p></a>
+      <a href="/hire/tours/"><img src="/hire/tours.jpg" width="1000" height="625" loading="lazy" alt="Highline Day Trips, a sample tour website with a train crossing a bridge at sunrise"><h3>Tour company sample</h3><p>Trips to choose from, with a price for the whole group.</p></a>
+      <a href="/hire/repair-desk/"><img src="/hire/repair-desk.jpg" width="1000" height="625" loading="lazy" alt="Repair desk, a sample business system with a list of repairs, their status and parts in stock"><h3>Business system sample</h3><p>Repairs, customers, stock and the money taken today.</p></a>
     </div>
   </div>
 </section>
