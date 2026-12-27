@@ -85,6 +85,8 @@ export function mountAuto(root, spec) {
       }
       const rows = [];
       for (const o of spec.outputs) {
+        // Optional { when, text }: show plain words while the "when" formula is zero or less.
+        if (o.when && evaluate(o.when, vars) <= 0) { rows.push([o.label, o.text, !!o.highlight]); continue; }
         let v;
         try { v = evaluate(o.expr, vars); } catch (e) { return null; }
         if (!isFinite(v)) return null;
