@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hire Shehanly Digital | Websites, Apps &amp; Business Systems</title>
-<meta name="description" content="Shehanly Digital builds websites, mobile apps and custom business systems for companies worldwide. Clear packages from $250.">
+<meta name="description" content="Shehanly Digital builds websites, mobile apps and business systems, and runs social media pages, for companies worldwide. Clear prices.">
 <link rel="canonical" href="https://shehanly.com/hire/">
 <meta property="og:title" content="Hire Shehanly Digital">
 <meta property="og:description" content="Websites, mobile apps and custom business systems for companies worldwide.">
@@ -27,7 +27,7 @@
     "sameAs": ["https://www.linkedin.com/in/shehandinushan/"]
   },
   "areaServed": "Worldwide",
-  "knowsAbout": ["Web development", "Mobile app development", "Custom business software", "AI automation"],
+  "knowsAbout": ["Web development", "Mobile app development", "Custom business software", "Social media management", "AI automation"],
   "sameAs": ["https://www.linkedin.com/company/shehanly-digital/"]
 }
 </script>
@@ -121,6 +121,7 @@ body{margin:0}
       <div><h3>Websites and online stores</h3><p>Business sites, landing pages and shops that load fast and work well on phones.</p></div>
       <div><h3>Mobile apps</h3><p>Android and iPhone apps from one Flutter codebase, so you don't pay to build the same app twice.</p></div>
       <div><h3>Business systems</h3><p>Booking, ordering, customer records and admin dashboards that replace paper and scattered spreadsheets.</p></div>
+      <div><h3>Social media management</h3><p>We run your Facebook, Instagram and other pages every month. We plan the posts, make the pictures and publish them.</p></div>
       <div><h3>AI automation</h3><p>Connect your email, forms, sheets and chat so routine work gets done with less typing.</p></div>
     </div>
   </div>
@@ -143,6 +144,13 @@ body{margin:0}
   <div class="w"><h2>Website packages</h2><p class="lead">Prices are in US dollars. The time starts when we have your deposit, photos and text.</p>
     <div class="packs"><div class="pack"><h3>Starter</h3><b>$250</b><p>A first website, ready in about 1 week.</p><ul><li>1 long page</li><li>Up to 10 photos</li><li>WhatsApp, call and map buttons</li><li>1 round of changes</li></ul><a class="btn" href="#brief" data-pack="Starter website, $250">Ask about Starter</a></div><div class="pack"><h3>Business</h3><b>$500</b><p>A full menu, rooms or services, in about 2 weeks.</p><ul><li>Up to 5 pages</li><li>Up to 30 photos</li><li>Contact form</li><li>WhatsApp, call and map buttons</li><li>2 rounds of changes</li></ul><a class="btn" href="#brief" data-pack="Business website, $500">Ask about Business</a></div><div class="pack"><h3>Booking</h3><b>$900</b><p>Take bookings or orders online, in about 4 weeks.</p><ul><li>Up to 7 pages</li><li>Up to 50 photos</li><li>Booking or order requests sent to your email</li><li>A page where you change prices yourself</li><li>3 rounds of changes</li></ul><a class="btn" href="#brief" data-pack="Booking website, $900">Ask about Booking</a></div></div>
     <p class="small">You pay half to start and half when the site is ready to go live. Every package works on phones and includes 30 days of free fixes after launch. Your web address and hosting are not included, because you buy them in your own name and always own them. Apps and business systems get their own quote.</p>
+  </div>
+</section>
+
+<section id="social">
+  <div class="w"><h2>Social media management</h2><p class="lead">We run your pages for you. Prices are for one month, in US dollars.</p>
+    <div class="packs"><div class="pack"><h3>Basic</h3><b>$100</b><p>A month, for a page that stays active.</p><ul><li>8 posts a month</li><li>Pictures and text made for you</li><li>You approve every post first</li><li>A report every month</li></ul><a class="btn" href="#brief" data-pack="Social media Basic, $100 a month">Ask about Basic</a></div><div class="pack"><h3>Standard</h3><b>$150</b><p>A month, about 3 posts a week.</p><ul><li>12 posts a month</li><li>Pictures and text made for you</li><li>You approve every post first</li><li>A report every month</li></ul><a class="btn" href="#brief" data-pack="Social media Standard, $150 a month">Ask about Standard</a></div><div class="pack"><h3>Plus</h3><b>$250</b><p>A month, for a business that also wants ads.</p><ul><li>20 posts a month</li><li>Pictures and text made for you</li><li>You approve every post first</li><li>We set up and watch your ads</li><li>A report every month</li></ul><a class="btn" href="#brief" data-pack="Social media Plus, $250 a month">Ask about Plus</a></div></div>
+    <p class="small">The cost of ads is not included. You pay the network directly, and you choose the budget. You add us to your page yourself, so we never need your password, and you can remove us at any time. We don't buy followers, and we can't promise a number of followers or sales.</p>
   </div>
 </section>
 
@@ -178,7 +186,7 @@ body{margin:0}
     <div class="rows">
       <div><h3>What if I want to stop?</h3><p>Write to us 7 days before. You pay only for the work done so far. We take it from your deposit and return what is left. If the work done is worth more than the deposit, you pay the difference.</p></div>
       <div><h3>What if you stop?</h3><p>We return the money for work we haven't done, and give you the finished parts you paid for.</p></div>
-      <div><h3>Who owns the website?</h3><p>You do, once you have paid in full. Your web address, accounts, text and photos are always yours. Free and open tools inside the site keep their own licences.</p></div>
+      <div><h3>Who owns the website and the pages?</h3><p>You do, once you have paid in full. Your web address, accounts, social media pages, text and photos are always yours. Free and open tools inside the site keep their own licences.</p></div>
       <div><h3>What if something breaks?</h3><p>For 30 days after launch, we fix for free anything we built that doesn't work as the quote says.</p></div>
       <div><h3>Is this in writing?</h3><p>Yes. You get a written quote and a client agreement before you pay anything.</p></div>
       <div id="privacy"><h3>How do you handle my details?</h3><p>We keep what you write in the form in our private team system, where only our team can see it. We don't sell it or send you a newsletter. To see, correct or delete your details, email hello@shehanly.com.</p></div>
@@ -200,7 +208,7 @@ body{margin:0}
       <label>Business name (optional)<input name="company" autocomplete="organization" maxlength="120"></label>
       <label>Phone or WhatsApp (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="With the country code"></label>
       <label>Country (optional)<input name="country" autocomplete="country-name" maxlength="60"></label>
-      <label>What do you need?<select name="type" id="sdh-type"><option>Starter website, $250</option><option>Business website, $500</option><option>Booking website, $900</option><option>Online store or other website</option><option>Mobile app</option><option>Business system</option><option>AI automation</option><option>Not sure yet</option></select></label>
+      <label>What do you need?<select name="type" id="sdh-type"><option>Starter website, $250</option><option>Business website, $500</option><option>Booking website, $900</option><option>Online store or other website</option><option>Mobile app</option><option>Business system</option><option>Social media Basic, $100 a month</option><option>Social media Standard, $150 a month</option><option>Social media Plus, $250 a month</option><option>AI automation</option><option>Not sure yet</option></select></label>
       <label>Deadline (optional)<input name="deadline" maxlength="80" placeholder="For example, end of March"></label>
       <label>Budget (optional)<input name="budget" maxlength="80" placeholder="A rough range is fine"></label>
       <label class="f">Describe the project<textarea name="details" maxlength="3000" required placeholder="What should it do, and who will use it?"></textarea></label>
