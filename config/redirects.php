@@ -27,7 +27,7 @@ return [
     'barcode-label-sheet-calculator'     => 'barcode-batch-printing-cost-calculator',
     // 25 Dec 2026: computes and checks the same check digit as the Dec 20 validator.
     'barcode-checksum-calculator'        => 'barcode-decoder-validator',
-    // 27 Dec 2026: the builder remade the 10 Minute Email tool and its guide.
+    // 27 Dec 2026: the auto-builder's "generator" only showed a number; the real inbox is /temp-mail.
     'temp-mail-generator'                => 'temp-mail',
     'temporary-email-generator-guide'    => 'temp-mail-guide',
 ];

@@ -7,14 +7,26 @@
 
 $dir = dirname(__DIR__) . '/storage/autobuild/tools';
 $out = [];
+$gone = require __DIR__ . '/redirects.php'; // retired tools must not come back in menus or the sitemap
 foreach (glob($dir . '/*.json') ?: [] as $file) {
     $s = json_decode((string) file_get_contents($file), true);
     $isApp = is_array($s) && ($s['type'] ?? '') === 'app';
     if (!is_array($s) || empty($s['slug']) || (!$isApp && (empty($s['fields']) || empty($s['outputs'])))) {
         continue;
     }
-    if (!empty($s['disabled']) || ($isApp && !is_file($dir . '/../apps/' . $s['slug'] . '.html'))) {
+    if (isset($gone[$s['slug']]) || !empty($s['disabled']) || ($isApp && !is_file($dir . '/../apps/' . $s['slug'] . '.html'))) {
         continue;
+    }
+    if ($s['slug'] === 'cash-runway-calculator') {
+        // Its formula divided by at least 1, so a business in profit saw its cash balance as "months".
+        foreach ($s['outputs'] as &$o) {
+            if (strpos((string) $o['expr'], 'max(1, monthly_expenses - monthly_revenue)') !== false) {
+                $o['expr'] = 'cash_balance / (monthly_expenses - monthly_revenue)';
+                $o['when'] = 'monthly_expenses - monthly_revenue';
+                $o['text'] = 'No limit: income covers your costs';
+            }
+        }
+        unset($o);
     }
     $out[$s['slug']] = [
         'slug' => $s['slug'], 'category' => $s['category'], 'nav' => $s['nav'],

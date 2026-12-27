@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hire Shehanly Digital | Websites, Apps &amp; Business Systems</title>
-<meta name="description" content="Shehanly Digital builds websites, mobile apps and custom business systems for companies worldwide. Clear packages from $250.">
+<meta name="description" content="Shehanly Digital builds websites, mobile apps and business systems, and runs social media pages, for companies worldwide. Clear prices.">
 <link rel="canonical" href="https://shehanly.com/hire/">
 <meta property="og:title" content="Hire Shehanly Digital">
 <meta property="og:description" content="Websites, mobile apps and custom business systems for companies worldwide.">
@@ -19,7 +19,7 @@
   "name": "Shehanly Digital",
   "url": "https://shehanly.com/hire/",
   "description": "Shehanly Digital builds websites, mobile apps and custom business systems for companies worldwide.",
-  "email": "shehandinushan7@gmail.com",
+  "email": "hello@shehanly.com",
   "founder": {
     "@type": "Person",
     "name": "Shehan Dinushan",
@@ -27,7 +27,7 @@
     "sameAs": ["https://www.linkedin.com/in/shehandinushan/"]
   },
   "areaServed": "Worldwide",
-  "knowsAbout": ["Web development", "Mobile app development", "Custom business software", "AI automation"],
+  "knowsAbout": ["Web development", "Mobile app development", "Custom business software", "Social media management", "AI automation"],
   "sameAs": ["https://www.linkedin.com/company/shehanly-digital/"]
 }
 </script>
@@ -78,6 +78,8 @@ body{margin:0}
 .sdh textarea{min-height:130px;resize:vertical}
 .sdh .side p{color:var(--mute);margin-top:14px;overflow-wrap:anywhere}
 .sdh .note{font-size:15px;color:var(--mute);margin-top:10px}
+.sdh .hp{position:absolute;left:-9999px}
+.sdh .note.bad{color:#a3260b;font-weight:600}.sdh .note.good{color:#17603a;font-weight:600}.sdh .btn[disabled]{opacity:.6;cursor:default}
 .sdh .foot{padding-top:30px;padding-bottom:30px;font-size:15px;color:var(--mute)}
 @media(max-width:760px){
  .sdh .two,.sdh .jobs,.sdh form,.sdh .job.big{grid-template-columns:1fr;gap:22px}
@@ -119,6 +121,7 @@ body{margin:0}
       <div><h3>Websites and online stores</h3><p>Business sites, landing pages and shops that load fast and work well on phones.</p></div>
       <div><h3>Mobile apps</h3><p>Android and iPhone apps from one Flutter codebase, so you don't pay to build the same app twice.</p></div>
       <div><h3>Business systems</h3><p>Booking, ordering, customer records and admin dashboards that replace paper and scattered spreadsheets.</p></div>
+      <div><h3>Social media management</h3><p>We run your Facebook, Instagram and other pages every month. We plan the posts, make the pictures and publish them.</p></div>
       <div><h3>AI automation</h3><p>Connect your email, forms, sheets and chat so routine work gets done with less typing.</p></div>
     </div>
   </div>
@@ -141,6 +144,13 @@ body{margin:0}
   <div class="w"><h2>Website packages</h2><p class="lead">Prices are in US dollars. The time starts when we have your deposit, photos and text.</p>
     <div class="packs"><div class="pack"><h3>Starter</h3><b>$250</b><p>A first website, ready in about 1 week.</p><ul><li>1 long page</li><li>Up to 10 photos</li><li>WhatsApp, call and map buttons</li><li>1 round of changes</li></ul><a class="btn" href="#brief" data-pack="Starter website, $250">Ask about Starter</a></div><div class="pack"><h3>Business</h3><b>$500</b><p>A full menu, rooms or services, in about 2 weeks.</p><ul><li>Up to 5 pages</li><li>Up to 30 photos</li><li>Contact form</li><li>WhatsApp, call and map buttons</li><li>2 rounds of changes</li></ul><a class="btn" href="#brief" data-pack="Business website, $500">Ask about Business</a></div><div class="pack"><h3>Booking</h3><b>$900</b><p>Take bookings or orders online, in about 4 weeks.</p><ul><li>Up to 7 pages</li><li>Up to 50 photos</li><li>Booking or order requests sent to your email</li><li>A page where you change prices yourself</li><li>3 rounds of changes</li></ul><a class="btn" href="#brief" data-pack="Booking website, $900">Ask about Booking</a></div></div>
     <p class="small">You pay half to start and half when the site is ready to go live. Every package works on phones and includes 30 days of free fixes after launch. Your web address and hosting are not included, because you buy them in your own name and always own them. Apps and business systems get their own quote.</p>
+  </div>
+</section>
+
+<section id="social">
+  <div class="w"><h2>Social media management</h2><p class="lead">We run your pages for you. Prices are for one month, in US dollars.</p>
+    <div class="packs"><div class="pack"><h3>Basic</h3><b>$100</b><p>A month, for a page that stays active.</p><ul><li>8 posts a month</li><li>Pictures and text made for you</li><li>You approve every post first</li><li>A report every month</li></ul><a class="btn" href="#brief" data-pack="Social media Basic, $100 a month">Ask about Basic</a></div><div class="pack"><h3>Standard</h3><b>$150</b><p>A month, about 3 posts a week.</p><ul><li>12 posts a month</li><li>Pictures and text made for you</li><li>You approve every post first</li><li>A report every month</li></ul><a class="btn" href="#brief" data-pack="Social media Standard, $150 a month">Ask about Standard</a></div><div class="pack"><h3>Plus</h3><b>$250</b><p>A month, for a business that also wants ads.</p><ul><li>20 posts a month</li><li>Pictures and text made for you</li><li>You approve every post first</li><li>We set up and watch your ads</li><li>A report every month</li></ul><a class="btn" href="#brief" data-pack="Social media Plus, $250 a month">Ask about Plus</a></div></div>
+    <p class="small">The cost of ads is not included. You pay the network directly, and you choose the budget. You add us to your page yourself, so we never need your password, and you can remove us at any time. We don't buy followers, and we can't promise a number of followers or sales.</p>
   </div>
 </section>
 
@@ -170,22 +180,40 @@ body{margin:0}
   </div>
 </section>
 
+<section id="terms">
+  <div class="w two">
+    <h2>Before you decide</h2>
+    <div class="rows">
+      <div><h3>What if I want to stop?</h3><p>Write to us 7 days before. You pay only for the work done so far. We take it from your deposit and return what is left. If the work done is worth more than the deposit, you pay the difference.</p></div>
+      <div><h3>What if you stop?</h3><p>We return the money for work we haven't done, and give you the finished parts you paid for.</p></div>
+      <div><h3>Who owns the website and the pages?</h3><p>You do, once you have paid in full. Your web address, accounts, social media pages, text and photos are always yours. Free and open tools inside the site keep their own licences.</p></div>
+      <div><h3>What if something breaks?</h3><p>For 30 days after launch, we fix for free anything we built that doesn't work as the quote says.</p></div>
+      <div><h3>Is this in writing?</h3><p>Yes. You get a written quote and a client agreement before you pay anything.</p></div>
+      <div id="privacy"><h3>How do you handle my details?</h3><p>We keep what you write in the form in our private team system, where only our team can see it. We don't sell it or send you a newsletter. To see, correct or delete your details, email hello@shehanly.com.</p></div>
+    </div>
+  </div>
+</section>
+
 <section id="brief">
   <div class="w two">
     <div class="side">
       <h2>Tell us about your project</h2>
-      <p>The button opens your email app with everything filled in, ready to send.</p>
-      <p>Prefer to write yourself?<br><a href="mailto:shehandinushan7@gmail.com">shehandinushan7@gmail.com</a></p>
+      <p>Your message goes straight to our team. We answer by email.</p>
+      <p>Prefer to write yourself?<br><a href="mailto:hello@shehanly.com">hello@shehanly.com</a></p>
       <p><a href="https://www.linkedin.com/company/shehanly-digital/">Message us on LinkedIn</a></p>
     </div>
-    <form id="sdh-form">
-      <label>Your name<input name="name" autocomplete="name" required></label>
-      <label>Company (optional)<input name="company" autocomplete="organization"></label>
-      <label>What do you need?<select name="type" id="sdh-type"><option>Starter website, $250</option><option>Business website, $500</option><option>Booking website, $900</option><option>Online store or other website</option><option>Mobile app</option><option>Business system</option><option>AI automation</option><option>Not sure yet</option></select></label>
-      <label>Deadline (optional)<input name="deadline" placeholder="For example, end of March"></label>
-      <label class="f">Budget (optional)<input name="budget" placeholder="A rough range is fine"></label>
-      <label class="f">Describe the project<textarea name="details" required placeholder="What should it do, and who will use it?"></textarea></label>
-      <div class="f"><button class="btn" type="submit">Write the email</button><p class="note" id="sdh-note" role="status"></p></div>
+    <form id="sdh-form" method="post" action="https://team.shehanly.com/lead.php">
+      <label>Your name<input name="name" autocomplete="name" maxlength="80" required></label>
+      <label>Your email<input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+      <label>Business name (optional)<input name="company" autocomplete="organization" maxlength="120"></label>
+      <label>Phone or WhatsApp (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="With the country code"></label>
+      <label>Country (optional)<input name="country" autocomplete="country-name" maxlength="60"></label>
+      <label>What do you need?<select name="type" id="sdh-type"><option>Starter website, $250</option><option>Business website, $500</option><option>Booking website, $900</option><option>Online store or other website</option><option>Mobile app</option><option>Business system</option><option>Social media Basic, $100 a month</option><option>Social media Standard, $150 a month</option><option>Social media Plus, $250 a month</option><option>AI automation</option><option>Not sure yet</option></select></label>
+      <label>Deadline (optional)<input name="deadline" maxlength="80" placeholder="For example, end of March"></label>
+      <label>Budget (optional)<input name="budget" maxlength="80" placeholder="A rough range is fine"></label>
+      <label class="f">Describe the project<textarea name="details" maxlength="3000" required placeholder="What should it do, and who will use it?"></textarea></label>
+      <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website2" tabindex="-1" autocomplete="off"></label></div>
+      <div class="f"><button class="btn" type="submit">Send to our team</button><p class="note" id="sdh-note" role="status"></p><p class="note">We use your details only to answer you. <a href="#privacy">How we handle them</a></p></div>
     </form>
   </div>
 </section>
@@ -194,15 +222,18 @@ body{margin:0}
 </div>
 <script>
 document.querySelectorAll('[data-pack]').forEach(function(a){a.addEventListener('click',function(){document.getElementById('sdh-type').value=a.dataset.pack})});
-document.getElementById('sdh-form').addEventListener('submit',function(e){
-  e.preventDefault();
-  var d=new FormData(this),g=function(k){return (d.get(k)||'').toString().trim()};
-  var lines=['Name: '+g('name')];
-  [['Company','company'],['Need','type'],['Deadline','deadline'],['Budget','budget']].forEach(function(p){if(g(p[1]))lines.push(p[0]+': '+g(p[1]))});
-  lines.push('',g('details'));
-  location.href='mailto:shehandinushan7@gmail.com?subject='+encodeURIComponent('Project enquiry: '+g('type'))+'&body='+encodeURIComponent(lines.join('\r\n'));
-  document.getElementById('sdh-note').textContent="Your email app should open now. If it doesn't, email shehandinushan7@gmail.com.";
-});
+(function(){
+  var f=document.getElementById('sdh-form'),n=document.getElementById('sdh-note'),b=f.querySelector('button');
+  function say(t,c){n.textContent=t;n.className='note '+c}
+  if(/[?&]sent=1/.test(location.search))say('Thank you. We have your message and will answer by email.','good');
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var d=new FormData(f);d.append('js','1');b.disabled=true;say('Sending...','');
+    fetch(f.action,{method:'POST',body:d}).then(function(r){return r.json()}).then(function(x){
+      say(x.msg,x.ok?'good':'bad');if(x.ok)f.reset();
+    }).catch(function(){say("Your message was not sent. Please email hello@shehanly.com.",'bad')}).then(function(){b.disabled=false});
+  });
+})();
 </script>
 </body>
 </html>
