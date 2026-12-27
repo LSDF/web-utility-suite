@@ -13,6 +13,7 @@ $cats = wus_categories();
         <a href="/" class="flex items-center gap-2 font-bold text-slate-900 dark:text-white"><span class="logo-mark" aria-hidden="true">SH</span><span class="logo-word"><?= e($siteName) ?></span></a>
         <p class="mt-3 max-w-xs text-sm leading-relaxed text-slate-600 dark:text-slate-400">Free online tools that work instantly. No sign-up, no watermark, and most tools never send your data anywhere.</p>
         <p class="mt-4 text-sm"><a href="/contact" class="font-semibold text-brand-600 hover:underline dark:text-brand-400">Suggest a tool &rarr;</a></p>
+        <p class="mt-4 text-sm text-slate-600 dark:text-slate-400">Need a website or app for your business? <a href="/hire/" class="font-semibold text-brand-600 hover:underline dark:text-brand-400">See our prices &rarr;</a></p>
       </div>
       <div class="grid gap-8 sm:grid-cols-3 lg:grid-cols-5">
         <?php foreach ($toolGroups as $category => $items): ?>
@@ -32,6 +33,7 @@ $cats = wus_categories();
             <li><a href="/about">About</a></li>
             <li><a href="/shehan-dinushan">Shehan Dinushan</a></li>
             <li><a href="/contact">Contact</a></li>
+            <li><a href="/hire/">Hire us</a></li>
             <?php foreach (site_pages() as $sp): ?><li><a href="/<?= e($sp['slug']) ?>"><?= e($sp['nav']) ?></a></li><?php endforeach; ?>
             <li><a href="/blog">Blog</a></li>
             <li><a href="/education-guides">Education guides</a></li>
