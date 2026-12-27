@@ -31,6 +31,22 @@ require_once __DIR__ . '/promote.php';
 const AUTO_CATEGORIES = ['Calculators', 'UAE Tools', 'Business & Daily Tools', 'Marketing Tools', 'Social Media Tools', 'Developer Utilities', 'Text Tools'];
 const AUTO_BANNED = '/\b(hack|hacking|crack|keygen|spy|spying|track (someone|a phone|location)|stalk|malware|virus|phishing kit|gambl|casino|betting|porn|adult|escort|drug|weapon|gun|explosive|torrent|download (youtube|instagram|tiktok) videos?|fake (id|document|receipt|invoice)|bypass|jailbreak|crypto signal|guaranteed (profit|return))/i';
 
+/** Things a formula or an offline sandbox can only pretend to do. */
+const AUTO_NEEDS_SERVER = '/\b(temp(orary)?[ -]?(e?-?mail|inbox)|disposable (e?-?mail|inbox)|(10|ten)[ -]?minute (e?-?mail|inbox)|burner (e?-?mail|number|phone)|virtual (phone )?number|receive sms)/i';
+/** Tools people expect to hand them something; formulas only give numbers. */
+const AUTO_NOT_A_FORMULA = '/\b(generators?|makers?|creators?|pickers?|builders?|decoders?|encoders?|validators?|formatters?|editors?)\b/i';
+
+function auto_reject_fake(array $s, bool $formula): void
+{
+    $name = str_replace('-', ' ', (string) ($s['slug'] ?? '')) . ' | ' . ($s['nav'] ?? '') . ' | ' . ($s['h1'] ?? '');
+    if (preg_match(AUTO_NEEDS_SERVER, $name)) {
+        throw new InvalidArgumentException('this tool needs a real server and would only pretend to work');
+    }
+    if ($formula && preg_match(AUTO_NOT_A_FORMULA, $name)) {
+        throw new InvalidArgumentException('a formula tool only gives numbers, so it cannot be a generator, maker or similar');
+    }
+}
+
 function auto_dir(string $sub): string
 {
     $d = WUS_ROOT . '/storage/autobuild/' . $sub;
@@ -346,6 +362,7 @@ function auto_faq($v, int $min): array
 /** Validates an AI tool spec. Returns the cleaned spec or throws. */
 function auto_validate_tool(array $s, array $existing): array
 {
+    auto_reject_fake($s, true);
     $slug = strtolower(trim((string) ($s['slug'] ?? '')));
     if (!preg_match('/^[a-z0-9]+(-[a-z0-9]+){1,6}$/', $slug) || strlen($slug) > 60) {
         throw new InvalidArgumentException('bad slug');
@@ -587,6 +604,7 @@ const APP_BANNED_MARKUP = '/<\s*(iframe|frame|frameset|object|embed|applet|link|
 
 function auto_validate_app(array $s, array $existing): array
 {
+    auto_reject_fake($s, false);
     $slug = strtolower(trim((string) ($s['slug'] ?? '')));
     if (!preg_match('/^[a-z0-9]+(-[a-z0-9]+){1,6}$/', $slug) || strlen($slug) > 60 || isset($existing[$slug]) || is_file(auto_dir('tools') . "/$slug.json")) {
         throw new InvalidArgumentException('bad or duplicate slug ' . $slug);
@@ -684,6 +702,12 @@ function auto_build_requested(string $request, string $mode = 'auto', bool $with
     }
     if ($mode === 'auto') {
         $mode = preg_match('/\b(calculat|calc|cost|price|pricing|profit|margin|rate|percent|%|tax|vat|salary|loan|interest|budget|roi|fee|commission|break.?even|converter? .*(unit|currency))/i', $request) ? 'tool' : 'app';
+    }
+    if (preg_match(AUTO_NEEDS_SERVER, $request)) {
+        return ['I can\'t build that one: it needs a real mail or phone server, so it would only pretend to work. The working inbox is at /temp-mail.', []];
+    }
+    if ($mode === 'tool' && preg_match(AUTO_NOT_A_FORMULA, $request)) {
+        $mode = 'app'; // formulas only give numbers
     }
     $made = [];
     $promos = [];

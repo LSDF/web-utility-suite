@@ -30,6 +30,7 @@ $routes['home'] = wus_fill_tokens($routes['home'], wus_tool_counts($routes));
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
 $slug = trim((string) $path, '/');
 $slug = strtolower(preg_replace('/[^a-z0-9\-]/i', '', $slug));
+wus_redirect_if_merged($slug);
 
 $isHome = ($slug === '');
 $is404 = false;
