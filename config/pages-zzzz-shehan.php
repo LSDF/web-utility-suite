@@ -80,7 +80,7 @@ return [
             ['h2' => 'Which Shehanly tools stay on your device'],
             'Almost all of them. The image tools, PDF and Word tools, archive converters, calculators, text tools, developer tools, QR and barcode generators, password and hash generators all run inside the page. Your file or text is never sent anywhere.',
             'A few tools work through this site because they cannot work any other way:',
-            ['ul' => ['10 Minute Email: the inbox lives with a mail provider, so your browser asks this site for new messages.', 'IP and DNS Lookup: the lookup is made from the server because a browser cannot query DNS directly.', 'AI tools (Text Summarizer, Code Explainer, Restaurant Caption Generator): your text is sent to an AI model to get the answer.']],
+            ['ul' => ['Temp Mail Generator: the inbox lives with a mail provider, so your browser asks this site for new messages.', 'IP and DNS Lookup: the lookup is made from the server because a browser cannot query DNS directly.', 'AI tools (Text Summarizer, Code Explainer, Restaurant Caption Generator): your text is sent to an AI model to get the answer.']],
             'For those, what you send is used to answer you and is not stored. Each tool page says this clearly, and the privacy policy has the details.',
             ['h2' => 'How to check any tool yourself in 30 seconds'],
             'You do not have to trust me or any other site. You can watch what a page does.',
@@ -119,7 +119,7 @@ return [
             ['How can I tell if an online tool uploads my file?', 'Open your browser developer tools, go to the Network tab and use the tool. If no request carries your file or text to a server, it ran on your device.'],
             ['Is it safe to use free online converters?', 'It depends on the site. Prefer tools that run in your browser, do not ask for an account and explain what happens to your files.'],
             ['Does blacking out text in a PDF hide it?', 'Not always. A black box drawn on top often leaves the text underneath. Delete the text or use a real redaction feature before you share.'],
-            ['Which Shehanly tools use a server?', 'Only the 10 Minute Email, IP and DNS Lookup and the AI tools. Everything else runs on your device.'],
+            ['Which Shehanly tools use a server?', 'Only the Temp Mail Generator, IP and DNS Lookup and the AI tools. Everything else runs on your device.'],
         ],
     ]),
 

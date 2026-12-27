@@ -86,11 +86,11 @@ $wusRoutes = [
         'temp-mail' => [
             'slug' => 'temp-mail',
             'category' => 'Privacy & Communication',
-            'nav' => '10 Minute Email',
+            'nav' => 'Temp Mail Generator',
             'title' => '10 Minute Temporary Email Generator - Disposable Inbox',
             'h1' => '10 minute temporary email',
             'description' => 'Generate a disposable email address that self destructs after 10 minutes. Receive confirmation links without giving away your real inbox or your personal data.',
-            'keywords' => 'temporary email, disposable email, 10 minute mail, throwaway inbox',
+            'keywords' => 'temp mail generator, temp mail, temporary email, disposable email, 10 minute mail, throwaway inbox',
             'intro' => 'Create a throwaway inbox, use it for a signup or a download link, and let it expire. Messages are polled through our server so the upstream mail provider never sees your IP address.',
             'faq' => [
                 ['How long does the address live?', 'Ten minutes by default. Press Extend to add another ten minutes while the tab is open.'],

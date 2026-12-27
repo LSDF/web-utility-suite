@@ -20,4 +20,6 @@ return [
     'wifi-qr-code-guide'                 => 'qr-code-guide',
     // 19 Dec 2026: the auto-builder wrote two guides on the same topic.
     'restaurant-caption-writing-guide'   => 'restaurant-caption-generator-guide',
+    // 27 Dec 2026: the auto-builder's "generator" only showed a number; the real inbox is /temp-mail.
+    'temp-mail-generator'                => 'temp-mail',
 ];

@@ -1,6 +1,6 @@
 <?php
 /**
- * api/tempmail.php - disposable inbox proxy (default provider: mail.tm)
+ * api/tempmail.php - disposable inbox proxy (mail.tm, with Guerrilla Mail as backup)
  * ---------------------------------------------------------------------------
  * POST { "action": "create" }
  * POST { "action": "messages", "token": "...", "id": "..." }
@@ -29,17 +29,89 @@ switch ($action) {
 
 /* -------------------------------------------------------------- functions */
 
+/** First public mail.tm domain, or '' when it has none (it runs out now and then). */
 function pick_domain(string $base): string
 {
     $res = http_json('GET', $base . '/domains?page=1');
-    $domains = $res['json']['hydra:member'] ?? $res['json'] ?? [];
+    $domains = $res['json']['hydra:member'] ?? $res['json']['member'] ?? $res['json'] ?? [];
 
-    foreach ($domains as $domain) {
-        if (!empty($domain['isActive']) && empty($domain['isPrivate'])) {
+    foreach (is_array($domains) ? $domains : [] as $domain) {
+        if (is_array($domain) && !empty($domain['isActive']) && empty($domain['isPrivate'])) {
             return (string) $domain['domain'];
         }
     }
-    fail('No disposable mail domain is available right now. Please retry.', 503);
+    return '';
+}
+
+/* Backup provider: Guerrilla Mail. Its tokens carry a "gm." prefix so later
+ * calls know where the inbox lives. The visitor's IP is never passed on. */
+
+function gm_call(string $fn, array $params = []): array
+{
+    $query = http_build_query(['f' => $fn, 'ip' => '127.0.0.1', 'agent' => 'Shehanly'] + $params);
+    $res = http_json('GET', 'https://api.guerrillamail.com/ajax.php?' . $query, null, [], 20);
+    return $res['status'] >= 200 && $res['status'] < 300 && is_array($res['json']) ? $res['json'] : [];
+}
+
+function gm_sid(string $token): string
+{
+    return strpos($token, 'gm.') === 0 ? substr($token, 3) : '';
+}
+
+function gm_create(): array
+{
+    $j = gm_call('get_email_address', ['lang' => 'en']);
+    $address = (string) ($j['email_addr'] ?? '');
+    $sid = (string) ($j['sid_token'] ?? '');
+    if (!filter_var($address, FILTER_VALIDATE_EMAIL) || !preg_match('/^[A-Za-z0-9\-_]+$/', $sid)) {
+        error_log('[tempmail] backup provider gave no address');
+        fail('Could not create a disposable inbox right now. Please try again in a minute.', 503);
+    }
+    return ['address' => $address, 'id' => '', 'token' => 'gm.' . $sid];
+}
+
+function gm_plain(string $v): string
+{
+    return html_entity_decode($v, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+}
+
+function gm_messages(string $sid): array
+{
+    $j = gm_call('check_email', ['seq' => 0, 'sid_token' => $sid]);
+    $out = [];
+    foreach (is_array($j['list'] ?? null) ? $j['list'] : [] as $item) {
+        $from = (string) ($item['mail_from'] ?? '');
+        if ($from === 'no-reply@guerrillamail.com') {
+            continue; // the provider's own welcome message
+        }
+        $out[] = [
+            'id'      => (string) ($item['mail_id'] ?? ''),
+            'subject' => gm_plain((string) ($item['mail_subject'] ?? '')),
+            'from'    => gm_plain($from),
+            'date'    => !empty($item['mail_timestamp']) ? date('H:i:s', (int) $item['mail_timestamp']) : '',
+            'seen'    => !empty($item['mail_read']),
+        ];
+    }
+    return ['messages' => $out];
+}
+
+/** HTML mail to plain text, keeping link addresses so confirmation links still work. */
+function gm_text(string $html): string
+{
+    $html = preg_replace('#<(style|script|head)\b.*?</\1>#is', '', $html) ?? '';
+    $html = preg_replace('#<a\b[^>]*?href=["\'](https?://[^"\']+)["\'][^>]*>(.*?)</a>#is', '$2 ( $1 )', $html) ?? $html;
+    $html = preg_replace('#<br\s*/?>|</(p|div|tr|h[1-6]|li)>#i', "\n", $html) ?? $html;
+    $text = gm_plain(strip_tags($html));
+    return trim(preg_replace("/[ \t]*\n\s*\n\s*/", "\n\n", $text) ?? $text);
+}
+
+function gm_message(string $sid, string $id): array
+{
+    $j = gm_call('fetch_email', ['email_id' => $id, 'sid_token' => $sid]);
+    if (empty($j['mail_id'])) {
+        fail('Could not load that message.', 502);
+    }
+    return ['id' => $id, 'subject' => gm_plain((string) ($j['mail_subject'] ?? '')), 'text' => gm_text((string) ($j['mail_body'] ?? ''))];
 }
 
 function random_local_part(): string
@@ -50,6 +122,9 @@ function random_local_part(): string
 function create_inbox(string $base): array
 {
     $domain  = pick_domain($base);
+    if ($domain === '') {
+        return gm_create();
+    }
     $address = random_local_part() . '@' . $domain;
     $password = bin2hex(random_bytes(16));
 
@@ -60,7 +135,7 @@ function create_inbox(string $base): array
 
     if ($created['status'] < 200 || $created['status'] >= 300) {
         error_log('[tempmail] account creation failed: ' . $created['status']);
-        fail('Could not create a disposable inbox right now.', 502);
+        return gm_create();
     }
 
     $auth = http_json('POST', $base . '/token', [
@@ -70,7 +145,7 @@ function create_inbox(string $base): array
 
     $token = $auth['json']['token'] ?? '';
     if ($token === '') {
-        fail('Inbox created but authentication failed. Please try again.', 502);
+        return gm_create();
     }
 
     return [
@@ -92,6 +167,9 @@ function guard_token(string $token): void
 function list_messages(string $base, string $token): array
 {
     guard_token($token);
+    if (gm_sid($token) !== '') {
+        return gm_messages(gm_sid($token));
+    }
 
     $res = http_json('GET', $base . '/messages?page=1', null, ['Authorization: Bearer ' . $token], 20);
     if ($res['status'] === 401) {
@@ -121,6 +199,9 @@ function read_message(string $base, string $token, string $id): array
     guard_token($token);
     if ($id === '' || !preg_match('/^[A-Za-z0-9\-_]+$/', $id)) {
         fail('Invalid message id.', 422);
+    }
+    if (gm_sid($token) !== '') {
+        return gm_message(gm_sid($token), $id);
     }
 
     $res = http_json('GET', $base . '/messages/' . rawurlencode($id), null, ['Authorization: Bearer ' . $token], 20);

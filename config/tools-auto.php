@@ -7,13 +7,14 @@
 
 $dir = dirname(__DIR__) . '/storage/autobuild/tools';
 $out = [];
+$gone = require __DIR__ . '/redirects.php'; // retired tools must not come back in menus or the sitemap
 foreach (glob($dir . '/*.json') ?: [] as $file) {
     $s = json_decode((string) file_get_contents($file), true);
     $isApp = is_array($s) && ($s['type'] ?? '') === 'app';
     if (!is_array($s) || empty($s['slug']) || (!$isApp && (empty($s['fields']) || empty($s['outputs'])))) {
         continue;
     }
-    if (!empty($s['disabled']) || ($isApp && !is_file($dir . '/../apps/' . $s['slug'] . '.html'))) {
+    if (isset($gone[$s['slug']]) || !empty($s['disabled']) || ($isApp && !is_file($dir . '/../apps/' . $s['slug'] . '.html'))) {
         continue;
     }
     $out[$s['slug']] = [
