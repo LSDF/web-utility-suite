@@ -28,6 +28,10 @@ foreach (glob($dir . '/*.json') ?: [] as $file) {
         }
         unset($o);
     }
+    // Older generated texts named a city. Tools about the UAE keep their own names.
+    foreach (['description', 'intro'] as $k) {
+        $s[$k] = str_replace(' by Shehan in Dubai', ' by Shehan', (string) ($s[$k] ?? ''));
+    }
     $out[$s['slug']] = [
         'slug' => $s['slug'], 'category' => $s['category'], 'nav' => $s['nav'],
         'title' => $s['title'] . ' | Shehanly', 'h1' => $s['h1'], 'description' => $s['description'],
