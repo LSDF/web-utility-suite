@@ -64,7 +64,7 @@ $blogBody = array_values(array_filter($blogBody, static fn ($b) => $b !== 'New g
 
 $blog = $previousBlog;
 $blog['description'] = 'Practical guides written by Shehan, the developer behind Shehanly: UAE gratuity and VAT, iPhone photos, image and PDF compression, safe file conversion, passwords and everyday developer tools.';
-$blog['intro'] = 'Plain, practical guides from me, Shehan. I build Shehanly on my own from Dubai, and I write here about the everyday problems the tools are made for.';
+$blog['intro'] = 'Plain, practical guides from me, Shehan. I build Shehanly on my own, and I write here about the everyday problems the tools are made for.';
 $blog['body'] = $blogBody;
 
 return [
