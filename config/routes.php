@@ -368,7 +368,7 @@ $wusRoutes = [
           'h1' => 'About Shehanly',
           'description' => 'Shehanly is a free online tools site built and run by one person, Shehan Dinushan, an independent developer. Here is why I made it, how the tools work and how the site pays for itself.',
           'keywords' => 'about shehanly, shehan dinushan, free online tools',
-          'intro' => 'Hi, I am Shehan. I build and run Shehanly by myself. It is a collection of free tools for the small jobs that come up every day: converting a PDF, shrinking a photo, working out VAT or gratuity, formatting some JSON.',
+          'intro' => 'Hi, I am Shehan. I build and run the free tools on Shehanly. It is a collection of free tools for the small jobs that come up every day: converting a PDF, shrinking a photo, working out VAT or gratuity, formatting some JSON.',
           'body' => 
           array (
             0 => 
@@ -440,7 +440,7 @@ $wusRoutes = [
             1 => 
             array (
               0 => 'Who runs Shehanly?',
-              1 => 'Shehan Dinushan, an independent developer. There is no team; I build and maintain the site on my own, with help from AI tools.',
+              1 => 'Shehan Dinushan, an independent developer. I build and maintain the free tools myself, with help from AI tools. For client work, I lead a small team called Shehanly Digital.',
             ),
             2 => 
             array (
