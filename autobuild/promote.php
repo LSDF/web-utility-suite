@@ -96,7 +96,7 @@ function promo_hashtags(string $keywords, string $category): string
         }
     }
     $tags[] = '#' . preg_replace('/[^a-z0-9]/i', '', ucwords(strtolower($category)));
-    $tags = array_merge($tags, ['#FreeTools', '#Shehanly', '#Dubai', '#UAE']);
+    $tags = array_merge($tags, ['#FreeTools', '#Shehanly']);
     return implode(' ', array_unique($tags));
 }
 

@@ -510,7 +510,7 @@ $wusRoutes = [
             'body' => [
                 'Last updated: 19 December 2026.',
                 ['h2' => 'Who runs this site'],
-                'Shehanly (shehanly.com) is an independent website run by Shehan Dinushan from Dubai, UAE. For any privacy question, email shehandinushan7@gmail.com or use the contact page.',
+                'Shehanly (shehanly.com) is an independent website run by Shehan Dinushan. For any privacy question, email shehandinushan7@gmail.com or use the contact page.',
                 ['h2' => 'Tools that run in your browser'],
                 'Most tools (the PDF, image, audio and archive tools, the calculators, encoders, formatters, generators and text tools) process what you give them inside your browser tab. Your files and text are not sent to our server and disappear when you close or refresh the tab.',
                 'Some newer tools were built by the site with the help of AI and run in a locked-down sandbox inside the page. They cannot read your cookies or other pages, and cannot send anything over the internet.',
