@@ -400,7 +400,9 @@ $wusRoutes = [
             array (
               'h2' => 'Who is behind it',
             ),
-            14 => 'Shehanly is not a company with a team. It is me, Shehan Dinushan. I build the tools, publish the guides and answer the emails, and I use AI tools to help with the code and the drafts. If something is broken, wrong or confusing, I am the person who will fix it.',
+            14 => 'Shehanly is run by me, Shehan Dinushan. I build the free tools on this site myself, publish the guides and answer the emails, and I use AI tools to help with the code and the drafts. If something is broken, wrong or confusing, I am the person who will fix it.',
+            'digital' => 'For client work, I lead Shehanly Digital, a small online team. We build websites, Android apps and business systems, and manage social media pages for clients worldwide. You get one contact person from start to finish.',
+            'digital-link' => ['link' => ['href' => '/hire/', 'text' => 'See our services and prices']],
             15 => 'If a tool does not work for you, if you spot a mistake in a guide, or if there is a tool you wish existed, email me at shehandinushan7@gmail.com. I read every message.',
             'profile' => ['link' => ['href' => '/shehan-dinushan', 'text' => 'More about Shehan Dinushan and the work I take on']],
             16 => 
