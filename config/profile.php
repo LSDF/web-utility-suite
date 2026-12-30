@@ -2,16 +2,15 @@
 /** /shehan-dinushan - who runs the site, the work he takes on, and Person data for search engines. */
 return [
     'slug' => 'shehan-dinushan', 'category' => 'Company', 'type' => 'page', 'nav' => 'Shehan Dinushan',
-    'title' => 'Shehan Dinushan - Software Developer in Dubai | Web, Apps, AI',
+    'title' => 'Shehan Dinushan - Software Developer | Web, Apps, AI',
     'h1' => 'Shehan Dinushan',
-    'description' => 'Shehan Dinushan is a software developer in Dubai. He builds websites, mobile apps, AI automations and browser tools, and checks small websites for security problems.',
-    'keywords' => 'shehan dinushan, software developer dubai, prompt engineer, web developer, flutter developer, website security check',
-    'intro' => 'I am a software developer in Dubai. I build websites, mobile apps and AI automations, and I made Shehanly, the site you are on now.',
-    'updated' => '2026-12-23',
+    'description' => 'Shehan Dinushan is a software developer. He builds websites, mobile apps, AI automations and browser tools, and checks small websites for security problems.',
+    'keywords' => 'shehan dinushan, software developer, prompt engineer, web developer, flutter developer, website security check',
+    'intro' => 'I am a software developer. I build websites, mobile apps and AI automations, and I made Shehanly, the site you are on now.',
+    'updated' => '2026-12-29',
     'person' => [
         'name' => 'Shehan Dinushan', 'jobTitle' => 'Software Developer',
-        'description' => 'Software developer in Dubai building websites, mobile apps, AI automations and free online tools.',
-        'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Dubai', 'addressCountry' => 'AE'],
+        'description' => 'Software developer building websites, mobile apps, AI automations and free online tools.',
         'knowsAbout' => ['Web development', 'Mobile app development', 'Flutter', 'AI automation', 'Prompt engineering', 'Website security', 'UI and UX design', 'Graphic design', 'Game design'],
         'sameAs' => ['https://www.linkedin.com/in/shehandinushan/', 'https://www.fiverr.com/lsdinushan', 'https://www.youtube.com/@CheetahTechCraft'],
     ],
@@ -46,7 +45,7 @@ return [
         ['link' => ['href' => '/about', 'text' => 'Why I built Shehanly']],
     ],
     'faq' => [
-        ['Who is Shehan Dinushan?', 'A software developer in Dubai, UAE, who builds websites, mobile apps, AI automations and the free tools on Shehanly.'],
+        ['Who is Shehan Dinushan?', 'A software developer who builds websites, mobile apps, AI automations and the free tools on Shehanly.'],
         ['Can you hack or recover an account for me?', 'No. I only do security checks on websites and apps you own or have written permission to test. For a lost account, use the official recovery page of that service.'],
     ],
 ];

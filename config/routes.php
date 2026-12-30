@@ -368,7 +368,7 @@ $wusRoutes = [
           'h1' => 'About Shehanly',
           'description' => 'Shehanly is a free online tools site built and run by one person, Shehan Dinushan, an independent developer. Here is why I made it, how the tools work and how the site pays for itself.',
           'keywords' => 'about shehanly, shehan dinushan, free online tools',
-          'intro' => 'Hi, I am Shehan. I build and run Shehanly by myself. It is a collection of free tools for the small jobs that come up every day: converting a PDF, shrinking a photo, working out VAT or gratuity, formatting some JSON.',
+          'intro' => 'Hi, I am Shehan. I build and run the free tools on Shehanly. It is a collection of free tools for the small jobs that come up every day: converting a PDF, shrinking a photo, working out VAT or gratuity, formatting some JSON.',
           'body' => 
           array (
             0 => 
@@ -400,7 +400,9 @@ $wusRoutes = [
             array (
               'h2' => 'Who is behind it',
             ),
-            14 => 'Shehanly is not a company with a team. It is me, Shehan Dinushan. I build the tools, publish the guides and answer the emails, and I use AI tools to help with the code and the drafts. If something is broken, wrong or confusing, I am the person who will fix it.',
+            14 => 'Shehanly is run by me, Shehan Dinushan. I build the free tools on this site myself, publish the guides and answer the emails, and I use AI tools to help with the code and the drafts. If something is broken, wrong or confusing, I am the person who will fix it.',
+            'digital' => 'For client work, I lead Shehanly Digital, a small online team. We build websites, Android apps and business systems, and manage social media pages for clients worldwide. You get one contact person from start to finish.',
+            'digital-link' => ['link' => ['href' => '/hire/', 'text' => 'See our services and prices']],
             15 => 'If a tool does not work for you, if you spot a mistake in a guide, or if there is a tool you wish existed, email me at shehandinushan7@gmail.com. I read every message.',
             'profile' => ['link' => ['href' => '/shehan-dinushan', 'text' => 'More about Shehan Dinushan and the work I take on']],
             16 => 
@@ -438,7 +440,7 @@ $wusRoutes = [
             1 => 
             array (
               0 => 'Who runs Shehanly?',
-              1 => 'Shehan Dinushan, an independent developer. There is no team; I build and maintain the site on my own, with help from AI tools.',
+              1 => 'Shehan Dinushan, an independent developer. I build and maintain the free tools myself, with help from AI tools. For client work, I lead a small team called Shehanly Digital.',
             ),
             2 => 
             array (
@@ -510,7 +512,7 @@ $wusRoutes = [
             'body' => [
                 'Last updated: 19 December 2026.',
                 ['h2' => 'Who runs this site'],
-                'Shehanly (shehanly.com) is an independent website run by Shehan Dinushan from Dubai, UAE. For any privacy question, email shehandinushan7@gmail.com or use the contact page.',
+                'Shehanly (shehanly.com) is an independent website run by Shehan Dinushan. For any privacy question, email shehandinushan7@gmail.com or use the contact page.',
                 ['h2' => 'Tools that run in your browser'],
                 'Most tools (the PDF, image, audio and archive tools, the calculators, encoders, formatters, generators and text tools) process what you give them inside your browser tab. Your files and text are not sent to our server and disappear when you close or refresh the tab.',
                 'Some newer tools were built by the site with the help of AI and run in a locked-down sandbox inside the page. They cannot read your cookies or other pages, and cannot send anything over the internet.',
