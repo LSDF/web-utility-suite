@@ -311,6 +311,20 @@ function wus_redirects(): array
     return $map;
 }
 
+/**
+ * Pages kept on the site but held back from Google (noindex, left out of the
+ * sitemap) until they have enough of their own content. See config/noindex.php.
+ */
+function wus_is_held_back(string $slug): bool
+{
+    static $set = null;
+    if ($set === null) {
+        $file = WUS_ROOT . '/config/noindex.php';
+        $set = is_file($file) ? array_flip((array) require $file) : [];
+    }
+    return $slug !== '' && isset($set[$slug]);
+}
+
 /** Send a 301 for a merged post and stop. Call before any output. */
 function wus_redirect_if_merged(string $slug): void
 {
