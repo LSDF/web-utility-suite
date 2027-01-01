@@ -997,3 +997,27 @@ html.dark body.has-tone[class] .page-head .page-title { color: var(--tone) !impo
 html.dark .has-tone .page-intro { color: var(--text); }
 html.dark .bay.tone-1 { background: var(--steel); }
 html.dark .has-tone.tone-1 .page-head { border-image-source: linear-gradient(#0b3231, #0b3231); }
+
+/* homepage: business banner (Shehanly Digital) above the desk */
+.biz { position: relative; margin-top: -1.25rem; color: var(--tape-ink); }
+.biz::before { content: ''; position: absolute; z-index: 0; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; background: var(--tape); }
+.biz-in { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 3rem; align-items: center; padding: 3rem 0; }
+.biz-name { font-weight: 750; font-size: 1.05rem; }
+.biz h2 { margin-top: .6rem; font-size: clamp(2.1rem, 4.6vw, 3.7rem); line-height: 1; font-weight: 820; font-stretch: 116%; letter-spacing: -.03em; color: var(--tape-ink); }
+.biz-intro { margin-top: 1.1rem; max-width: 34rem; font-size: 1.08rem; line-height: 1.55; color: var(--tape-ink); }
+.biz-acts { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+.biz-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .7rem 1.3rem; border: 2px solid var(--tape-ink); border-radius: 5px; background: var(--tape-ink); color: #fff; font-weight: 720; font-size: 1.05rem; }
+.biz-btn:hover { background: #0b4241; }
+.biz-btn-line { background: transparent; color: var(--tape-ink); }
+.biz-btn-line:hover { background: #fff; }
+.biz-note { margin-top: 1rem; font-size: .95rem; color: var(--tape-ink); }
+.biz-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.biz-shots a { display: block; overflow: hidden; border-radius: 6px; background: var(--tape-ink); color: #fff; }
+.biz-shots img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; }
+.biz-shots span { display: block; padding: .5rem .7rem .55rem; font-size: .95rem; font-weight: 650; }
+.biz-shots a:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.biz a:focus-visible { outline: 3px solid var(--tape-ink); outline-offset: 3px; box-shadow: none; }
+.desk.desk-second { margin-top: 0; }
+.desk-second .desk-title { font-size: clamp(1.8rem, 3.4vw, 2.7rem); line-height: 1.05; }
+@media (max-width: 899px) { .biz-in { grid-template-columns: 1fr; gap: 1.75rem; padding: 2.25rem 0; } }
+@media (max-width: 639px) { .biz-in { padding: 1.75rem 0; } .biz-btn { flex: 1 1 100%; } .biz-shots { gap: .65rem; } .biz-shots span { font-size: .88rem; } }

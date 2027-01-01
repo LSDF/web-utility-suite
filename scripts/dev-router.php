@@ -18,6 +18,8 @@ if (isset($map[$path])) {
     require $root . '/article.php';
 } elseif (preg_match('#^/(shop|account|sell|admin)(/.*)?$#', $path)) {
     require $root . '/commerce/index.php';
+} elseif ($path === '/hire/') {
+    require $root . '/hire/index.php';
 } else {
     require $root . '/index.php';
 }
