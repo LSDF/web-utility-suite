@@ -29,7 +29,14 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     <changefreq><?= $route['slug'] === '' ? 'daily' : 'weekly' ?></changefreq>
     <priority><?= $route['slug'] === '' ? '1.0' : ((($route['type'] ?? '') === 'hub') ? '0.9' : '0.8') ?></priority>
   </url>
-<?php endforeach;
+<?php endforeach; ?>
+  <url>
+    <loc><?= e_xml($siteUrl . '/hire/') ?></loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+<?php
 // Shop pages live in the database. If it is down, the rest of the sitemap still works.
 $shop = [];
 try {
