@@ -18,6 +18,7 @@
   "@id": "https://shehanly.com/hire/#organization",
   "name": "Shehanly Digital",
   "url": "https://shehanly.com/hire/",
+  "logo": "https://shehanly.com/assets/img/icon-512.png",
   "description": "Shehanly Digital builds websites, mobile apps and custom business systems for companies worldwide.",
   "email": "hello@shehanly.com",
   "founder": {
