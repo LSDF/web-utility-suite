@@ -322,7 +322,31 @@ function wus_faq(array $faq): void
 <?php if ($isHome || $is404): /* ================================================ HOME */ ?>
 <?php $siteHero = site_settings()['hero']; site_parts_begin('hero'); ?>
 
-<section class="desk">
+<?php if (!$is404): /* Business banner: Shehanly Digital. Prices must match /hire/. */ ?>
+<section class="biz" aria-labelledby="biz-title">
+  <div class="biz-in">
+    <div class="biz-text">
+      <p class="biz-name">Shehanly Digital</p>
+      <h2 id="biz-title">We build your business website, from $100</h2>
+      <p class="biz-intro">Websites, online shops, mobile apps and social media pages for businesses worldwide. A first website takes about 1 week. Pay half to start and half when it is ready to go live.</p>
+      <div class="biz-acts">
+        <a class="biz-btn" href="/hire/#brief">Tell us about your project</a>
+        <a class="biz-btn biz-btn-line" href="/hire/#prices">See prices</a>
+      </div>
+      <p class="biz-note">Rs 30,000 in Sri Lanka. Includes 30 days of free fixes after launch.</p>
+    </div>
+    <div class="biz-side">
+      <ul class="biz-shots">
+        <?php foreach ([['restaurant', 'Restaurant'], ['guest-house', 'Guest house'], ['shop', 'Online shop'], ['salon', 'Hair salon']] as [$bz, $bn]): ?>
+        <li><a href="/hire/<?= $bz ?>/"><img src="/hire/<?= $bz ?>.jpg" width="1000" height="625" alt=""><span><?= $bn ?> sample</span></a></li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
+<section class="desk<?= $is404 ? '' : ' desk-second' ?>">
   <div class="desk-in">
     <div class="desk-main">
       <?php if ($siteHero['badge'] !== ''): ?><p class="desk-badge"><?= e($siteHero['badge']) ?></p><?php endif; ?>
